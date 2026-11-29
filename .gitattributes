@@ -1,1 +1,5 @@
 examples/skills/** text eol=lf
+.gitattributes -text
+examples/benchmarks/rust_four_area.py -text
+examples/benchmarks/rust_compare.py -text
+examples/benchmarks/rust_four_area/** -text

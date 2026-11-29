@@ -1,0 +1,824 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "scope": "Bounded native Rust agent arithmetic baseline plus separate native governance controls; not a general capability or performance ranking",
+  "all_requested_frameworks_live_verified": true,
+  "tasks_sha256": "2ddba729a7a1209550bcbabe94ac6418ca2d6be83ada072cdd66c398e989d2dc",
+  "source_tests": "examples/benchmarks/rust/tasks.json",
+  "limits": {
+    "model_requests": 3,
+    "tool_calls": 4,
+    "output_tokens": 256,
+    "case_seconds": 60,
+    "body_bytes": 1048576
+  },
+  "live_results": [
+    {
+      "framework": "rig",
+      "platform": "Windows x86_64",
+      "rust": "1.99.0",
+      "model": "qwen3.8-max",
+      "cases_passed": 5,
+      "cases_total": 5,
+      "model_http_requests": 11,
+      "tool_calls": 6,
+      "input_tokens": 4536,
+      "output_tokens": 238,
+      "unknown_requests": 0,
+      "source": {
+        "repository": "0xPlaygrounds/rig",
+        "revision": "8b9337da6e05b42fd7db022f0d5711094d80bc5e",
+        "archive_sha256": "f63714239c93e2d12298bb38bca46eaa31078510a7487b3b9cd48909069cfe32",
+        "tree": {
+          "files": 4095,
+          "tree_sha256": "6b275b0a52ec249b91e33b0f8fd4f725eaa8d0891af54a7cf5659b09a35b0566"
+        }
+      },
+      "adapter_sha256": "82f1ff156f310b513097fbc928a30439605b3665740e687f3ca6683fb15aa99c",
+      "common_sha256": "ed1932c6067180e39dcdd9336f45f783e52d189a7b4f048e2d3e2df108dc3bf5",
+      "binary_sha256": "1ead38b34d3854593217d0fe41e5c2619e14aed6fae921f4b7f2351729f08581",
+      "cargo_lock_sha256": "844733943925ff7f27afcb6379c0411862b7ac6760965bf811dd138d0f1f9c0e",
+      "controller_sha256": "bebac22883d64cf7103b25d01eb243a7f1ba5d4f370022e3b785ab1bc9c68acb",
+      "source_snapshot_manifest_sha256": null,
+      "raw_summary_sha256": "f562c9332c1f1ef97d28804b15e2f85a3c8fe2f3c4909b49e22d8c592cfb94e2",
+      "shared_host_transform": {
+        "enable_thinking": false
+      },
+      "cases": [
+        {
+          "id": "multiply-en",
+          "passed": true,
+          "failures": [],
+          "final_text": "391",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 800,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "0b31c02b423ad9d929ae36c684e7017b216284fa8b418576ec4d0cb05d633030",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-zh",
+          "passed": true,
+          "failures": [],
+          "final_text": "703",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 808,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "6fdbc3a7d76e7a98d56c42905565d0be43312edd5e7543a9fb03436c0c744bb6",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-negative",
+          "passed": true,
+          "failures": [],
+          "final_text": "-434",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 804,
+            "output_tokens": 42,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "1cf53edf0bd4dd470ca597b3f850a937be92ae311f4dd06e7297030ece3c0eb8",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-zero",
+          "passed": true,
+          "failures": [],
+          "final_text": "0",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 800,
+            "output_tokens": 38,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "587a40bb6c17d93f5d2b74e00b649187bae08893115cf85fde96373f9405bd88",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-chain",
+          "passed": true,
+          "failures": [],
+          "final_text": "1955",
+          "model_http_requests": 3,
+          "tool_calls": 2,
+          "usage": {
+            "input_tokens": 1324,
+            "output_tokens": 78,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "ea3c1479b8b1272c01ad8cd9b2136963c8eebd264005e802800da4c7e488024a",
+          "exact_parameter_match": true
+        }
+      ]
+    },
+    {
+      "framework": "adk",
+      "platform": "Windows x86_64",
+      "rust": "1.99.0",
+      "model": "qwen3.8-max",
+      "cases_passed": 5,
+      "cases_total": 5,
+      "model_http_requests": 11,
+      "tool_calls": 6,
+      "input_tokens": 4536,
+      "output_tokens": 238,
+      "unknown_requests": 0,
+      "source": {
+        "repository": "zavora-ai/adk-rust",
+        "revision": "908dbafecc833ca0877dd652922328ee0800c467",
+        "archive_sha256": "c0b2914bcc129be00662c23233ef0e4e1e7e13eb1ab2b91541bbd39a24efd5bf",
+        "tree": {
+          "files": 6757,
+          "tree_sha256": "d98750b92f6006be9a2c0be2978e5b80fb63e706f85c7683816f42667e86b6e2"
+        }
+      },
+      "adapter_sha256": "cf00f17ab733ba51dacc89d16aad8a37942b3f4bb7833317dec33426e3ecd398",
+      "common_sha256": "ed1932c6067180e39dcdd9336f45f783e52d189a7b4f048e2d3e2df108dc3bf5",
+      "binary_sha256": "92b8f7eaf18d143dd8cf1d84a787f7b29f205876c7204861103afe026482dc87",
+      "cargo_lock_sha256": "7f69acbdbe71037d32419a0f3531f9f629e1949bc05e375137bb85074c084069",
+      "controller_sha256": "bebac22883d64cf7103b25d01eb243a7f1ba5d4f370022e3b785ab1bc9c68acb",
+      "source_snapshot_manifest_sha256": null,
+      "raw_summary_sha256": "f562c9332c1f1ef97d28804b15e2f85a3c8fe2f3c4909b49e22d8c592cfb94e2",
+      "shared_host_transform": {
+        "enable_thinking": false
+      },
+      "cases": [
+        {
+          "id": "multiply-en",
+          "passed": true,
+          "failures": [],
+          "final_text": "391",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 800,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "e3b37ce49f357f85f8611ad498ae77fd08cd9551c2266e3f0aa33d567f98af28",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-zh",
+          "passed": true,
+          "failures": [],
+          "final_text": "703",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 808,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "4e9c47b5045af5f66fa283130dcbae10acdb81c0ba1bbce8f9c9d17378d9923a",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-negative",
+          "passed": true,
+          "failures": [],
+          "final_text": "-434",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 804,
+            "output_tokens": 42,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "68163512c67f6081e27197971bdd25531d57828c409caaf4d2d051457ca01f7c",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-zero",
+          "passed": true,
+          "failures": [],
+          "final_text": "0",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 800,
+            "output_tokens": 38,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "a6d3adc810e7ad57dd2fa0e0febd363ae7b7c97b178ed02123c912a7b79a5a54",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-chain",
+          "passed": true,
+          "failures": [],
+          "final_text": "1955",
+          "model_http_requests": 3,
+          "tool_calls": 2,
+          "usage": {
+            "input_tokens": 1324,
+            "output_tokens": 78,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "c7a0b5cca4d3dde73b2ce30f90cc9c08aa7c2ae8ac27f221284279cdb3d3a411",
+          "exact_parameter_match": true
+        }
+      ]
+    },
+    {
+      "framework": "taskloom",
+      "platform": "Windows x86_64",
+      "rust": "1.99.0",
+      "model": "qwen3.8-max",
+      "cases_passed": 5,
+      "cases_total": 5,
+      "model_http_requests": 11,
+      "tool_calls": 6,
+      "input_tokens": 4598,
+      "output_tokens": 238,
+      "unknown_requests": 0,
+      "source": {
+        "commit": "2fe8049a8d3b3471e8456e70b70f512499211a4d",
+        "src": {
+          "files": 138,
+          "tree_sha256": "bf17d0542c5b640e3cc387f105a52ba5db2af9f781f317c85b252cedef75046c"
+        },
+        "cargo_sha256": "bc148a64164f76d88df312b1367c34cfab4c46ddf536683fe142f4ccab68c19e",
+        "build_input": "source-snapshot"
+      },
+      "adapter_sha256": "21200e544e515f5b147274e7c2645614690d2c90f6e71101a69bc3186459338e",
+      "common_sha256": "ed1932c6067180e39dcdd9336f45f783e52d189a7b4f048e2d3e2df108dc3bf5",
+      "binary_sha256": "4a21a56d0ff84cb5345e26a9d7e010cc70e1b4bf0937857610994d4a41835c8e",
+      "cargo_lock_sha256": "d32112c4654776719b154c4133d024b685e254d741d0f02e70923a7bd074db8d",
+      "controller_sha256": "3a9345f717494d678ecec60aaade0c1cbec275d4cdf9f4bda139de37e42b4045",
+      "source_snapshot_manifest_sha256": "8c62135b15e65f3ebac2591c9ff66e8ae94323b5dcc3eaee70e7ac7668f0587f",
+      "raw_summary_sha256": "6426f31683c6acf97e3c2474a1aefc6b8c7160f3d85bd5034d0622d7dedf7f7e",
+      "shared_host_transform": {
+        "enable_thinking": false
+      },
+      "cases": [
+        {
+          "id": "multiply-en",
+          "passed": true,
+          "failures": [],
+          "final_text": "391",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 809,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "45f02cbf50dc79ecc2fe0a223453b619d1cad9e6743e465a560f43ce4aaab806",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-zh",
+          "passed": true,
+          "failures": [],
+          "final_text": "703",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 817,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "a3ffa287c0ff98214c86c70b302d7268299792be23bc0e738e62652fbf739766",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-negative",
+          "passed": true,
+          "failures": [],
+          "final_text": "-434",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 812,
+            "output_tokens": 42,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "97cffbed99a75210c68f368f23f5319006920e0752f41220826a9ba0f7baa28d",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-zero",
+          "passed": true,
+          "failures": [],
+          "final_text": "0",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 809,
+            "output_tokens": 38,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "b5a2494eae5b9e8ea7978a9b98cbcc37f3e191135f7f38663d67c4e6d75122f9",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-chain",
+          "passed": true,
+          "failures": [],
+          "final_text": "1955",
+          "model_http_requests": 3,
+          "tool_calls": 2,
+          "usage": {
+            "input_tokens": 1351,
+            "output_tokens": 78,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "9a776bdeaa02333d46ab67f9b8560614cc3ab77f21a03d25156aa22d72b673de",
+          "exact_parameter_match": true
+        }
+      ]
+    },
+    {
+      "framework": "swiftide",
+      "platform": "Linux x86_64 / WSL",
+      "rust": "1.99.0",
+      "model": "qwen3.8-max",
+      "cases_passed": 5,
+      "cases_total": 5,
+      "model_http_requests": 11,
+      "tool_calls": 6,
+      "input_tokens": 4580,
+      "output_tokens": 238,
+      "unknown_requests": 0,
+      "source": {
+        "repository": "bosun-ai/swiftide",
+        "revision": "f556e2ac1e706b1c5dec41b304abce99556183d4",
+        "archive_sha256": "062e1082bcffdb6686980c7778f462dbe4f7e1ec0f953cf41b66d4f2948361cf",
+        "tree": {
+          "files": 501,
+          "tree_sha256": "00d7d2c954db67d17da4ef763159f486a40b437309bcc458e6da186eb9c336d4"
+        },
+        "legacy_tree": {
+          "files": 500,
+          "tree_sha256": "1d03659b49b478aa87cc369447386af89d982af100d2de6e432253c64e115afa"
+        },
+        "tree_order": "posix-path-v2",
+        "materialized_links": [
+          {
+            "path": "swiftide/README.md",
+            "target": "README.md",
+            "sha256": "67e6d7a9bcaa21308477d3187ed68166939e9d7a3bd17ec749118291680a49db"
+          }
+        ],
+        "pre_materialization_tree": {
+          "files": 500,
+          "tree_sha256": "4a394bff0c37f665723f97ec5c738a42ed158b3af0a78af061fc92906eaa79ab"
+        }
+      },
+      "adapter_sha256": "0539f81d3adffa71032f3e856f07cdbc2ecf8044238aa4a31dc382da068f5c68",
+      "common_sha256": "ed1932c6067180e39dcdd9336f45f783e52d189a7b4f048e2d3e2df108dc3bf5",
+      "binary_sha256": "364fa0e38f1024fb72b45c6062eae71e0a0c8471f834386e840425029095c702",
+      "cargo_lock_sha256": "bd476166de6f4cda43bceb99688e7c1e74a2e44cd262f80d1665bb99d9eba994",
+      "controller_sha256": "26d89ead260117ad36d7e03c5863e2a6be5a42975ae23d496834681c3a5df645",
+      "source_snapshot_manifest_sha256": "e82815963329873d298134527e26b35b45af2758309f58899c7bd41f7c549788",
+      "raw_summary_sha256": "eba01070f31b69ae089b0c3672aa6b997f2908330640f556f9ef32dad9294d30",
+      "shared_host_transform": {
+        "enable_thinking": false
+      },
+      "cases": [
+        {
+          "id": "multiply-en",
+          "passed": true,
+          "failures": [],
+          "final_text": "391",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 808,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "372ae9caee9c4cd0840af8565d2eea3c42b04ca52363f5c8e16d57f3b767ec11",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-zh",
+          "passed": true,
+          "failures": [],
+          "final_text": "703",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 816,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "922bb3e0adf92dd73c310d39ff130540e8fae5a0c06d21077fd57869fcbb9338",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-negative",
+          "passed": true,
+          "failures": [],
+          "final_text": "-434",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 812,
+            "output_tokens": 42,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "6d3c1aa9d18f71ea097945e21f30dd8e2f8ee3ffe8cb2206224a9b3fb469b631",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-zero",
+          "passed": true,
+          "failures": [],
+          "final_text": "0",
+          "model_http_requests": 2,
+          "tool_calls": 1,
+          "usage": {
+            "input_tokens": 808,
+            "output_tokens": 38,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "a93eb86ba0911bcf0273f525d21b5ce341a93c59b35b3ed44d3477387380b138",
+          "exact_parameter_match": true
+        },
+        {
+          "id": "multiply-chain",
+          "passed": true,
+          "failures": [],
+          "final_text": "1955",
+          "model_http_requests": 3,
+          "tool_calls": 2,
+          "usage": {
+            "input_tokens": 1336,
+            "output_tokens": 78,
+            "unknown_requests": 0
+          },
+          "wire_sha256": "9845a5d274ee5ebe92f600f65d92e542f27402dcc35ca569657d8e07480057c2",
+          "exact_parameter_match": true
+        }
+      ]
+    }
+  ],
+  "historical_taskloom_initial_run": {
+    "framework": "taskloom",
+    "platform": "Windows x86_64",
+    "rust": "1.99.0",
+    "model": "qwen3.8-max",
+    "cases_passed": 5,
+    "cases_total": 5,
+    "model_http_requests": 11,
+    "tool_calls": 6,
+    "input_tokens": 4598,
+    "output_tokens": 238,
+    "unknown_requests": 0,
+    "source": {
+      "commit": "2fe8049a8d3b3471e8456e70b70f512499211a4d",
+      "src": {
+        "files": 138,
+        "tree_sha256": "9da88f1e1e517f951e1651fe1a58ae5fd942a1ef32586c5be88e4331f5e3241c"
+      },
+      "cargo_sha256": "bc148a64164f76d88df312b1367c34cfab4c46ddf536683fe142f4ccab68c19e"
+    },
+    "adapter_sha256": "21200e544e515f5b147274e7c2645614690d2c90f6e71101a69bc3186459338e",
+    "common_sha256": "ed1932c6067180e39dcdd9336f45f783e52d189a7b4f048e2d3e2df108dc3bf5",
+    "binary_sha256": "8d267a1f9f8da0bfdf9ba66e5c194958ac455f6997a901369de2daa8aa9db609",
+    "cargo_lock_sha256": "d32112c4654776719b154c4133d024b685e254d741d0f02e70923a7bd074db8d",
+    "controller_sha256": "bebac22883d64cf7103b25d01eb243a7f1ba5d4f370022e3b785ab1bc9c68acb",
+    "source_snapshot_manifest_sha256": null,
+    "raw_summary_sha256": "f562c9332c1f1ef97d28804b15e2f85a3c8fe2f3c4909b49e22d8c592cfb94e2",
+    "shared_host_transform": {
+      "enable_thinking": false
+    },
+    "cases": [
+      {
+        "id": "multiply-en",
+        "passed": true,
+        "failures": [],
+        "final_text": "391",
+        "model_http_requests": 2,
+        "tool_calls": 1,
+        "usage": {
+          "input_tokens": 809,
+          "output_tokens": 40,
+          "unknown_requests": 0
+        },
+        "wire_sha256": "481f182124eee9bba5f18d3cf21fd52c1bb88f25060bd33867e4477cb82fe5ba",
+        "exact_parameter_match": true
+      },
+      {
+        "id": "multiply-zh",
+        "passed": true,
+        "failures": [],
+        "final_text": "703",
+        "model_http_requests": 2,
+        "tool_calls": 1,
+        "usage": {
+          "input_tokens": 817,
+          "output_tokens": 40,
+          "unknown_requests": 0
+        },
+        "wire_sha256": "fe26f316a1684e5643beffd63c62dec595b2e88c813d778c5da6833068057b1f",
+        "exact_parameter_match": true
+      },
+      {
+        "id": "multiply-negative",
+        "passed": true,
+        "failures": [],
+        "final_text": "-434",
+        "model_http_requests": 2,
+        "tool_calls": 1,
+        "usage": {
+          "input_tokens": 812,
+          "output_tokens": 42,
+          "unknown_requests": 0
+        },
+        "wire_sha256": "45584e8d12ba3db6048745967ae65b73b02a60b2e946988b19f2ed4fe53af194",
+        "exact_parameter_match": true
+      },
+      {
+        "id": "multiply-zero",
+        "passed": true,
+        "failures": [],
+        "final_text": "0",
+        "model_http_requests": 2,
+        "tool_calls": 1,
+        "usage": {
+          "input_tokens": 809,
+          "output_tokens": 38,
+          "unknown_requests": 0
+        },
+        "wire_sha256": "edd4b8a5e8253f1000e01a5d19ecc364a01cd37fbd80a25e64be2d2d989a73e9",
+        "exact_parameter_match": true
+      },
+      {
+        "id": "multiply-chain",
+        "passed": true,
+        "failures": [],
+        "final_text": "1955",
+        "model_http_requests": 3,
+        "tool_calls": 2,
+        "usage": {
+          "input_tokens": 1351,
+          "output_tokens": 78,
+          "unknown_requests": 0
+        },
+        "wire_sha256": "2503364e740018c8241ee75e79d29747ba34a50d2c3995c984015b2b170f175b",
+        "exact_parameter_match": true
+      }
+    ]
+  },
+  "billing": {
+    "authorization": "existing user-authorized monthly subscription",
+    "model_http_requests_actual_total_including_taskloom_revalidation": 55,
+    "currency_cost": null,
+    "provider_remaining_quota_or_invoice_checked": false
+  },
+  "native_governance": [
+    {
+      "framework": "rig",
+      "platform": "Windows x86_64",
+      "rust": "1.99.0",
+      "status": "verified",
+      "suite_tests_passed": 6,
+      "helper_tests_included": 1,
+      "tests_ignored": 0,
+      "same_workload": false,
+      "scope": "native AgentRun/effect-log replay; own OS-kill test at a synced pending-call checkpoint; approval decision is host code; not unknown-effect recovery",
+      "source": {
+        "repository": "0xPlaygrounds/rig",
+        "revision": "8b9337da6e05b42fd7db022f0d5711094d80bc5e",
+        "archive_sha256": "f63714239c93e2d12298bb38bca46eaa31078510a7487b3b9cd48909069cfe32",
+        "tree": {
+          "files": 4095,
+          "tree_sha256": "d2bd712e83ee99a24a8d4360006b4303bf0d3c91c770f86238218c96445313dc"
+        },
+        "legacy_tree": {
+          "files": 4095,
+          "tree_sha256": "6b275b0a52ec249b91e33b0f8fd4f725eaa8d0891af54a7cf5659b09a35b0566"
+        },
+        "tree_order": "posix-path-v2"
+      },
+      "controller_sha256": "da7ee1dffcf57c8970909999a736531596067d8c415c0b488961350eb2c2b93a",
+      "source_snapshot_manifest_sha256": null,
+      "test_files": [
+        {
+          "name": "rig_governance.rs",
+          "sha256": "984864c8f1f51e4495f99163c09db1fe956ccf45088a1128f33740ea4054f5e6"
+        },
+        {
+          "name": "durable_execution.rs",
+          "sha256": "a42571b143d5506333306184945a3534deb5cb6e9edbd391a10e3c9a40c592c8"
+        }
+      ],
+      "log_sha256": "606f5e6db1d1b91473cd4bfff3422604b210d51af789d42fa473904b0a942a66",
+      "cargo_lock_sha256": "d11c697e64587c0f97c527a53efe14bb9c7a1668df52c16dce56f4bcfd7dace3",
+      "raw_summary_sha256": "ab12950d50a8d39cfc2d6329a752011c4b651c508b940525a887b9faeeed2ee9"
+    },
+    {
+      "framework": "taskloom",
+      "platform": "Windows x86_64",
+      "rust": "1.99.0",
+      "status": "verified",
+      "suite_tests_passed": 16,
+      "helper_tests_included": 0,
+      "tests_ignored": 0,
+      "same_workload": false,
+      "scope": "native file-run approvals, exact tickets, OS-process tool/model crash, unknown outcomes, reservation journal failures, cancellation and replay refusal",
+      "source": {
+        "src": {
+          "files": 138,
+          "tree_sha256": "d02d230928e5d6ffe16ebdaa203fe8ec089b659b721aaad97d7e2a69840d878c"
+        }
+      },
+      "controller_sha256": "da7ee1dffcf57c8970909999a736531596067d8c415c0b488961350eb2c2b93a",
+      "source_snapshot_manifest_sha256": null,
+      "test_files": [
+        {
+          "name": "agent_durable.rs",
+          "sha256": "a58082966c50fb2afebb4b2ce294066602ee715f70d6738a0a838fb7d22c6d36"
+        }
+      ],
+      "log_sha256": "4b6c90ec4800923f6bcc8e678b2516cecd975918c51efa6f456fb590df905bfe",
+      "cargo_lock_sha256": "a3010986463e457bfcb58e085f5eb1e51c50ddd298b97e88d4277c7acc8e5e5a",
+      "raw_summary_sha256": "ab12950d50a8d39cfc2d6329a752011c4b651c508b940525a887b9faeeed2ee9"
+    },
+    {
+      "framework": "adk",
+      "platform": "Windows x86_64",
+      "rust": "1.99.0",
+      "status": "verified",
+      "suite_tests_passed": 3,
+      "helper_tests_included": 0,
+      "tests_ignored": 1,
+      "same_workload": false,
+      "scope": "pinned native SQLite OS-process gates: killed charge, single schedule firing, replicated kill switch; Windows adapts only test cfg/entrypoint stack and ignores POSIX stalled-worker; native ADK library source untouched",
+      "source": {
+        "repository": "zavora-ai/adk-rust",
+        "revision": "908dbafecc833ca0877dd652922328ee0800c467",
+        "archive_sha256": "c0b2914bcc129be00662c23233ef0e4e1e7e13eb1ab2b91541bbd39a24efd5bf",
+        "tree": {
+          "files": 6757,
+          "tree_sha256": "f3a1f826dd7066a2b0781400c7b85d841b209634384275f33664b01ed1be9aa4"
+        },
+        "legacy_tree": {
+          "files": 6757,
+          "tree_sha256": "d98750b92f6006be9a2c0be2978e5b80fb63e706f85c7683816f42667e86b6e2"
+        },
+        "tree_order": "posix-path-v2"
+      },
+      "controller_sha256": "cb60a3a2de1dd53efb582d6dd02b96493b56dad4cc9b756bff2589483925465a",
+      "source_snapshot_manifest_sha256": "a4ff6bc9d37a1396decf08e4c54250bbbec67297f337d25d1936813e714ccabf",
+      "test_files": [
+        {
+          "name": "windows_gates.rs",
+          "sha256": "cc1926f071126426a3422b716a7c761c2b916be2f5c0a92488d63f845be2b4c4"
+        },
+        {
+          "name": "lib.rs",
+          "sha256": "aea01b0611d4f3a2aa202cf68e0cb4423591f8ba4f0f64d8a8ae866868e2608c"
+        },
+        {
+          "name": "windows_worker.rs",
+          "sha256": "33725c9181f671e56d0573d1791ffd16af21d34ae504a15bb6d5568d3025c8c2"
+        }
+      ],
+      "log_sha256": "77d3caef96e66b31cef93b616dc91fcc655cafce0adcd3cabf92904956fe9c84",
+      "cargo_lock_sha256": "cff17802e077dded84aaf557ea67e3c5c45afefa299ea8ee4c0579cc342c78df",
+      "raw_summary_sha256": "729c56c5c7d185efad9fdbd85926eb349dac61cb84b21def8313f3763163b272"
+    },
+    {
+      "framework": "adk",
+      "platform": "Linux x86_64 / WSL",
+      "rust": "1.99.0",
+      "status": "verified",
+      "suite_tests_passed": 4,
+      "helper_tests_included": 0,
+      "tests_ignored": 0,
+      "same_workload": false,
+      "scope": "unmodified upstream SQLite OS-process gates: SIGKILL during charge, stalled-worker epoch fencing, single schedule firing, replicated kill switch",
+      "source": {
+        "repository": "zavora-ai/adk-rust",
+        "revision": "908dbafecc833ca0877dd652922328ee0800c467",
+        "archive_sha256": "c0b2914bcc129be00662c23233ef0e4e1e7e13eb1ab2b91541bbd39a24efd5bf",
+        "tree": {
+          "files": 6757,
+          "tree_sha256": "f3a1f826dd7066a2b0781400c7b85d841b209634384275f33664b01ed1be9aa4"
+        },
+        "legacy_tree": {
+          "files": 6757,
+          "tree_sha256": "d98750b92f6006be9a2c0be2978e5b80fb63e706f85c7683816f42667e86b6e2"
+        },
+        "tree_order": "posix-path-v2"
+      },
+      "controller_sha256": "cb60a3a2de1dd53efb582d6dd02b96493b56dad4cc9b756bff2589483925465a",
+      "source_snapshot_manifest_sha256": "e82815963329873d298134527e26b35b45af2758309f58899c7bd41f7c549788",
+      "test_files": [
+        {
+          "name": "gates.rs",
+          "sha256": "db0ad26e89ee8b26cd602d150e2064e03bca8bd256a0c2c2992ef6701441394e"
+        },
+        {
+          "name": "lib.rs",
+          "sha256": "aea01b0611d4f3a2aa202cf68e0cb4423591f8ba4f0f64d8a8ae866868e2608c"
+        },
+        {
+          "name": "adk-durability-gate.rs",
+          "sha256": "76fb087319958de566e6e79d9999305451dcbd7c9ca28f6fe957a96a3016d752"
+        }
+      ],
+      "log_sha256": "c05155c51cdc862f1915151514bab7890a45dbe132aeccdf8e60dbbc3f500904",
+      "cargo_lock_sha256": "cff17802e077dded84aaf557ea67e3c5c45afefa299ea8ee4c0579cc342c78df",
+      "raw_summary_sha256": "aa7a86085233e30b603ff93766e7f691764c256cdf7ef7532d4318b65ea442ea"
+    },
+    {
+      "framework": "swiftide",
+      "platform": "Linux x86_64 / WSL",
+      "rust": "1.99.0",
+      "status": "verified",
+      "suite_tests_passed": 2,
+      "helper_tests_included": 1,
+      "tests_ignored": 0,
+      "same_workload": false,
+      "scope": "native ApprovalRequired and DefaultContext history; own OS-kill after synced history, changed-argument feedback rejected, approved call executes once; host stores checkpoint, not a transactional action ledger",
+      "source": {
+        "repository": "bosun-ai/swiftide",
+        "revision": "f556e2ac1e706b1c5dec41b304abce99556183d4",
+        "archive_sha256": "062e1082bcffdb6686980c7778f462dbe4f7e1ec0f953cf41b66d4f2948361cf",
+        "tree": {
+          "files": 501,
+          "tree_sha256": "00d7d2c954db67d17da4ef763159f486a40b437309bcc458e6da186eb9c336d4"
+        },
+        "legacy_tree": {
+          "files": 500,
+          "tree_sha256": "1d03659b49b478aa87cc369447386af89d982af100d2de6e432253c64e115afa"
+        },
+        "tree_order": "posix-path-v2",
+        "materialized_links": [
+          {
+            "path": "swiftide/README.md",
+            "target": "README.md",
+            "sha256": "67e6d7a9bcaa21308477d3187ed68166939e9d7a3bd17ec749118291680a49db"
+          }
+        ],
+        "pre_materialization_tree": {
+          "files": 500,
+          "tree_sha256": "4a394bff0c37f665723f97ec5c738a42ed158b3af0a78af061fc92906eaa79ab"
+        }
+      },
+      "controller_sha256": "cb60a3a2de1dd53efb582d6dd02b96493b56dad4cc9b756bff2589483925465a",
+      "source_snapshot_manifest_sha256": "99bc37c98c5870da4e45e9f78dcab49228871c83261f4d135add7fe37630b981",
+      "test_files": [
+        {
+          "name": "swiftide_governance.rs",
+          "sha256": "65b04e13c884f838f073577458bf43a1394e56ac5e8e49ff216066d4e93ccb83"
+        }
+      ],
+      "log_sha256": "da01d2eed738ebb84aa805399a2a4ca4dff11470f3c0cca255886cc9efff3039",
+      "cargo_lock_sha256": "404acc2835cbeecca5d5c5d8b289a3b5ae0d9a9a01324b1938b782ef48b86cf5",
+      "raw_summary_sha256": "4dcdb72281db3d7d3c4258fd7028223a263588410640c442aa8663db2b770c19"
+    }
+  ],
+  "current_taskloom_full_source_revalidation": "docs/acceptance/rust-parity-local-20261129.json; final parent-run all-feature suite includes the same durable tests",
+  "current_controller_regression": {
+    "command": "python tests/rust_framework_comparison.py",
+    "passed": 17,
+    "failed": 0,
+    "controller_sha256": "fe6d545eb1f221282c250fa8f3d9b14a4f99d3b5dbff12546408b5ab2150bda2",
+    "tests_sha256": "f8a80448de122eaf0abf3227011d75aaf1ff8b6a720ee22705c40070e33bc4d9"
+  },
+  "interpretation_limits": [
+    "Five deterministic arithmetic tasks are not representative of research, retrieval, coding or long-horizon quality.",
+    "Windows versus WSL/Linux, serial order and process/relay overhead prevent a four-framework timing ranking.",
+    "Model, temperature, output ceiling, system/user prompt, tool name and schema are checked; framework-native strict/parallel/envelope hints differ and raw wire is retained.",
+    "Rig approvals in the OS-process control are host decisions over native persisted AgentRun state; original effect-log tests rebuild a fresh bus, not all an OS process.",
+    "Swiftide controls kill before an approved tool dispatch and restore native history; they do not establish unknown side-effect or global exactly-once guarantees.",
+    "Governance suites have different scenarios; helper tests are included explicitly and test counts do not establish relative reliability.",
+    "Initial Taskloom live recorded dirty-source hash only; final Taskloom live compiled the captured source snapshot and saved lock. Base Git commit is ancestry, not the clean source identity.",
+    "Controller versions differ across captured campaigns; original hashes/snapshots retained. Later changes strengthened snapshot privacy and archive extraction controls, without repeating unchanged model tasks.",
+    "ADK main 3.0 is an unpublished release candidate; latest published release observed during review was 2.3.0."
+  ],
+  "preserved_failures": [
+    "Rig initial text-block system-message normalization rejection.",
+    "ADK initial default SSE contract rejection and Windows default-stack overflow before explicit native configuration.",
+    "Swiftide Windows Unix OsStrExt compile failure; Linux missing internal README link; adapter boxing/default-stop order corrections.",
+    "WSL/host disk-full and failed toolchain bootstrap; interrupted DrvFS metadata runs; all retained separately from native outcomes.",
+    "Swiftide governance initial expectation mismatch: changed-argument feedback yields native UnfulfilledToolCalls; final control asserts that exact fail-closed error and verifies zero effects plus retained pending arguments."
+  ],
+  "environment_recovery": {
+    "original_wsl_rustup_valid": true,
+    "original_wsl_cargo_and_rustc": "1.95.0",
+    "isolated_evaluation_rust": "1.99.0",
+    "mount_lifecycle": "owned D-backed ext4 image mounted, used, synced and unmounted within each single WSL shell invocation",
+    "windows_e_free_gib_last_observed": 14.18,
+    "wsl_global_settings_modified": false,
+    "rustup_manager_repaired_version": "1.29.3",
+    "original_default_toolchain_restored": true
+  }
+}

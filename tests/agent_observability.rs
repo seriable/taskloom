@@ -26,6 +26,7 @@ impl Model for FixtureModel {
                 .any(|m| matches!(m, Message::Tool { .. }));
             let turn = if self.reads && !read {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: format!("PRIVATE_CALL_{}", request.messages.len()),

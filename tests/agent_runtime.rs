@@ -87,6 +87,7 @@ fn call(id: &str, n: i32) -> ToolCall {
 }
 fn turn(calls: Vec<ToolCall>) -> AssistantTurn {
     AssistantTurn {
+        provider_state: None,
         content: String::new(),
         tool_calls: calls,
     }

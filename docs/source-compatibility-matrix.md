@@ -11,10 +11,10 @@ Rust package 当前为 `0.2.0-alpha.1`；Python SDK 为 `0.1.0a1`，TypeScript/J
 | --- | --- | --- |
 | Rust 最小库 | Rust **1.86+**、edition 2021、`default=[]`；typed AgentTask/Provider API | 开启所有 feature、不匹配下游依赖锁或更旧编译器自动兼容 |
 | `schemars` | 显式 `TaskSpec::schema_of` 类型schema生成 | 任意schema等于现实正确性、模型能遵守或输出自动获得权限 |
-| `openai` / `anthropic` | 显式 HTTP provider；native 五类协议通过 `openai` opt-in；原价格/预算/unknown合同 | 所有参数、模型、专属推理状态、云账号或自动凭据链 |
-| `runtime` | durable run/session/workflow、显式审批/恢复、RAG、exact-chunk 增量 SDK | 任意旧/新 snapshot、changed model、source或schema可混用；App自动增量 |
+| `openai` / `anthropic` | 显式 HTTP provider；native 五类协议通过 `openai` opt-in；原价格/预算/unknown合同；显式原生流式/续接 | 所有参数、模型、云账号或完整自动凭据链 |
+| `runtime` | durable run/session/workflow、审批/恢复、RAG、增量 SDK、边界cassette | 任意 Rust 程序确定性重执行；未知结果自动重放或继承旧审批 |
 | `database` | SQLite / PostgreSQL，schema **v3**、显式 migration、namespace/lease/queue/quota | 任意数据库、任意schema、跨区split-brain、自适应热迁移；SQLite不是多机共享数据库服务 |
-| `app` | 明确配置的 API/CLI/operator视图、多用户host按可选database集成、受控工具与费用 | 公网托管/认证服务自动部署、任意目标/SQL/文件读取；编译feature不等于启用服务 |
+| `app` | 明确配置的 API/CLI/operator视图、多用户host、显式generation/有限source watch/本地live reader | 公网托管/任意文件扫描；跨corpus/index事务、查询时自动构建；编译feature不等于启用服务 |
 | `mcp` | 固定 HTTP或显式stdio；resources、固定OAuth公共客户端、host-reviewed sampling/form、显式有限SSE GET | 所有MCP server/版本、自动重POST、后台交互；旧单进程API不自动获得跨进程恢复 |
 | `mcp-persistence` | 独立host SDK、SQL owner/epoch、原HTTP session有限SSE GET、Observed/ACK tombstone；SQLite/PG真实跨进程控制已验 | 不恢复stdio，不重POST/替代session；v1静态拒绝全部McpHttpExtensions，不自动采用到RunStore、不证明远端幂等 |
 | `oidc` | 固定issuer/aud/JWKS/subject映射，RS256/EdDSA；PKCE/state/nonce/cookie/CSRF浏览器子集 | 不含jti的所有IdP、动态discovery/key轮换、refresh、跨副本session、远端logout自动传播 |
@@ -37,15 +37,19 @@ Rust package 当前为 `0.2.0-alpha.1`；Python SDK 为 `0.1.0a1`，TypeScript/J
 | 协议 | 当前显式子集 | 需单列的边界 |
 | --- | --- | --- |
 | OpenAI-compatible Chat / Anthropic Messages | 现Provider与runtime工具/usage/审批合同 | 账号、具体模型、参数/价格；不得跨模型隐式fallback来掩盖不同vector space |
-| Responses | 非流式文本/宿主函数工具，store:false | 不可表示的reasoning/encrypted状态拒绝，非全部推理模式兼容 |
-| Gemini / Vertex | 非流式文本/原生函数工具；原生embedding单次有界请求 | thoughtSignature拒绝，Vertex需显式预发Bearer；没有ADC/metadata-server自动凭据获取 |
-| Bedrock | 显式Bearer token的Converse子集 | 非AWS SigV4/STS；typed structured schema不假装全模型支持 |
-| Azure | 固定deployment/api-version，model精确匹配部署，显式计价 | 无部署发现/API版本自动切换/Entra凭据刷新 |
+| Responses | 文本/宿主函数工具、原生SSE，store:false；显式有界reasoning/encrypted续接 | 默认拒绝reasoning状态，非全部推理模式/参数兼容 |
+| Gemini / Vertex | 文本/函数工具/SSE、显式thoughtSignature；有界embedding；ADC/external-account显式交换 | 无metadata/完整ADC自动链；来源、issuer、audience与真实STS兼容单列 |
+| Bedrock | Bearer、显式AWS env/shared-file SigV4、STS/SSO缓存刷新；Converse与CRC event-stream | 无metadata/自动凭据链/交互SSO；真实账号另验，不宣称全模型typed/reasoning兼容 |
+| Azure | 固定deployment/api-version，model精确匹配部署，显式计价、SSE、Entra获取/刷新 | 无部署发现/API版本自动切换；真实租户、工作负载联合身份另验 |
 | MCP | 文档化2025-06-18/2025-03-26子集；elicitation仅支持前者form | 无URL elicitation或自动sampling后端；每个opt-in独立授权；MCP不是工具幂等性证明 |
 | JSON service / SDK | 现有项目scope路径与精确run/ticket/revision/cursor字段 | 没有宣告所有服务端未来字段/版本兼容；1000记录边界与events分页分别报告 |
 
 协议fixture通过只证明请求/响应、身份/费用/状态与拒绝边界。真实云Provider/IdP、
 区域/配额/订阅价格、第三方MCP server和生产TLS仍未被本矩阵认证。
+
+新增可选 `native-credentials` feature 不进入默认依赖；原生流式、续接和云认证完整边界见
+[原生协议](native-providers.md)及[凭据](native-credentials.md)。新增非默认选项改变冻结身份，
+需新建运行；旧默认JSON仍保持。Rust运行时结构体字面量的源码迁移见原生协议文档。
 
 ## 持久状态与升级
 
@@ -54,6 +58,10 @@ Rust package 当前为 `0.2.0-alpha.1`；Python SDK 为 `0.1.0a1`，TypeScript/J
 | Run / session / workflow / queue | 原模型/工具/role/输出/schema/grants/预算/源身份与实际owner/epoch | 新配置改变冻结合同拒绝旧运行；未知用量/效果必须保留、显式核对，不自动退款/重放 |
 | SQL schema v3 | 实际数据库版本、dataset、namespace、lease与queue policy | schema变化仍需全部静止与显式迁移；same-schema old/new rolling仅以指定实际二进制与回执证明，不由本表预先通过 |
 | EmbeddingIndex v1/v2 | 完整CorpusSnapshot、model identity、维度与document_context | v1 body-only默认false保持旧JSON省略；v2有title context；增量要求完整旧snapshot，clear-all返回None供宿主显式处理 |
+| App IndexGeneration v1 | index+捕获snapshot、pending intent、清空后vector-space、弃用审计 | 显式opt-in/零模型迁移；拒绝静默downgrade；corpus分对象，读侧拒绝不一致 |
+| Source sync journal v1/v2 | 精确manifest+dataset、owned文档hash、不可变CAS计划；v2为显式授权替换审计 | 仅宿主CLI/SDK替换授权；0..64固定来源，撤销保留manual资料而非删除知识；v2旧代码拒绝，不能删audit降版；pending/unknown不靠授权变更清除 |
+| pgvector SDK/App v1（database） | 固定namespace/dataset/index/model、单调revision/代际CAS、本地原文、pending-before-commit | 显式bootstrap不装extension；App发布与SQL/corpus非跨服务事务；未知commit仅exact reconcile |
+| Cassette v1 | 实际源/二进制、provider、输入/权限/预算/工具/全局边界；完整sealed结果 | 仅已记录边界控制；pending/error/未知结果拒replay；新run重新审批，不任意重执行Rust程序 |
 | 私有记忆/历史 | 已认证tenant/project/owner、审核状态、scope snapshot及共享项目quota | 私有no-tools合同，不把shared history改名即当private；临时semantic index不自动持久化或学习 |
 | Registry / Qdrant / rerank等独立ledger | 各自完整target/index/trust/费用绑定、pending/complete状态 | 不等于全部属于SQL事务；部署/备份必须包含实际启用的文件状态，多副本/跨区另行设计 |
 | Source release v1 | 实际clean HEAD commit/tree、raw Git files、精确artifact/manifest/checksum、显式外部公钥 | 不根据archive内key建立信任；不同HEAD/dirty checkout/不同domain拒绝；不替代代码或质量审核 |

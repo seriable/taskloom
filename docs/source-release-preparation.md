@@ -10,8 +10,10 @@ SHA-256 checksum 和 Ed25519 离线签名/验证。它不创建维护者身份�
 
 ## 环境与输入
 
-需要 Git、Python **3.11+**（标准库 `tomllib`）和已明确安装、支持 Ed25519 的
-`cryptography`；本地控制使用 cryptography 49.0.0。工具不会自动安装依赖或调用网络。
+源码准备需要 Git、Python **3.11+**（标准库 `tomllib`）；只有 `sign` / `verify`
+另外需要已明确安装、支持 Ed25519 的 `cryptography`，缺失时明确拒绝签名操作，
+不会使用替代/假签名。纯源码准备和 pinned manifest 的 clean-install 验证不依赖它。
+本地签名控制使用 cryptography 49.0.0。工具不会自动安装依赖或调用网络。
 这与客户端 SDK 的 Python 3.10+ 要求不同。
 
 所有命令要求明确、可信的本地 Git worktree 根目录。完整读取 commit/tree/index 与

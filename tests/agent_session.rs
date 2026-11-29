@@ -38,6 +38,7 @@ impl Model for TestModel {
                 .any(|m| matches!(m, Message::Tool { .. }));
             let turn = if self.tools && !observed {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: format!("write-{}", request.messages.len()),

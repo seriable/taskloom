@@ -1,22 +1,24 @@
 # taskloom
 
+Taskloom is a typed Rust runtime for LLM tasks and agents, with explicit budgets,
+tool permissions, approvals, durable recovery and source citations.
+
 [![CI](https://github.com/seriable/taskloom/actions/workflows/ci.yml/badge.svg)](https://github.com/seriable/taskloom/actions/workflows/ci.yml)
 
 **[中文](README.md) | English**
 
-> Early open-source preview. The new P0–P2 implementation and bounded local
-> acceptance are recorded in a [public sanitized receipt](docs/acceptance/framework-parity-local-20261128.json):
-> Windows510/Linux512 tests passed, with31 ignored cases separately accounted.
-> See the [itemized implementation, validation and remaining gaps](docs/framework-parity-roadmap.md).
-> Native-provider fixtures, local deployment and offline examples do not establish
-> cloud interoperability, production SLOs or model-quality parity.
+Start with the [runnable templates](docs/starter-projects.md) for ingestion, retrieval,
+cited reports, exact approval and a business write. Optional capabilities include
+[incremental source synchronization](docs/app-source-sync.md), [pgvector](docs/pgvector.md),
+[explicit cloud identities](docs/native-identity-exchanges.md) and
+[controlled boundary replay](docs/runtime-cassettes.md).
 
 New optional packages include [native generation](docs/native-providers.md) and
 [embeddings](docs/native-embeddings.md), [MCP stdio/resources](docs/mcp-extensions.md),
 [loaders/reranking](docs/retrieval-extensions.md), [private sessions](docs/private-sessions.md),
 [explicit semantic-memory SDK](docs/semantic-memory.md), [signed skills](docs/skill-registry.md),
 [OIDC/PKCE](docs/login-service.md), [deployment sources](docs/production-deployment.md)
-and [Python/TypeScript clients](docs/client-sdks.md). Real external IdPs, Kubernetes,
+and [Python/TypeScript clients](docs/client-sdks.md). Organization IdPs, production Kubernetes,
 multi-region recovery and held-out human evaluation remain separately unverified;
 two local multilingual retrieval campaigns did not pass every frozen quality gate.
 
@@ -30,6 +32,14 @@ cross-version upgrades, automatic cloud failover or production SLOs.
 
 Typed, replayable LLM task execution for Rust pipelines, with **token budgets
 and call accounting**. Requires Rust 1.86 or newer.
+
+Create a runnable project with `taskloom new my-agent --template research --taskloom-path /absolute/path/to/taskloom`.
+The `research`, `knowledge`, and `approval` [starters](docs/starter-projects.md)
+include durable state, exact approvals, failure traces, and read-only history playback.
+Their default model is an offline integration fixture; live use requires explicit configuration.
+[Native streams and reasoning continuation](docs/native-providers.md), optional
+[AWS SigV4 / Vertex ADC](docs/native-credentials.md), and a pinned
+[Rust framework comparison](docs/rust-framework-comparison.md) document their supported boundaries.
 
 taskloom runs *typed model tasks*: a task says what is its own (a label,
 prompts, the models it may use, how its answer becomes a typed value) and
@@ -77,9 +87,7 @@ journals by default or explicitly configured [SQL Application stores](docs/sql-a
 SQL-backed [project generation quotas](docs/generation-quota.md) reserve cost
 and outstanding attempts transactionally across processes. Explicit
 [durable queues and workers](docs/durable-queue.md) retain approval/recovery
-occupancy and fence abandoned processes. The current
-[P0–P2 checklist](docs/p0-p2-roadmap.md) records bounded implementation and
-acceptance, including failed model outputs and explicit deployment limits.
+occupancy and fence abandoned processes.
 The follow-up [preview delivery checklist](docs/preview-delivery-roadmap.md)
 tracks actual task evaluation, release delivery and the next application/tool
 increments. [Task benchmarks](docs/task-benchmarks.md) provide versioned outcome
@@ -375,8 +383,8 @@ OPENAI_BASE_URL=... OPENAI_API_KEY=... OPENAI_MODEL=... \
 ## Status
 
 The published `0.1` and `0.2.0-alpha.1` tags are immutable preview snapshots;
-this development checkout includes the later opt-in P0–P2 work recorded in the
-[current acceptance checklist](docs/p0-p2-roadmap.md). The API may still change.
+this development checkout includes later optional capabilities with
+[source-bound local acceptance](docs/acceptance/source-package-local-20261129-v7.json). The API may still change.
 taskloom was extracted from a production video pipeline with some sixty model tasks.
 
 This release is distributed on GitHub; the installation example pins its Git
@@ -394,6 +402,28 @@ See [the readiness assessment](docs/readiness.md) for verified checks,
 external validation and the boundaries of the task API and agent framework.
 
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The [2026-11-29 four-area delivery](docs/four-area-delivery.md) and
+[source-bound acceptance receipt](docs/acceptance/four-area-local-20261129.json)
+record the newer local candidate: 583 Windows all-feature tests passed, zero
+failed, 39 ignored. Each of four native Rust frameworks passed 7/8 bounded live
+model cases; this does not establish a general ranking. Real cloud identities,
+independent human evaluation, production long-term SLOs and attribution of two
+historical short-lease failures remain unverified. No new public release was made.
+
+The subsequent [v6 follow-up](docs/four-area-followup.md) adds ordinary-run
+comparison, a zero-dispatch local doctor, explicit source-authorization migration
+and a sealed evaluation profile. Windows passed 601 tests; Linux revalidation
+passed 604, with 42 ignored on each platform. The original Linux 2-second
+deadline failure is retained with its cause unresolved. Local official Keycloak
+software passed 30 controls; a fresh local kind run passed 17 application and 6 Helm
+controls through the public acceptance CLI. These single-host/development results
+do not certify organization IdPs, production TLS, NetworkPolicy or production SLOs.
+Independent human evaluation remains pending.
+The [follow-up receipt](docs/acceptance/four-area-followup-local-20261129.json)
+also records Linux Rust 1.86 core-library tests (64 passed), the all-feature/all-target
+compiler check, and the source6 one-hour offline run: 720/720 jobs completed once,
+zero failures. The single-host workload does not establish production SLOs.
 
 ## License
 

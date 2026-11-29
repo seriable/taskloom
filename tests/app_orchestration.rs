@@ -60,6 +60,7 @@ impl Model for RoleModel {
                     AssistantTurn::text("effect complete")
                 }
                 _ => AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "write".into(),

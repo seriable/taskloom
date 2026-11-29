@@ -238,10 +238,20 @@ async fn ledger_and_lease(db: &SqlDatabase) {
     collision.committed_micros = 4;
     assert!(lease.save_budget(&collision).await.is_err());
     tokio::time::sleep(Duration::from_millis(1400)).await;
+    let competing = runs.acquire("ledger").await;
     assert!(
-        matches!(runs.acquire("ledger").await, Err(RuntimeError::Conflict(_))),
-        "heartbeat must retain ownership beyond two TTLs"
+        matches!(&competing, Err(RuntimeError::Conflict(_))),
+        "heartbeat must retain ownership beyond two TTLs; unexpected_acquire={}; lease_observation={:?}",
+        match &competing {
+            Ok(_) => "acquired",
+            Err(RuntimeError::Storage(_)) => "storage_error",
+            Err(_) => "other_error",
+        },
+        // Only on a failure: retain privacy-safe DB/renewal evidence without
+        // changing the successful path's timing or printing a raw SQL error.
+        runs.lease_diagnostics("ledger").await.ok()
     );
+    drop(competing);
     drop(lease);
     let successor = acquire(&runs, "ledger").await;
     assert_eq!(successor.load_budget().await.unwrap(), Some(second));
@@ -266,6 +276,7 @@ impl Model for SlowProbe {
                 model: request.model.clone(),
                 turn: if number == 0 {
                     AssistantTurn {
+                        provider_state: None,
                         content: String::new(),
                         tool_calls: vec![ToolCall {
                             id: "probe-call".into(),

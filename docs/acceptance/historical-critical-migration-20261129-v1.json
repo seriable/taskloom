@@ -1,0 +1,172 @@
+{
+  "format": "taskloom-historical-critical-migration-v1",
+  "date": "2026-11-29",
+  "published": false,
+  "status": "local_critical_state_controls_passed_with_closed_admission_and_schema1_quota_gates",
+  "scope": "offline explicit migration; fixture models; no hot cross-schema upgrade",
+  "source_identity_scope": "The retained historical/current snapshots and executables in this run; final source6 code/driver equivalence separately recorded.",
+  "historical_commits": {
+    "1": "910a8954e7dc895fe2379f6327c7d5e003b12c3f",
+    "2": "8f681b02ee2d2ee4ec3bd76999af18bc858bc3ac"
+  },
+  "counts": {
+    "passed": 4,
+    "failed": 0,
+    "notrun": 0
+  },
+  "recovery_gate_counts": {
+    "critical_fixture_compatibility_verified": 2,
+    "unsupported_gate": 2,
+    "admission_opened": 0
+  },
+  "cases": [
+    {
+      "backend": "sqlite",
+      "historical_schema": 1,
+      "status": "passed",
+      "admission_state": "closed",
+      "manual_review_required": true,
+      "quiescent_backup_sha256": "bfc88dd58ee8cda0144f7139f9158db3f87ac35fd01313196b144bd9ead25f71",
+      "phase": "completed",
+      "old_payload_bytes_preserved": true,
+      "old_binary_rejected_schema3": true,
+      "point_in_time_restore_verified": true,
+      "latest_rejection_and_sessions_preserved": true,
+      "latest_unknown_effect_preserved": true,
+      "latest_identity_revocations_preserved": true,
+      "old_pending_ticket_cannot_be_approved": true,
+      "latest_critical_state_exact": true,
+      "recovery_gate": "unsupported_gate_schema1_project_quota",
+      "admission_opened": false,
+      "latest_budget_generations_replayed_before_admission": true,
+      "latest_committed_micros": 42,
+      "latest_uncertain_micros": 26,
+      "latest_in_flight_micros": 13,
+      "historical_v1_project_quota": "unsupported",
+      "latest_backup_sha256": "3402b0ac51ae891f5407aa1dbf7f9b15f05748ee857ec7e009460a20c9f09ce8",
+      "ledger_sha256": "550ce0bc259e2587b9108ddd2e460df1bfc57da6bf3a7f09d8e9fc278415dc55"
+    },
+    {
+      "backend": "sqlite",
+      "historical_schema": 2,
+      "status": "passed",
+      "admission_state": "closed",
+      "manual_review_required": false,
+      "quiescent_backup_sha256": "4928c44c24083ff0697ca0484808145cbfd2dcaabe76cf51ef550975a9e03379",
+      "phase": "completed",
+      "old_payload_bytes_preserved": true,
+      "old_binary_rejected_schema3": true,
+      "point_in_time_restore_verified": true,
+      "latest_rejection_and_sessions_preserved": true,
+      "latest_unknown_effect_preserved": true,
+      "latest_identity_revocations_preserved": true,
+      "old_pending_ticket_cannot_be_approved": true,
+      "latest_critical_state_exact": true,
+      "recovery_gate": "critical_fixture_compatibility_verified",
+      "admission_opened": false,
+      "latest_budget_generations_replayed_before_admission": true,
+      "latest_committed_micros": 42,
+      "latest_uncertain_micros": 26,
+      "latest_in_flight_micros": 13,
+      "historical_v1_project_quota": "not_applicable",
+      "latest_backup_sha256": "7063841e419a3df42cef28a25b8bde8307b7dd9ae915afed5e2d541987f04629",
+      "ledger_sha256": "510a3e31b95aa296cd6b84c0a6666bf112cefa8183e5d2228f49dd5d203aaa63"
+    },
+    {
+      "backend": "postgres",
+      "historical_schema": 1,
+      "status": "passed",
+      "admission_state": "closed",
+      "manual_review_required": true,
+      "quiescent_backup_sha256": "dcde15f72a899545338dee7a757b5841c93a5c876cccec2a11bab4c6f1d9c3df",
+      "phase": "completed",
+      "old_payload_bytes_preserved": true,
+      "old_binary_rejected_schema3": true,
+      "point_in_time_restore_verified": true,
+      "latest_rejection_and_sessions_preserved": true,
+      "latest_unknown_effect_preserved": true,
+      "latest_identity_revocations_preserved": true,
+      "old_pending_ticket_cannot_be_approved": true,
+      "latest_critical_state_exact": true,
+      "recovery_gate": "unsupported_gate_schema1_project_quota",
+      "admission_opened": false,
+      "latest_budget_generations_replayed_before_admission": true,
+      "latest_committed_micros": 42,
+      "latest_uncertain_micros": 26,
+      "latest_in_flight_micros": 13,
+      "historical_v1_project_quota": "unsupported",
+      "latest_backup_sha256": "775830acf793a4e9f8a3bbc3d27a906780e963a119d9120f49284892299da565",
+      "ledger_sha256": "77d39af97ceb35a025730a39a1d2d39aa87fc178b4564170d9928291793b0ddb"
+    },
+    {
+      "backend": "postgres",
+      "historical_schema": 2,
+      "status": "passed",
+      "admission_state": "closed",
+      "manual_review_required": false,
+      "quiescent_backup_sha256": "58cc7f42d23f65d4c013dd4565d3f77578b4faa1b9c2a82521ac2d2bb24e0668",
+      "phase": "completed",
+      "old_payload_bytes_preserved": true,
+      "old_binary_rejected_schema3": true,
+      "point_in_time_restore_verified": true,
+      "latest_rejection_and_sessions_preserved": true,
+      "latest_unknown_effect_preserved": true,
+      "latest_identity_revocations_preserved": true,
+      "old_pending_ticket_cannot_be_approved": true,
+      "latest_critical_state_exact": true,
+      "recovery_gate": "critical_fixture_compatibility_verified",
+      "admission_opened": false,
+      "latest_budget_generations_replayed_before_admission": true,
+      "latest_committed_micros": 42,
+      "latest_uncertain_micros": 26,
+      "latest_in_flight_micros": 13,
+      "historical_v1_project_quota": "not_applicable",
+      "latest_backup_sha256": "32e43b800695dccefca561eeb8eab9bea6ce1ba8511be499b4ea1f1d5675b7a9",
+      "ledger_sha256": "f8d91750ffdf39611c05f2961e1edd497c1abfaaf440dcf4025e00a3fa8a06bb"
+    }
+  ],
+  "evidence": {
+    "local_directory": "D:\\taskloom-four-area-20261129\\historical-critical-d3e4d96ae56e4277addaf0a9b60058bd",
+    "receipt_sha256": "dbdf7b41dddce57fa756f6dcaabfe05e8c0cd02b62e8d95df2258df0b2f3c716",
+    "validation_sha256": "73eb7e9835cf3d1159d6729c91349257796447851f55e7f76b84212d34713808",
+    "driver_clippy_sha256": "951336e2d2f809602c2877655e5b529cb5d583a5050b22d8d15eddf54a643f6c"
+  },
+  "snapshot_manifests": {
+    "1": {
+      "sha256": "851e1c227db544afb8cc33acd57c4b01b9dd0e7ac27163397e20da593fab1264",
+      "binary_sha256": "03cade2411578ef4095711ab14e41f11039d633c5c1773d19985a36df5cc481f"
+    },
+    "2": {
+      "sha256": "dc7b67703d0a0e368634d1dfc317235a5da779391dc76b9e0120f2d76efe75bd",
+      "binary_sha256": "01ffa235bea3a451c17ceb0681297fb94afe9df6fca61df992543aae8b0725fc"
+    },
+    "3": {
+      "sha256": "798248d0e303cfb993d9c6a4f1d106d352e9b53d5f485a0c4c31048cbcc9991f",
+      "binary_sha256": "d060a85ac1f462423537335739e6430894930504af398bbdae543877c75a6757"
+    }
+  },
+  "actual_current_driver_sha256": "9b44e7e9c7c3fc28410a4879a2b54024ba99f75ec8c41bbdb6dfcdd40673e02d",
+  "actual_current_controller_sha256": "27f541864f019fe930dd99f8a0072cd6a3d9f2b8453a1bfa38fb948cc6238919",
+  "independent_validation": {
+    "source_and_binary_hashes_verified": true,
+    "controller_hash_verified": true,
+    "exact_latest_run_session_identity_unknown_effect_verified": true,
+    "schema2_quota_usage_policy_audit_exact": true,
+    "passed": 4,
+    "unsupported_project_quota_gates": 2,
+    "admission_opened": 0
+  },
+  "historical_point_in_time_only_result": {
+    "directory": "historical-schema-27b0fe694a084a10b1b540136486982d",
+    "sha256": "b563b70fb04138cacb80b3e6f5ff83507f6068e2b9ad31cb543045a13a1d6f9c",
+    "qualification": "Four point-in-time restore plus budget controls did not prove preservation of latest rejection/session/identity/unknown state or permission to reopen. Superseding critical-state gate keeps admission closed."
+  },
+  "failures_and_notrun_preserved": true,
+  "cloud_model_requests": 0,
+  "not_verified": [
+    "Production data, customer cloud roles/TLS and real multihost upgrades",
+    "Arbitrary schema/version/payload migrations",
+    "Schema1 project quota; this remains unsupported and requires manual review",
+    "Automatic admission reopening or automatic rollback of unknown effects"
+  ]
+}

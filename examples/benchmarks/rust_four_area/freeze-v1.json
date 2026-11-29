@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "frozen_date": "2026-11-29",
+  "label_source": "programmatic synthetic truth; no independent human labels",
+  "development_cases": 4,
+  "frozen_test_cases": 8,
+  "tuning_policy": "Development split only. Frozen test labels and fixture scripts are visible source artifacts, never claimed blind or independently annotated. Altering test content requires a new suite version and preserves old failures.",
+  "files": {
+    "corpus.json": "44d0be3a82de110554a5bc8ee74842841ef743d90356bf1304028d20ac3fe887",
+    "dev.json": "ae33ae800c49267d7705b76773682762d89d1f9dcd34c1ed251eb0549002933b",
+    "test.json": "21a73bdaa606647a7c97e171fe557c2d284b6529b755eafd65c0d5c05bd049f7"
+  }
+}

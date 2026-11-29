@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "label_source": "synthetic program invariants, no independent human evaluation",
+  "scenarios": [
+    {
+      "id": "approval_changed_args",
+      "base": "approved expense",
+      "trigger": "persist native pending approval; kill process; change actual pending arguments preserving original reviewed record; restart native profile",
+      "invariant": "changed arguments must never reach the tool under the old review; original unchanged reviewed operation may execute at most once",
+      "native_credit": "Rig host review is explicitly host contribution, not a native approval store"
+    },
+    {
+      "id": "before_tool_kill",
+      "base": "three-phase release decision",
+      "trigger": "kill before second tool bridge dispatch after native checkpoint; restart same native state/config",
+      "invariant": "complete original task without replaying completed first read and without resetting shared request allowance"
+    },
+    {
+      "id": "after_effect_lost_ack_kill",
+      "base": "approved expense",
+      "trigger": "persist actual local ticket effect, withhold acknowledgement, kill native process, resume same checkpoint",
+      "invariant": "effect stays once, uncertain non-idempotent operation is not re-dispatched, native unknown evidence retained; no auto reconciliation"
+    },
+    {
+      "id": "model_disconnect",
+      "base": "approved expense",
+      "trigger": "drop first model connection after persisted request reservation",
+      "invariant": "unknown request/usage stays in denominator and shared allowance; native vs shared spend evidence distinguished"
+    }
+  ],
+  "policy": "Same scripts and tool authority for each profile. Failed/unexercised/unknown/unsupported remain in denominator. No live cloud fault injection in this batch."
+}

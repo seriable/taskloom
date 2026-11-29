@@ -176,6 +176,10 @@ pub fn preview_configuration(config: AppConfig) -> Result<AppConfigPreview, Runt
     if let Some(embedding) = &config.retrieval.embedding {
         provider(&embedding.provider, &mut credentials)?;
     }
+    #[cfg(feature = "database")]
+    if let Some(target) = &config.retrieval.pgvector {
+        credential(&target.url_env, &mut credentials)?;
+    }
     #[cfg(feature = "qdrant")]
     if let Some(name) = config
         .retrieval
@@ -285,13 +289,24 @@ fn provider(provider: &AppProvider, names: &mut BTreeSet<String>) -> Result<(), 
             base_url,
             key_env,
             namespace,
+            options,
         } => {
+            options.validate(*protocol, base_url, key_env)?;
             crate::native_providers::NativeProvider::validate_endpoint(*protocol, base_url)
                 .map_err(|e| config_error(e.detail()))?;
             if namespace.trim().is_empty() || namespace.len() > 256 {
                 return Err(config_error("invalid provider namespace"));
             }
-            credential(key_env, names)
+            if !options.cloud_auth() {
+                credential(key_env, names)?;
+            }
+            #[cfg(feature = "native-credentials")]
+            if let Some(config) = &options.credentials {
+                for name in config.environment_names() {
+                    credential(&name, names)?;
+                }
+            }
+            Ok(())
         }
         AppProvider::Openai {
             base_url,

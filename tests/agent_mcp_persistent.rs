@@ -672,7 +672,16 @@ async fn process_controls(db: &SqlDatabase, url: &str, root: &Path) {
         child.0.kill().unwrap();
         child.0.wait().unwrap();
         let recovered = reopen(db, &project, &server.endpoint, "session").await;
-        let (handle, summary) = recovered.pending().await.unwrap().pop().unwrap();
+        let mut pending = match recovered.pending().await {
+            Ok(pending) => pending,
+            Err(_) => panic!(
+                "durable MCP pending inspection failed; fixture_branch={mode}; lease_observation={:?}",
+                objects.lease_diagnostics(&key("session")).await.ok()
+            ),
+        };
+        let (handle, summary) = pending
+            .pop()
+            .expect("original durable pending call must remain");
         if mode == "observed" {
             assert_eq!(summary.state, "observed_result");
         }

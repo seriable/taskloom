@@ -102,6 +102,11 @@ pub fn router(app: Arc<Application>, token: String) -> Result<Router, RuntimeErr
         .route("/knowledge/search", post(search))
         .route("/retrieval", get(retrieval_status))
         .route("/retrieval/index", post(build_index))
+        .route("/retrieval/index/update", post(update_index))
+        .route(
+            "/retrieval/index/update/abandon",
+            post(abandon_index_update),
+        )
         .route("/retrieval/explain", post(explain_retrieval))
         .route("/retrieval/validate", post(validate_retrieval))
         .route("/knowledge/web", post(import_web))
@@ -755,6 +760,42 @@ async fn validate_retrieval(Json(config): Json<super::AppRetrieval>) -> ApiResul
 struct IndexBuild {
     expected_revision: u64,
     expected_binding: String,
+}
+async fn update_index(
+    State(app): State<Arc<Application>>,
+    Json(input): Json<IndexBuild>,
+) -> ApiResult {
+    Ok(Json(
+        super::retrieval::generation_update_with_stores(
+            &app.config,
+            &app.stores,
+            input.expected_revision,
+            &input.expected_binding,
+        )
+        .await?,
+    ))
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IndexAbandon {
+    expected_revision: u64,
+    intent_binding: String,
+    note: String,
+}
+async fn abandon_index_update(
+    State(app): State<Arc<Application>>,
+    Json(input): Json<IndexAbandon>,
+) -> ApiResult {
+    Ok(Json(
+        super::retrieval::generation_abandon_with_stores(
+            &app.config,
+            &app.stores,
+            input.expected_revision,
+            &input.intent_binding,
+            &input.note,
+        )
+        .await?,
+    ))
 }
 async fn build_index(
     State(app): State<Arc<Application>>,

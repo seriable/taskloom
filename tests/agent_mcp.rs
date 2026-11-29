@@ -249,6 +249,7 @@ impl Model for ToolModel {
                 AssistantTurn::text("done")
             } else {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "remote-call".into(),

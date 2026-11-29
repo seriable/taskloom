@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "scope": "Local FileRunStore runtime boundary cassette v1; three frozen generated starters before the later business template",
+  "runtime_tests": {
+    "passed": 5,
+    "ignored_internal_process_worker": 1,
+    "actual_owned_os_kill_model_and_tool": true,
+    "abrupt_exit_model_and_tool": true,
+    "unknown_bill_refused": true,
+    "request_definition_arguments_grants_version_source_provider_divergence_refused": true,
+    "fresh_replay_approval_old_ticket_rejected": true,
+    "private_provider_state_preserved_and_omitted_from_summary_diff": true,
+    "fresh_branch_diff": true
+  },
+  "checks": {
+    "app_lib_and_runtime_cassette_strict_clippy": "passed",
+    "rust_1_86_runtime_check": "passed",
+    "three_generated_starter_process_acceptance": "passed",
+    "shared_generated_research_strict_clippy": "passed",
+    "shared_generated_research_rust_1_86_locked_check": "passed",
+    "actual_main_cli_cold_inspect_diff_and_replay_fresh_approval": "passed"
+  },
+  "implementation_sha256": {
+    "src/runtime/replay.rs": "2bd6340ae1f9f8ef800b0ddd8c93068a6cb5442d1ff73650c8c3e6fadfa1cf34",
+    "src/runtime/replay/store.rs": "b4df9382591667f29a68e7290aeaf210fb5064e0dd178dd7a7ea7639b1a059b3",
+    "src/runtime/app/cassette.rs": "9ba50a14a2aeac877ab3acbcc08f3c3a05f6b4d2abf0ce4feea3efcba81e9567",
+    "tests/runtime_cassette.rs": "111616a9f7ef814397fbd2ff73ca332c26fcf63cfe52d655cd919730374d39c4"
+  },
+  "frozen_generated_artifacts": [
+    {
+      "template": "research",
+      "main_sha256": "9a9a79b4b689abe4b5a91deca4d33a795d04ce8dae06e0287bce72e284916f34",
+      "lock_sha256": "01138c14901d0dcc11b91717534863474a28ee017f922f5d5813ac6401c9cb2e",
+      "cassette_sha256": "06e4571729c51360388bc3d5a1da5fd96ed04a78a29cfacb1cf46dc9865c84c6",
+      "source_identity": "b1c5cdec006fd3f2801fd702c51f98551c32f85b9ffa6bdaabca2d88937e356d"
+    },
+    {
+      "template": "knowledge",
+      "main_sha256": "a6a08a592d23a3ad7f1c45dec05077370f3f24bd5ddceb443118a66f999edfca",
+      "lock_sha256": "e97c0a056302626ec82c82afe5c97d4f141c47d0e3026330f754b9c8d1bd0b4e",
+      "cassette_sha256": "65a6c5fd7962c570dfa6fb68877c6f929b5d0e831e3ac23e9e065e7699de5048",
+      "source_identity": "4be1a0fbbd8acd79e4b6bd99558b15cf3e4706e5750cc5edbc7a7fc89d69c275"
+    },
+    {
+      "template": "approval",
+      "main_sha256": "5e71c449a996eee980697cdc5e7e688283186c4986d988396e0dcfd78f7ca55b",
+      "lock_sha256": "4979cf79ac1b1fd53325bd45d88e5c61d1c51b6e353d3040747816c018023e35",
+      "cassette_sha256": "b8bde6b77d7d200d555c56fc7045d12dda89d6dddbf7c66f615aa92ff3b2ffee",
+      "source_identity": "849cac891abeaf3f35018dcab29b8b3b447caf84ecc2d34266848e5287c28944"
+    }
+  ],
+  "original_fixture_boundary_counts": {
+    "model_callbacks": 2,
+    "real_tool_effects": 1,
+    "replay_additional_model_callbacks": 0,
+    "replay_additional_real_tool_effects": 0
+  },
+  "privacy": "Only hashes/counts are published here. Raw cassettes, original state and private provider continuation are not public acceptance artifacts.",
+  "not_verified": [
+    "Cloud model correctness or billing",
+    "Unseen user-task quality",
+    "Distributed filesystem or SQL lease availability under arbitrary stalls",
+    "Context/skill rewriting, parallel callbacks, fallback or repair replay",
+    "The later fourth business starter"
+  ],
+  "initial_development_failure": "Windows create placeholder File remained open and prevented atomic replace; fixed by closing the placeholder before first atomic write, then verified with actual independent processes."
+}

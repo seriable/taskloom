@@ -45,6 +45,7 @@ impl Model for Fixture {
                 AssistantTurn::text(json!({"memories":[{"kind":"preference","key":"language","value":"English","quote":"I prefer English replies."}]}).to_string())
             } else if wants_research && !wrote {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "search-1".into(),
@@ -54,6 +55,7 @@ impl Model for Fixture {
                 }
             } else if wants_write && !wrote {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "append-1".into(),

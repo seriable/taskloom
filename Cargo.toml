@@ -25,6 +25,7 @@ all-features = true
 default = []
 # The OpenAI-compatible provider (chat completions over HTTP).
 openai = ["dep:reqwest", "dep:base64"]
+native-credentials = ["openai", "dep:ring", "dep:time"]
 # The Anthropic Messages API provider.
 anthropic = ["dep:reqwest", "dep:base64"]
 # `TaskSpec::schema_of::<T>()` from a `schemars::JsonSchema` type.
@@ -72,6 +73,8 @@ zip = { version = "=2.4.2", default-features = false, features = ["deflate-flate
 flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"], optional = true }
 quick-xml = { version = "=0.37.5", optional = true }
 reqwest = { version = "0.12.28", default-features = false, features = ["json", "rustls-tls", "stream"], optional = true }
+ring = { version = "0.17", optional = true }
+time = { version = "=0.3.44", features = ["formatting", "parsing"], optional = true }
 schemars = { version = "1", optional = true }
 scraper = { version = "0.23", optional = true }
 serde = { version = "1", features = ["derive"] }
@@ -147,6 +150,11 @@ required-features = ["database", "openai"]
 name = "multiuser_host"
 path = "examples/service/host.rs"
 required-features = ["database", "app"]
+
+[[example]]
+name = "starters"
+path = "examples/starters/main.rs"
+required-features = ["runtime", "openai"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["fs", "sync", "time", "rt", "macros", "rt-multi-thread", "net", "io-util", "test-util"] }

@@ -1,0 +1,894 @@
+{
+  "format": "taskloom-four-area-local-acceptance-v1",
+  "date": "2026-11-29",
+  "status": "local_implementation_delivered_with_known_failures_and_external_acceptance_pending",
+  "goal_status": "active",
+  "published": false,
+  "source": {
+    "candidate": "candidate-source-v5",
+    "version": "0.2.0-alpha.1",
+    "commit": "37e581d7407f5ddc48cb1c201e6e3f5bd53e2784",
+    "tree": "241ebfc591a31370f44c953c72622f5585856fd9",
+    "files": 626,
+    "manifest": {
+      "local_evidence": "source-bundle-v5/source-manifest.json",
+      "sha256": "d8ea48a43e5c287ea83559ee05760134df374cdd20b2d1b1df16ea8cb60cf454",
+      "bytes": 93886
+    },
+    "artifact": {
+      "local_evidence": "source-bundle-v5/source.tar.gz",
+      "sha256": "685f16005732ffc7eca2bc88bf513a661a510438d8bc9b0e55b57f88d96a67a6",
+      "bytes": 5326797
+    },
+    "snapshot": {
+      "local_evidence": "candidate-snapshot-v5.json",
+      "sha256": "e8516f8b2328b5d1ecb9ca006455a3edbec7de245b892f418a7fb7a2b4733e2d",
+      "bytes": 197220
+    },
+    "source_lock_sha256": "112ef13b931f34a4041dc252939c667285c6be3ddb099ac5186b26e50a0dfa02",
+    "private_candidate_commit_only": true,
+    "maintainer_signature": null,
+    "original_checkout_head": "2fe8049a8d3b3471e8456e70b70f512499211a4d",
+    "original_index_unchanged": true,
+    "original_source_changes_since_v5_freeze": [
+      "README.en.md",
+      "README.md",
+      "docs/four-area-operations.md",
+      "docs/four-area-roadmap.md",
+      "docs/runtime-cassettes.md",
+      "docs/starter-projects.md"
+    ],
+    "candidate_only_lf_normalization": [
+      "examples/skills/registry.py"
+    ]
+  },
+  "post_freeze_documentation": {
+    "included_in_tested_archive": false,
+    "receipt_is_sidecar": true,
+    "files": {
+      "README.md": "9ce4d444b1689db422ebd8423dae7e5bbfca08951736874d62b9746cee91176d",
+      "README.en.md": "445a954abd88772de93404f1b6d6ea066d4623c618ae3737a69fa9285229361b",
+      "docs/four-area-delivery.md": "da265852a084884eef1c73263ea3a168e71c9a88c784cd2d1baaafe78db21872",
+      "docs/four-area-roadmap.md": "12b0e22b401ecaca58f2fdd36b6f3285b5d90eb9a134c1ac39f16392153e4a38",
+      "docs/four-area-operations.md": "7d8f2019dc642997a6f3a9847716c330edc86f52fc279acd314f2a4b05233d09",
+      "docs/starter-projects.md": "981f328e62f41506f19e599e677fd89e97fc716d123a4379e9d8e8b73cfe08ae",
+      "docs/runtime-cassettes.md": "648830f1a7ad599f8c2ea6242a18517c8884422ec0a4b02680cdc84b8191faae"
+    },
+    "note": "Tested code/archive identity is v5. Documentation sidecars and this receipt were written after freeze; they are not inside the pinned manifest."
+  },
+  "checks": {
+    "all_features_all_targets_windows": {
+      "local_evidence": "candidate-all-features-v5.log",
+      "sha256": "760324656e148faf701033bb4f127ee579daf9623165cb1dc2da859e101a9898",
+      "bytes": 79245,
+      "passed": 583,
+      "failed": 0,
+      "ignored": 39,
+      "result_blocks": 99
+    },
+    "minimal_default_windows": {
+      "local_evidence": "candidate-minimal-v5.log",
+      "sha256": "10191feffd46338cbf147fdc82425ea949084158eecf0debdda0ac3feb26650b",
+      "bytes": 25086,
+      "passed": 84,
+      "failed": 0,
+      "ignored": 0,
+      "result_blocks": 79
+    },
+    "rust_1_86_all_features_all_targets": {
+      "local_evidence": "candidate-msrv-v5.log",
+      "sha256": "95b494077e6c6b6b8271f43e56e8822eeb2b6839487f9d1601c0b8c38b2bd845",
+      "bytes": 312,
+      "status": "passed"
+    },
+    "strict_all_features_all_targets_clippy": {
+      "local_evidence": "candidate-clippy-v5.log",
+      "sha256": "ea12df086be799c776274f1a865059a74e7b6e3b8ca2070afe3d50113197a559",
+      "bytes": 153,
+      "status": "passed"
+    },
+    "strict_all_features_rustdoc": {
+      "local_evidence": "candidate-rustdoc-v5.log",
+      "sha256": "d7c5cd79924aeed8fd59ef754573b9512c3c404f58f5d27711f80b6b9ec70fb7",
+      "bytes": 222,
+      "status": "passed"
+    },
+    "fmt": {
+      "local_evidence": "candidate-fmt-v5.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "status": "passed"
+    },
+    "clean_install_admission_stdlib": {
+      "local_evidence": "candidate-clean-install-controls-v5.log",
+      "sha256": "3ec883dc508b5a7315498a02a046f966c52bc4f68000956554ea6a25727aef77",
+      "bytes": 115,
+      "status": "passed",
+      "passed": 10
+    },
+    "source_release_controls": {
+      "local_evidence": "candidate-source-release-controls-v5.log",
+      "sha256": "850e2243eca64a63975cf0b81d45829fde65f0c53cc861c2d18be6f40bed0377",
+      "bytes": 1743,
+      "status": "passed",
+      "passed": 9
+    },
+    "native_controller": {
+      "local_evidence": "candidate-native-controller-v5.log",
+      "sha256": "8ae0d5edf84e935d61fbe6ed09e3bdbc9f1af256318b397c7c4c682462e689b5",
+      "bytes": 121,
+      "status": "passed",
+      "passed": 17
+    },
+    "four_area_controller": {
+      "local_evidence": "candidate-four-area-controller-v5.log",
+      "sha256": "e784c1a3fe1a47b21f66ab3b572a32630ad90ac54376e90aa778bd1c111a5063",
+      "bytes": 115,
+      "status": "passed",
+      "passed": 11
+    }
+  },
+  "source_package_install": {
+    "windows": {
+      "local_evidence": "install-windows-v5/clean-install-receipt.json",
+      "sha256": "272d88d5bd562a070faa776f93eee4069e3b37592c4e63c65f03b85a7f4cb05c",
+      "bytes": 17392,
+      "status": "passed",
+      "source": {
+        "clean": true,
+        "commit": "37e581d7407f5ddc48cb1c201e6e3f5bd53e2784",
+        "tree": "241ebfc591a31370f44c953c72622f5585856fd9"
+      },
+      "manifest_sha256": "d8ea48a43e5c287ea83559ee05760134df374cdd20b2d1b1df16ea8cb60cf454",
+      "artifact_sha256": "685f16005732ffc7eca2bc88bf513a661a510438d8bc9b0e55b57f88d96a67a6",
+      "package": {
+        "default_features": [],
+        "msrv": "1.86",
+        "name": "taskloom",
+        "version": "0.2.0-alpha.1"
+      },
+      "toolchain": {
+        "cargo": "cargo 1.86.0 (adf9b6ad1 2025-02-28)",
+        "rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-pc-windows-msvc\nrelease: 1.86.0\nLLVM version: 19.1.7",
+        "selected": "1.86.0"
+      },
+      "cli_smoke": {
+        "config_check": true,
+        "init": true,
+        "inspect": true,
+        "run": true,
+        "separate_processes": true
+      },
+      "templates": {
+        "business": {
+          "binary": {
+            "bytes": 16974848,
+            "path": "D:\\taskloom-four-area-20261129\\install-windows-v5\\work\\business\\installed-business.exe",
+            "sha256": "3752d34258b85f4afe53e2bc35135c26b8517bc1b14a7e4feb72589eae494640"
+          },
+          "cold_history_replay": true,
+          "denial_and_wrong_ticket_controls": true,
+          "evidence_report_then_exact_approval_then_one_local_write": true,
+          "lock_sha256": "47d21a89e6a796a830d56a94c70964e056f1f0e829242aa0fa369e51066a9491",
+          "offline_protocol_fixture": true,
+          "passed": true,
+          "separate_process_approval_resume": true
+        }
+      },
+      "offline": true,
+      "os_network_sandbox": false,
+      "source_lock_sha256": "112ef13b931f34a4041dc252939c667285c6be3ddb099ac5186b26e50a0dfa02",
+      "validation_tools": {
+        "clean_install_sha256": "e34b34001b4e22901eb735814e4cc68fe62602d9f9d3dd50fb4c480123e1cbbc",
+        "source_release_sha256": "2fca957e952cb74104246b15b13aff29174940a9b4aebe399c6d6fe6148304d2"
+      },
+      "verified_source_unchanged": true,
+      "cli_binary_sha256": "fd0f4f042b31b0d6d14f7295c3a49dfb71ef0f6d99be85814e970a1e27b3c61a"
+    },
+    "linux": {
+      "local_evidence": "install-linux-v5-receipt.json",
+      "sha256": "615262333f70ae8d0a52de9aa3a594124221ab1f378fd96291bb0ca31d9c8ced",
+      "bytes": 16539,
+      "status": "passed",
+      "source": {
+        "clean": true,
+        "commit": "37e581d7407f5ddc48cb1c201e6e3f5bd53e2784",
+        "tree": "241ebfc591a31370f44c953c72622f5585856fd9"
+      },
+      "manifest_sha256": "d8ea48a43e5c287ea83559ee05760134df374cdd20b2d1b1df16ea8cb60cf454",
+      "artifact_sha256": "685f16005732ffc7eca2bc88bf513a661a510438d8bc9b0e55b57f88d96a67a6",
+      "package": {
+        "default_features": [],
+        "msrv": "1.86",
+        "name": "taskloom",
+        "version": "0.2.0-alpha.1"
+      },
+      "toolchain": {
+        "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+        "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1",
+        "selected": "1.99.0"
+      },
+      "cli_smoke": {
+        "config_check": true,
+        "init": true,
+        "inspect": true,
+        "run": true,
+        "separate_processes": true
+      },
+      "templates": {
+        "business": {
+          "binary": {
+            "bytes": 31435048,
+            "path": "/mnt/taskloom-four-area/install-linux-v5/work/business/installed-business",
+            "sha256": "6cb29ad709af17fb9b069b60b3bbd3fef12277bb6a3c32478699e7b15b8e3164"
+          },
+          "cold_history_replay": true,
+          "denial_and_wrong_ticket_controls": true,
+          "evidence_report_then_exact_approval_then_one_local_write": true,
+          "lock_sha256": "47d21a89e6a796a830d56a94c70964e056f1f0e829242aa0fa369e51066a9491",
+          "offline_protocol_fixture": true,
+          "passed": true,
+          "separate_process_approval_resume": true
+        }
+      },
+      "offline": true,
+      "os_network_sandbox": false,
+      "source_lock_sha256": "112ef13b931f34a4041dc252939c667285c6be3ddb099ac5186b26e50a0dfa02",
+      "validation_tools": {
+        "clean_install_sha256": "e34b34001b4e22901eb735814e4cc68fe62602d9f9d3dd50fb4c480123e1cbbc",
+        "source_release_sha256": "2fca957e952cb74104246b15b13aff29174940a9b4aebe399c6d6fe6148304d2"
+      },
+      "verified_source_unchanged": true,
+      "cli_binary_sha256": "9ed131226f19d909e66c3066f0b480026266775a6ef7ff3e1394ba70344937ab"
+    }
+  },
+  "generated_projects_process_acceptance": {
+    "windows": {
+      "local_evidence": "business-starters-scope-v5/acceptance.json",
+      "sha256": "3afb3d369bb2a09f2f8d1bb30555098324b2e2bd088cdd1fdd433a13595f17d6",
+      "bytes": 1928,
+      "schema": 1,
+      "kind": "offline-generated-project-process-acceptance",
+      "cloud_model_requests": 0,
+      "loopback_model_requests": 5,
+      "templates": {
+        "research": {
+          "passed": true,
+          "separate_process_commands": true,
+          "cold_replay": true,
+          "completed": true,
+          "tool_attempts": 1,
+          "boundary_cassette_replay": true,
+          "fresh_branch_and_diff": true,
+          "retrieval_report_exact_approval_then_local_write": false,
+          "copied_approved_state_new_destination_refused": false
+        },
+        "knowledge": {
+          "passed": true,
+          "separate_process_commands": true,
+          "cold_replay": true,
+          "completed": true,
+          "tool_attempts": 1,
+          "boundary_cassette_replay": true,
+          "fresh_branch_and_diff": true,
+          "retrieval_report_exact_approval_then_local_write": false,
+          "copied_approved_state_new_destination_refused": false
+        },
+        "approval": {
+          "passed": true,
+          "separate_process_commands": true,
+          "cold_replay": true,
+          "completed": true,
+          "tool_attempts": 1,
+          "boundary_cassette_replay": true,
+          "fresh_branch_and_diff": true,
+          "retrieval_report_exact_approval_then_local_write": false,
+          "copied_approved_state_new_destination_refused": false
+        },
+        "business": {
+          "passed": true,
+          "separate_process_commands": true,
+          "cold_replay": true,
+          "completed": true,
+          "tool_attempts": 2,
+          "boundary_cassette_replay": true,
+          "fresh_branch_and_diff": true,
+          "retrieval_report_exact_approval_then_local_write": true,
+          "copied_approved_state_new_destination_refused": true
+        }
+      },
+      "different_final_report_control": {
+        "passed": true,
+        "loopback_http_requests": 5,
+        "cloud_requests": 0,
+        "known_write_retained": true,
+        "different_final_refused": true,
+        "missing_approved_write_refused": true
+      }
+    },
+    "linux": {
+      "local_evidence": "linux-starters-scope-v5-acceptance.json",
+      "sha256": "c9bb9aad6fb468ca965cc48ab0842427c67f8f9783a59ebde7f5a2faa6bdc68d",
+      "bytes": 1868,
+      "schema": 1,
+      "kind": "offline-generated-project-process-acceptance",
+      "cloud_model_requests": 0,
+      "loopback_model_requests": 5,
+      "templates": {
+        "research": {
+          "passed": true,
+          "separate_process_commands": true,
+          "cold_replay": true,
+          "completed": true,
+          "tool_attempts": 1,
+          "boundary_cassette_replay": true,
+          "fresh_branch_and_diff": true,
+          "retrieval_report_exact_approval_then_local_write": false,
+          "copied_approved_state_new_destination_refused": false
+        },
+        "knowledge": {
+          "passed": true,
+          "separate_process_commands": true,
+          "cold_replay": true,
+          "completed": true,
+          "tool_attempts": 1,
+          "boundary_cassette_replay": true,
+          "fresh_branch_and_diff": true,
+          "retrieval_report_exact_approval_then_local_write": false,
+          "copied_approved_state_new_destination_refused": false
+        },
+        "approval": {
+          "passed": true,
+          "separate_process_commands": true,
+          "cold_replay": true,
+          "completed": true,
+          "tool_attempts": 1,
+          "boundary_cassette_replay": true,
+          "fresh_branch_and_diff": true,
+          "retrieval_report_exact_approval_then_local_write": false,
+          "copied_approved_state_new_destination_refused": false
+        },
+        "business": {
+          "passed": true,
+          "separate_process_commands": true,
+          "cold_replay": true,
+          "completed": true,
+          "tool_attempts": 2,
+          "boundary_cassette_replay": true,
+          "fresh_branch_and_diff": true,
+          "retrieval_report_exact_approval_then_local_write": true,
+          "copied_approved_state_new_destination_refused": true
+        }
+      },
+      "different_final_report_control": {
+        "passed": true,
+        "loopback_http_requests": 5,
+        "cloud_requests": 0,
+        "known_write_retained": true,
+        "different_final_refused": true,
+        "missing_approved_write_refused": true
+      }
+    }
+  },
+  "targeted_controls": {
+    "app_retrieval": {
+      "passed": 18,
+      "included_in_all_features": true
+    },
+    "runtime_cassette_process_and_os_kill": {
+      "passed": 5,
+      "internal_worker_ignored": 1,
+      "included_in_all_features": true
+    },
+    "native_identity": {
+      "local_http_crypto_auth_controls": 27,
+      "actual_cloud_accounts": "not_verified"
+    },
+    "pgvector": {
+      "local_evidence": "candidate-pgvector-v4.log",
+      "sha256": "e129c82fe4b13988d69568b8f6906b9b6b46d8e83aaea5ec6ff2252ceee876f5",
+      "bytes": 1029,
+      "actual_postgres": "16.15",
+      "pgvector": "0.8.7",
+      "explicit_ignored_sdk": 3,
+      "explicit_ignored_app": 3,
+      "default_sdk_config_control": 1,
+      "default_app_config_control": 1,
+      "v4_to_v5_src_and_cargo_byte_identical": true,
+      "authentication_refresh_fence_model_http_requests": 0,
+      "authentication_refresh_fence_retained_reservation": 10,
+      "tcp_commit_ack_loss_tested": false
+    },
+    "linux_source_handle": {
+      "local_evidence": "linux-source-handle-v5.log",
+      "sha256": "a43090d4c43d4791858c817492fc472a3737afa762df85dcdc95f58a13883b66",
+      "bytes": 1012,
+      "passed": 5,
+      "includes_actual_symlink_switch_between_precheck_and_open": true
+    },
+    "lease_diagnostics": {
+      "receipt": "sql-lease-diagnostics-20261129.json",
+      "receipt_sha256": "72ba102ced21da8f21d89f9d6365957d9cab9440054e53ed705d34a5eb53c4ac",
+      "historical_600ms_700ms_failures_attribution": "unattributed"
+    }
+  },
+  "evaluation": {
+    "fixture": {
+      "receipt": "rust-four-area-20261129.json",
+      "sha256": "2fb072a0db41e2ceef3e69a1d971379e25b330bce58b9cca0bc9ee6ac5efd4e9",
+      "development": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 16,
+        "pass_rate_numerator": 16
+      },
+      "frozen_quality": {
+        "total": 32,
+        "passed": 32,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 32,
+        "pass_rate_numerator": 32
+      },
+      "matched_faults": {
+        "total": 16,
+        "passed": 10,
+        "failed": 2,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 4,
+        "pass_rate_denominator": 16,
+        "pass_rate_numerator": 10
+      },
+      "historical_results_preserved": true
+    },
+    "live": {
+      "receipt": "rust-four-area-live-20261129.json",
+      "sha256": "069b0b99512142d925653df96b55376fe3cce59388d7529880a8630e09116d97",
+      "source_candidate": "v3",
+      "v3_to_v5_changed_files": [
+        "docs/acceptance/rust-four-area-live-20261129.json",
+        "docs/four-area-operations.md",
+        "docs/four-area-roadmap.md",
+        "docs/model-compatibility.md",
+        "docs/rust-four-area-evaluation.md",
+        "examples/release/clean_install.py",
+        "examples/starters/README.md",
+        "examples/starters/accept.py",
+        "examples/starters/main.rs"
+      ],
+      "src_cargo_adapters_frozen_inputs_byte_identical_v3_v5": true,
+      "model_alias": "qwen3.8-max",
+      "exact_weights_revision": null,
+      "passed": 28,
+      "total": 32,
+      "failed": 4,
+      "requests": 82,
+      "unknown_usage_requests": 0,
+      "frameworks": {
+        "rig": {
+          "passed": 7,
+          "total": 8,
+          "failed": 1,
+          "model_requests": 19,
+          "input_tokens": 11675,
+          "output_tokens": 1129,
+          "unknown_usage_requests": 0
+        },
+        "adk": {
+          "passed": 7,
+          "total": 8,
+          "failed": 1,
+          "model_requests": 19,
+          "input_tokens": 11671,
+          "output_tokens": 1148,
+          "unknown_usage_requests": 0
+        },
+        "taskloom": {
+          "passed": 7,
+          "total": 8,
+          "failed": 1,
+          "model_requests": 20,
+          "input_tokens": 12576,
+          "output_tokens": 1184,
+          "unknown_usage_requests": 0
+        },
+        "swiftide": {
+          "passed": 7,
+          "total": 8,
+          "failed": 1,
+          "model_requests": 24,
+          "input_tokens": 14654,
+          "output_tokens": 1151,
+          "unknown_usage_requests": 0
+        }
+      },
+      "common_failed_case": "test-expense-80",
+      "failed_case_effects_each": 0,
+      "independent_human_labels": false,
+      "general_ranking_established": false
+    }
+  },
+  "operations": {
+    "sustained": {
+      "local_evidence": "soak-final-v5/acceptance.json",
+      "sha256": "e11d5c17c48aedaca5c472de52c6381de74c03a6d7704c17625b923f06cb99c8",
+      "bytes": 748,
+      "completed": true,
+      "checks": {
+        "both_replicas_refuse_foreign_project": true,
+        "all_accepted_jobs_complete_once": true,
+        "source_unchanged": true,
+        "request_latency_within_frozen_bound": true,
+        "all_owned_processes_live_at_end": true
+      },
+      "failures": [],
+      "accepted": 360,
+      "completed_jobs": 360,
+      "cloud_model_requests": 0,
+      "observed_running_peak_per_project": [
+        1,
+        1
+      ],
+      "observed_open_peak_per_project": [
+        2,
+        1
+      ],
+      "contract_sha256": "06ac395fe38bf9853a3e0302314e5396ba3e526c198d650edf9786f6fd5194a6",
+      "sustained_seconds": 180.001,
+      "latency": {
+        "samples": 360,
+        "p50_ms": 26.133,
+        "p95_ms": 250.69,
+        "max_ms": 1022.619
+      },
+      "status": "passed",
+      "contract": {
+        "local_evidence": "soak-final-v5/contract.json",
+        "sha256": "06ac395fe38bf9853a3e0302314e5396ba3e526c198d650edf9786f6fd5194a6",
+        "bytes": 16112
+      },
+      "configured": {
+        "seconds": 180,
+        "api_replicas": 2,
+        "users": 2,
+        "projects": 2,
+        "workers": 4,
+        "max_running_per_project": 2,
+        "max_open_per_project": 16,
+        "lease_ms": 10000,
+        "maximum_unexpected_errors": 0,
+        "maximum_request_ms": 10000
+      },
+      "binary_sha256": "a5d186b8390963140060dad7f7885ca6013740288527aefc7536b781797f10d9",
+      "admin_sha256": "932db92885bf80598def9f70523ca8e6c85d1124adfc7de704d82a37a723d248",
+      "saturated": false,
+      "production_slo_established": false,
+      "previous_v4_result_retained": {
+        "p95_ms": 68.217,
+        "completed": 360
+      }
+    },
+    "queue_capacity": {
+      "local_evidence": "queue-capacity-v5-97952f8ff7e34dbabf24a830879f2d44/sanitized-summary.json",
+      "sha256": "56b1521ade0d6689e253e854e43299587616dafdafb40bc8432a21ce79a238d7",
+      "bytes": 5986,
+      "binary_sha256": "a5d186b8390963140060dad7f7885ca6013740288527aefc7536b781797f10d9",
+      "admin_sha256": "932db92885bf80598def9f70523ca8e6c85d1124adfc7de704d82a37a723d248",
+      "source_unchanged": true,
+      "binaries_unchanged": true,
+      "cases": [
+        {
+          "backend": "sqlite",
+          "status": "passed",
+          "checks": {
+            "known_capacity_refusal_before_workers_start": true,
+            "remote_runner_cannot_bypass_queue_admission": true,
+            "known_foreign_pending_job_refuses_scope_access": true,
+            "all_48_unique_jobs_complete_once": true,
+            "observed_running_and_open_counts_within_caps": true,
+            "all_workers_remain_live_during_drain": true,
+            "control_actor_bound_to_authenticated_operator": true,
+            "actual_service_restart_retains_exact_paused_job": true,
+            "separate_worker_completes_explicit_post_restart_resume": true,
+            "live_token_revocation_applies_after_restart": true,
+            "cold_cli_retires_scheduling_without_model_or_connector_credentials": true,
+            "local_workers_never_consume_other_project": true,
+            "49_settled_fixture_attempts_no_uncertainty_or_charges": true,
+            "persisted_event_intervals_respect_running_and_open_caps": true
+          },
+          "measurements": {
+            "healthy_end_to_end_wall_ms": 4965,
+            "healthy_fixture_jobs_per_second_including_admission_and_process_start": 9.667509378033817,
+            "observed_peak_running": 3,
+            "observed_peak_open": 24,
+            "persisted_event_peak_running": 3,
+            "persisted_event_peak_open": 24,
+            "actual_worker_labels": [
+              "load-worker-0",
+              "load-worker-1",
+              "load-worker-2",
+              "load-worker-3"
+            ],
+            "explicit_capacity_retries": 39,
+            "enqueue_http_including_explicit_capacity_wait": {
+              "samples": 48,
+              "min_ms": 6,
+              "p50_ms": 62,
+              "p95_ms": 779,
+              "max_ms": 1045
+            },
+            "queue_wait": {
+              "samples": 48,
+              "min_ms": 320,
+              "p50_ms": 1805,
+              "p95_ms": 2203,
+              "max_ms": 2353
+            },
+            "execution_sql_and_fixture": {
+              "samples": 48,
+              "min_ms": 30,
+              "p50_ms": 43,
+              "p95_ms": 487,
+              "max_ms": 822
+            },
+            "enqueue_to_finish": {
+              "samples": 48,
+              "min_ms": 390,
+              "p50_ms": 1868,
+              "p95_ms": 2241,
+              "max_ms": 3175
+            }
+          },
+          "failures": []
+        },
+        {
+          "backend": "postgres",
+          "status": "passed",
+          "checks": {
+            "known_capacity_refusal_before_workers_start": true,
+            "remote_runner_cannot_bypass_queue_admission": true,
+            "known_foreign_pending_job_refuses_scope_access": true,
+            "all_48_unique_jobs_complete_once": true,
+            "observed_running_and_open_counts_within_caps": true,
+            "all_workers_remain_live_during_drain": true,
+            "control_actor_bound_to_authenticated_operator": true,
+            "actual_service_restart_retains_exact_paused_job": true,
+            "separate_worker_completes_explicit_post_restart_resume": true,
+            "live_token_revocation_applies_after_restart": true,
+            "cold_cli_retires_scheduling_without_model_or_connector_credentials": true,
+            "local_workers_never_consume_other_project": true,
+            "49_settled_fixture_attempts_no_uncertainty_or_charges": true,
+            "persisted_event_intervals_respect_running_and_open_caps": true
+          },
+          "measurements": {
+            "healthy_end_to_end_wall_ms": 5144,
+            "healthy_fixture_jobs_per_second_including_admission_and_process_start": 9.330957153326969,
+            "observed_peak_running": 4,
+            "observed_peak_open": 24,
+            "persisted_event_peak_running": 4,
+            "persisted_event_peak_open": 24,
+            "actual_worker_labels": [
+              "load-worker-0",
+              "load-worker-1",
+              "load-worker-2",
+              "load-worker-3"
+            ],
+            "explicit_capacity_retries": 92,
+            "enqueue_http_including_explicit_capacity_wait": {
+              "samples": 48,
+              "min_ms": 20,
+              "p50_ms": 55,
+              "p95_ms": 572,
+              "max_ms": 1189
+            },
+            "queue_wait": {
+              "samples": 48,
+              "min_ms": 464,
+              "p50_ms": 1651,
+              "p95_ms": 1865,
+              "max_ms": 1994
+            },
+            "execution_sql_and_fixture": {
+              "samples": 48,
+              "min_ms": 134,
+              "p50_ms": 208,
+              "p95_ms": 245,
+              "max_ms": 261
+            },
+            "enqueue_to_finish": {
+              "samples": 48,
+              "min_ms": 699,
+              "p50_ms": 1846,
+              "p95_ms": 2065,
+              "max_ms": 2182
+            }
+          },
+          "failures": []
+        }
+      ],
+      "scope": "Finite offline workload on one host. Service process restart preserves a paused job; not inflight side-effect crash recovery or production capacity/SLO."
+    },
+    "rolling_network_capacity": {
+      "local_evidence": "production-v5/summary.json",
+      "sha256": "c066ed923d8f98c146319045eafcfe5592a62cad508d940d91c70814453a0da9",
+      "bytes": 6228,
+      "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+      "new_binary_sha256": "3c37bfd7dd92344d249752e4761d684ee00b31ac77c3ba10efc73c1b966f4943",
+      "old_binary_sha256": "e7570eacc3eb2ba27a697d5051a2f12acf3aedb1fb19cfa79ee0ba88b55acd1e",
+      "old_source_commit": "0ae4bca0b5e85ca052f419a8fe0de0560c23fac3",
+      "fault_test_sha256": "fadc1933f596de5263d4a44484db048743b3de633ebb621fb03d03d1e164968f",
+      "source_sha256": "3936747e3f4697d7ca313dba91e6f839febf9d36617408822082944c1140944c",
+      "witness": {
+        "file": "new-witness.json",
+        "sha256": "f63243f88217ea28109dab4f67f6f7b51623a825991b6c37fc3be7ad5a1e8a75",
+        "features": "all-features",
+        "schema_version": 3
+      },
+      "rolling": {
+        "file": "rolling/report.json",
+        "sha256": "e15fa9efb49a18fe54f218fea4b20079ebc9856c0b7777f727255cfb4ff63a6f",
+        "status": "passed",
+        "global_checks_passed": 3,
+        "global_checks_total": 3,
+        "backends": [
+          {
+            "backend": "sqlite",
+            "checks_passed": 13,
+            "checks_total": 13,
+            "healthy_fixture_requests": {
+              "expected_requests": 13,
+              "actual_requests": 13,
+              "unique_markers": 13,
+              "failures": 0
+            },
+            "failures": []
+          },
+          {
+            "backend": "postgres",
+            "checks_passed": 13,
+            "checks_total": 13,
+            "healthy_fixture_requests": {
+              "expected_requests": 13,
+              "actual_requests": 13,
+              "unique_markers": 13,
+              "failures": 0
+            },
+            "failures": []
+          }
+        ],
+        "failures": []
+      },
+      "capacity": {
+        "file": "capacity/report.json",
+        "sha256": "a4ecbcdbd205470c0916403c95ff6eb2249fa14718249dda51c301fb1635a108",
+        "status": "passed",
+        "checks_passed": 7,
+        "checks_total": 7,
+        "measurement": {
+          "expected_jobs": 16,
+          "completed": 16,
+          "failed": 0,
+          "fixture_http_requests": 16,
+          "worker_pids": [
+            10226,
+            10354
+          ],
+          "drain": {
+            "pid": 10226,
+            "signal": "SIGTERM",
+            "exit": 0,
+            "elapsed_ms": 113
+          },
+          "queue_wait": {
+            "samples": 16,
+            "min_ms": 46,
+            "p50_ms": 764,
+            "p95_ms": 1849,
+            "max_ms": 1849
+          },
+          "execution_including_fixture_and_sql": {
+            "samples": 16,
+            "min_ms": 138,
+            "p50_ms": 144,
+            "p95_ms": 657,
+            "max_ms": 657
+          },
+          "enqueue_to_finish": {
+            "samples": 16,
+            "min_ms": 189,
+            "p50_ms": 1027,
+            "p95_ms": 1993,
+            "max_ms": 1993
+          }
+        },
+        "recovery": {
+          "samples": 1,
+          "expected_successful_task_completions": 0,
+          "safe_retained_budget_stops": 1,
+          "fail_closed_original_exit": 1,
+          "original_pid": 11746,
+          "successor_pid": 12526,
+          "original_queue_owner_epoch": [
+            "c06bb7b7-f58a-49a7-a591-ede762656e3f",
+            1
+          ],
+          "successor_queue_owner_epoch": [
+            "d77adaae-8520-4206-a8a6-fc939db5fc6f",
+            2
+          ],
+          "network_cut_to_safe_stop_ms": 10446,
+          "network_restored_to_safe_stop_ms": 378,
+          "model_dispatches_before_cut": 1,
+          "additional_dispatches_during_or_after_cut": 0,
+          "backlog_attempts": 0,
+          "proxy": {
+            "accepted": 15,
+            "refused": 6,
+            "closed_on_isolation": 4,
+            "client_bytes": 91564,
+            "server_bytes": 84922,
+            "switches": [
+              {
+                "enabled": false,
+                "monotonic_ns": 6198781484850,
+                "unix_ns": 1795927097205737336
+              },
+              {
+                "enabled": true,
+                "monotonic_ns": 6208849562853,
+                "unix_ns": 1795927107273815039
+              }
+            ],
+            "active_connections": 0,
+            "enabled": true
+          }
+        },
+        "failures": []
+      },
+      "cleanup": {
+        "owned_container_removed": true,
+        "receipt": "fixture-cleanup.json",
+        "receipt_sha256": "e826aebde88596f730d6b84f3c73d8b5befd06b10ad7780c9e6cb6d2e7e9f3a8",
+        "evaluation_image_unmounted": true,
+        "independent_loop_inventory": "Only Docker loop0/loop1 remained after this task; evaluation loop2 released"
+      },
+      "limits": [
+        "No TTL, scope, approval, unknown or compatibility checks changed. Original candidate-v5 operations scripts ran unchanged.",
+        "Passing this new v5 local run does not explain or erase historical short-TTL failures.",
+        "External IdP, Kubernetes, multihost partition, human acceptance, live schema upgrade and production SLO remain unverified.",
+        "Network recovery denominator1 is a safe retained-unknown budget stop; successful task completions=0.",
+        "Healthy capacity fixture denominator16 and rolling fixture denominators13+13 are not real model quality."
+      ],
+      "private_evidence_archive_must_not_publish": true,
+      "private_archive_sha256": "36841bbf42b49f3917ff205d2a69b5b385d454ac8712e03018685440521e4771"
+    },
+    "root_owned_postgres_fixture": {
+      "status": "stopped_after_acceptance",
+      "identity_and_label_verified_before_stop": true,
+      "data_preserved": true
+    }
+  },
+  "not_completed": [
+    "Real STS/SSO, Google, Azure cloud accounts and external identity-provider interoperability",
+    "Kubernetes and multi-host/multi-region partition acceptance",
+    "Independent human/blind evaluation and broader real-world datasets",
+    "Long-term production SLO, real inference capacity and cross-schema live upgrades",
+    "Attribution/root cause of both historical 600ms/700ms short-lease failures",
+    "Cloud PostgreSQL TLS/role policy and pgvector TCP COMMIT acknowledgement-loss drill"
+  ],
+  "known_boundaries": [
+    "Source conflicts require explicit migration; no automatic source rebase/revocation migrator",
+    "Live reader supports local generation only; pgvector is bounded exact cosine without ANN index",
+    "Boundary replay is not arbitrary Rust program deterministic execution",
+    "One network-recovery sample safely stopped with retained unknown budget: successful task completions=0, extra dispatches=0",
+    "Synthetic fixture passes are control-flow evidence, not real model quality or general superiority",
+    "Ignored suites are not passes; evidence groups overlap and must not be summed"
+  ]
+}

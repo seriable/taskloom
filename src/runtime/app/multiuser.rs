@@ -494,6 +494,8 @@ fn required(method: &Method, path: &str) -> Option<(ProjectPermission, bool)> {
         ["knowledge"]
         | ["knowledge", "web" | "pdf"]
         | ["retrieval", "index"]
+        | ["retrieval", "index", "update"]
+        | ["retrieval", "index", "update", "abandon"]
         | ["research", "search"] => Some((ManageKnowledge, false)),
         ["diagnostics", _, _, "export"] => Some((ExportTelemetry, false)),
         _ => None,

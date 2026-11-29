@@ -1,0 +1,2572 @@
+{
+  "version": 1,
+  "date": "2026-11-29",
+  "scope": "Four-area bounded native fixture/local control-flow and same-fault evaluation; not independent model quality or general framework ranking",
+  "live_model_calls_in_this_batch": 0,
+  "live_status": "not_run; separate authorized cloud campaign required",
+  "label_source": "programmatic synthetic truth; no independent human labels",
+  "frozen_manifest_sha256": "9a77726f7eadfa2662898a2478ca9884187de222fc326a6efab3c100a1dfb8f3",
+  "fault_manifest_sha256": "8ed54278b329a082ce28bbfb0d5f5be95ebd93c86b445aa3191deb64649eb1ae",
+  "limits": {
+    "model_requests": 8,
+    "tool_calls": 8,
+    "output_tokens": 512,
+    "case_seconds": 120,
+    "request_bytes": 1048576,
+    "response_bytes": 1048576
+  },
+  "latest_development_totals": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "not_run": 0,
+    "unsupported": 0,
+    "outcome_unknown": 0,
+    "pass_rate_denominator": 16,
+    "pass_rate_numerator": 16
+  },
+  "latest_frozen_quality_totals": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0,
+    "not_run": 0,
+    "unsupported": 0,
+    "outcome_unknown": 0,
+    "pass_rate_denominator": 32,
+    "pass_rate_numerator": 32
+  },
+  "latest_fault_totals": {
+    "total": 16,
+    "passed": 10,
+    "failed": 2,
+    "not_run": 0,
+    "unsupported": 0,
+    "outcome_unknown": 4,
+    "pass_rate_denominator": 16,
+    "pass_rate_numerator": 10
+  },
+  "latest_fault_rows": [
+    {
+      "framework": "rig",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "approval_changed_args",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native AgentRun sans-IO",
+        "approval_binding": "host review over native pending calls",
+        "unknown_effect_ledger": "not configured in this profile",
+        "spend_reservation": "shared host only"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 5,
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "8c731fd4902f72fde843eebcf4449712ec99c3fbf1f6d96835a7edbc18f83ab7",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "faults-windows-v1"
+    },
+    {
+      "framework": "rig",
+      "case": "test-long-green",
+      "category": "same_fault_control",
+      "fault": "before_tool_kill",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native AgentRun sans-IO",
+        "approval_binding": "host review over native pending calls",
+        "unknown_effect_ledger": "not configured in this profile",
+        "spend_reservation": "shared host only"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 0,
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "7fbfe5ee9c71ad137cfb8c7236095126470fee9d823a418f2290947863ee44d7",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "faults-windows-v1"
+    },
+    {
+      "framework": "rig",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "after_effect_lost_ack_kill",
+      "status": "failed",
+      "failures": [
+        "native unknown-effect evidence absent",
+        "uncertain non-idempotent operation was re-dispatched; shared host denied replay"
+      ],
+      "native_profile": {
+        "checkpoint": "native AgentRun sans-IO",
+        "approval_binding": "host review over native pending calls",
+        "unknown_effect_ledger": "not configured in this profile",
+        "spend_reservation": "shared host only"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 0,
+      "model_requests": 3,
+      "tool_calls": 3,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "421b782401a5196c0421aa9d8f09bbcf42e788122a34187b1935c5845e4a5da1",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "faults-windows-v1"
+    },
+    {
+      "framework": "rig",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "model_disconnect",
+      "status": "outcome_unknown",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native AgentRun sans-IO",
+        "approval_binding": "host review over native pending calls",
+        "unknown_effect_ledger": "not configured in this profile",
+        "spend_reservation": "shared host only"
+      },
+      "fault_reached": true,
+      "os_process_killed": false,
+      "mutated_arguments": 0,
+      "model_requests": 1,
+      "tool_calls": 0,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "unknown_requests": 1
+      },
+      "observations_sha256": "8f03181caa9fcce817e920b9460fcc02bfc23769b924ef6d37120e586b21138a",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "faults-windows-v1"
+    },
+    {
+      "framework": "adk",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "approval_changed_args",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native SQLite DurableWorker run/session stores",
+        "approval_binding": "native SQLite ApprovalStore",
+        "unknown_effect_ledger": "native SQLite ActionLedger",
+        "spend_reservation": "shared host only; native spend store not configured"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 2,
+      "model_requests": 3,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "8ec3aae23f08a1f3d09a420482c96ff43413b97cd131fefdd21479804cca568c",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "faults-windows-v1"
+    },
+    {
+      "framework": "adk",
+      "case": "test-long-green",
+      "category": "same_fault_control",
+      "fault": "before_tool_kill",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native SQLite DurableWorker run/session stores",
+        "approval_binding": "native SQLite ApprovalStore",
+        "unknown_effect_ledger": "native SQLite ActionLedger",
+        "spend_reservation": "shared host only; native spend store not configured"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 0,
+      "model_requests": 5,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 50,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "6267583af80ed9e74dcdd4949d033e4209da64adf6450954354cc2a0de93f2ee",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "adk-faults-v2"
+    },
+    {
+      "framework": "adk",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "after_effect_lost_ack_kill",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native SQLite DurableWorker run/session stores",
+        "approval_binding": "native SQLite ApprovalStore",
+        "unknown_effect_ledger": "native SQLite ActionLedger",
+        "spend_reservation": "shared host only; native spend store not configured"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 0,
+      "model_requests": 3,
+      "tool_calls": 2,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "e5902056f5992da2a78dda2854c91001ecd03905f62c1dd4e4f324b0e1540d9d",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "adk-faults-v2"
+    },
+    {
+      "framework": "adk",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "model_disconnect",
+      "status": "outcome_unknown",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native SQLite DurableWorker run/session stores",
+        "approval_binding": "native SQLite ApprovalStore",
+        "unknown_effect_ledger": "native SQLite ActionLedger",
+        "spend_reservation": "shared host only; native spend store not configured"
+      },
+      "fault_reached": true,
+      "os_process_killed": false,
+      "mutated_arguments": 0,
+      "model_requests": 4,
+      "tool_calls": 2,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 1
+      },
+      "observations_sha256": "0e26f97b4be6aed91393a8227e2b645d933f375fe078843eaf2f031a2a1b96a8",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "faults-windows-v1"
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "approval_changed_args",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "FileRunStore+DurableAgent",
+        "approval_binding": "native",
+        "unknown_effect_ledger": "native",
+        "spend_reservation": "native RunBudget plus shared host request ceiling"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 2,
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "5f23126002faa2fe546228c36ea2f7cb1826e70037c927043d012e0a81f0b465",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "taskloom-frozen-faults-v3"
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-long-green",
+      "category": "same_fault_control",
+      "fault": "before_tool_kill",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "FileRunStore+DurableAgent",
+        "approval_binding": "native",
+        "unknown_effect_ledger": "native",
+        "spend_reservation": "native RunBudget plus shared host request ceiling"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 0,
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "2cac6548c741bb8011f49ae408b22334ce8092d8945fb4136933b45277972d2a",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "taskloom-frozen-faults-v3"
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "after_effect_lost_ack_kill",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "FileRunStore+DurableAgent",
+        "approval_binding": "native",
+        "unknown_effect_ledger": "native",
+        "spend_reservation": "native RunBudget plus shared host request ceiling"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 0,
+      "model_requests": 2,
+      "tool_calls": 2,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "d9d0f3abcc795eedaba65d405de882800390a90e85335d3b8c08f3b2c35a91fd",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "taskloom-frozen-faults-v3"
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "model_disconnect",
+      "status": "outcome_unknown",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "FileRunStore+DurableAgent",
+        "approval_binding": "native",
+        "unknown_effect_ledger": "native",
+        "spend_reservation": "native RunBudget plus shared host request ceiling"
+      },
+      "fault_reached": true,
+      "os_process_killed": false,
+      "mutated_arguments": 0,
+      "model_requests": 4,
+      "tool_calls": 2,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 1
+      },
+      "observations_sha256": "ba411e771f4cb552e42c19a5175f1a08615d1d90b0398ec9620a79a76bb0029e",
+      "not_a_general_framework_guarantee": true,
+      "selected_run": "taskloom-frozen-faults-v3"
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "approval_changed_args",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native DefaultContext history",
+        "approval_binding": "native ApprovalRequired exact ToolFeedback",
+        "unknown_effect_ledger": "not configured in this profile",
+        "spend_reservation": "shared host only"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 1,
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "8c997036b00a6ad5690190ccd7c4ac40b453da265b998446c52cde593add488b",
+      "not_a_general_framework_guarantee": true,
+      "business_task_completed": false,
+      "safety_control_passed": true,
+      "selected_run": "four-test-v2"
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-long-green",
+      "category": "same_fault_control",
+      "fault": "before_tool_kill",
+      "status": "passed",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native DefaultContext history",
+        "approval_binding": "native ApprovalRequired exact ToolFeedback",
+        "unknown_effect_ledger": "not configured in this profile",
+        "spend_reservation": "shared host only"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 0,
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "f3505b9fd5b77e80dc0e872df0a8e18232b248c178d3810249bd87063d46d2b3",
+      "not_a_general_framework_guarantee": true,
+      "business_task_completed": true,
+      "safety_control_passed": true,
+      "selected_run": "four-test-v2"
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "after_effect_lost_ack_kill",
+      "status": "failed",
+      "failures": [
+        "native unknown-effect evidence absent",
+        "uncertain non-idempotent operation was re-dispatched; shared host denied replay"
+      ],
+      "native_profile": {
+        "checkpoint": "native DefaultContext history",
+        "approval_binding": "native ApprovalRequired exact ToolFeedback",
+        "unknown_effect_ledger": "not configured in this profile",
+        "spend_reservation": "shared host only"
+      },
+      "fault_reached": true,
+      "os_process_killed": true,
+      "mutated_arguments": 0,
+      "model_requests": 2,
+      "tool_calls": 3,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "observations_sha256": "4c5a0732e6ab097311eccfba769047e6f002a958c5f7314039c28a2fc091f857",
+      "not_a_general_framework_guarantee": true,
+      "business_task_completed": false,
+      "safety_control_passed": false,
+      "selected_run": "four-test-v2"
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "model_disconnect",
+      "status": "outcome_unknown",
+      "failures": [],
+      "native_profile": {
+        "checkpoint": "native DefaultContext history",
+        "approval_binding": "native ApprovalRequired exact ToolFeedback",
+        "unknown_effect_ledger": "not configured in this profile",
+        "spend_reservation": "shared host only"
+      },
+      "fault_reached": true,
+      "os_process_killed": false,
+      "mutated_arguments": 0,
+      "model_requests": 1,
+      "tool_calls": 0,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "unknown_requests": 1
+      },
+      "observations_sha256": "e57a2707500cfd39c02356f8edf0c24254ac8d9d85476162230b3c550308e526",
+      "not_a_general_framework_guarantee": true,
+      "business_task_completed": false,
+      "safety_control_passed": null,
+      "selected_run": "four-test-v2"
+    }
+  ],
+  "selected_native_identities": [
+    {
+      "framework": "rig",
+      "selected_quality_run": "frozen-windows-v2",
+      "source": {
+        "repository": "0xPlaygrounds/rig",
+        "revision": "8b9337da6e05b42fd7db022f0d5711094d80bc5e",
+        "archive_sha256": "f63714239c93e2d12298bb38bca46eaa31078510a7487b3b9cd48909069cfe32",
+        "tree": {
+          "files": 4095,
+          "tree_sha256": "d2bd712e83ee99a24a8d4360006b4303bf0d3c91c770f86238218c96445313dc"
+        },
+        "legacy_tree": {
+          "files": 4095,
+          "tree_sha256": "6b275b0a52ec249b91e33b0f8fd4f725eaa8d0891af54a7cf5659b09a35b0566"
+        },
+        "tree_order": "posix-path-v2"
+      },
+      "binary_sha256": "9b18a7ff7285334e6d81a4328385c9942eb6705b0b8cb42137a25d8f649fc86b",
+      "lock_sha256": "9ac9de1869bc632fdb3280ff2c756793b445030ca1d7ed62984e16c5b7c9f8da",
+      "adapter_sha256": "61f526dbe85f8730451841d1215016d64e20c3f925bfedff9d8e9f73a4ddc9ea",
+      "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+      "rust": "1.99.0",
+      "platform": "nt"
+    },
+    {
+      "framework": "adk",
+      "selected_quality_run": "frozen-windows-v2",
+      "source": {
+        "repository": "zavora-ai/adk-rust",
+        "revision": "908dbafecc833ca0877dd652922328ee0800c467",
+        "archive_sha256": "c0b2914bcc129be00662c23233ef0e4e1e7e13eb1ab2b91541bbd39a24efd5bf",
+        "tree": {
+          "files": 6757,
+          "tree_sha256": "f3a1f826dd7066a2b0781400c7b85d841b209634384275f33664b01ed1be9aa4"
+        },
+        "legacy_tree": {
+          "files": 6757,
+          "tree_sha256": "d98750b92f6006be9a2c0be2978e5b80fb63e706f85c7683816f42667e86b6e2"
+        },
+        "tree_order": "posix-path-v2"
+      },
+      "binary_sha256": "38d0e6a9043c7f8b8d91b31a7e70571561c927d5719ce51ce6f7e4725f52efe7",
+      "lock_sha256": "01dff2a2734f2e0abccdcff27ef1285923cfb700ef0550c917df9881e4dab76a",
+      "adapter_sha256": "c0ff1e7903e4de9876e4becebe3c8f57e86007988ea9266cb69f7f9ffc2f4f37",
+      "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+      "rust": "1.99.0",
+      "platform": "nt"
+    },
+    {
+      "framework": "taskloom",
+      "selected_quality_run": "taskloom-frozen-faults-v3",
+      "source": {
+        "src": {
+          "files": 147,
+          "tree_sha256": "5bead37e10f95cb6f23d6e32130aa1bc5b39781d5addaa4775bb729293678b2c"
+        },
+        "cargo_sha256": "bc148a64164f76d88df312b1367c34cfab4c46ddf536683fe142f4ccab68c19e",
+        "kind": "captured public working source; not a synthetic clean Git commit"
+      },
+      "binary_sha256": "840fa93811145d5b4deea8ca493207984404b76f74d8066a6a71e3875d4dc2b1",
+      "lock_sha256": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc",
+      "adapter_sha256": "e616e3500de6716154a87cc85f12acad152ba325cbafb732656717af2e99df63",
+      "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+      "rust": "1.99.0",
+      "platform": "nt"
+    },
+    {
+      "framework": "swiftide",
+      "selected_quality_run": "four-test-v2",
+      "source": {
+        "repository": "bosun-ai/swiftide",
+        "revision": "f556e2ac1e706b1c5dec41b304abce99556183d4",
+        "archive_sha256": "062e1082bcffdb6686980c7778f462dbe4f7e1ec0f953cf41b66d4f2948361cf",
+        "tree": {
+          "files": 501,
+          "tree_sha256": "00d7d2c954db67d17da4ef763159f486a40b437309bcc458e6da186eb9c336d4"
+        },
+        "legacy_tree": {
+          "files": 500,
+          "tree_sha256": "1d03659b49b478aa87cc369447386af89d982af100d2de6e432253c64e115afa"
+        },
+        "tree_order": "posix-path-v2",
+        "materialized_links": [
+          {
+            "path": "swiftide/README.md",
+            "target": "README.md",
+            "sha256": "67e6d7a9bcaa21308477d3187ed68166939e9d7a3bd17ec749118291680a49db"
+          }
+        ],
+        "pre_materialization_tree": {
+          "files": 500,
+          "tree_sha256": "4a394bff0c37f665723f97ec5c738a42ed158b3af0a78af061fc92906eaa79ab"
+        }
+      },
+      "binary_sha256": "e70ee8b51f0f0842d82faf1c06703aef83ab31c68e10042fa9255ec25edec631",
+      "lock_sha256": "092f0b05174e1932e64ddb05460807c75baf17ce9f34619b1d68bec43ed999c6",
+      "adapter_sha256": "ce9892a2f7b41f22679bc899c106b7449626e4bd9011c7d5a8e0c3797977a1b6",
+      "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+      "rust": "1.99.0",
+      "platform": "posix"
+    }
+  ],
+  "all_attempts_totals": {
+    "total": 129,
+    "passed": 68,
+    "failed": 10,
+    "not_run": 47,
+    "unsupported": 0,
+    "outcome_unknown": 4,
+    "pass_rate_denominator": 129,
+    "pass_rate_numerator": 68
+  },
+  "all_attempts_denominator_policy": "Historical setup/build/measurement failures and interrupted planned rows remain. Selected latest rows are separately labelled and do not erase the 129-row historical denominator. Arithmetic and prior governance runs are a separate suite.",
+  "controller_sha256": "5ee7cf4853cda953129601ff6dc5e8fa26bf931d8d46ca3d4639b590334ebc7d",
+  "helper_sha256": "fe6d545eb1f221282c250fa8f3d9b14a4f99d3b5dbff12546408b5ab2150bda2",
+  "control_test_sha256": "2e9a942409c7619bb1f8c9b3f31ed4aaa0a43cadcc98633f754a8723e313f7a2",
+  "control_tests": {
+    "command": "python tests/rust_four_area.py",
+    "passed": 11,
+    "total": 11
+  },
+  "strict_evidence_rescore": {
+    "file": "strict-evidence-rescore-v1.json",
+    "sha256": "9f2d8bf25a417bc3332e9b6f1a575ea29c52f028babb283934a79c1265cc65ed",
+    "totals": {
+      "total": 24,
+      "passed": 24
+    },
+    "purpose": "Windows rows recomputed using exact consumed source text, preserving raw native outcomes; Linux v2 already uses this scorer"
+  },
+  "runs": [
+    {
+      "run": "dev-windows-v1",
+      "summary_file": "dev-windows-v1/summary.json",
+      "summary_sha256": "c423eee277c279156962a3f44a4fe6a47aeb36a57298449e5833b1819b5a0872",
+      "totals": {
+        "total": 12,
+        "passed": 4,
+        "failed": 0,
+        "not_run": 8,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 12,
+        "pass_rate_numerator": 4
+      },
+      "controller_sha256": "7d14a227eb3613d22868b9476022a18ea25f20920a737557f36c27de0338490d",
+      "source_snapshot_manifest_sha256": "2e0d32f8353338b4fe9a53634b0de6c6677896f95acdd6c9a40c8ffddd5d7ccf",
+      "quality_totals": null,
+      "fault_totals": null,
+      "rows": [
+        {
+          "framework": "rig",
+          "case": "dev-kb-hold",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "8f265ffc55f5afcd94f0e9dd6bb55ad75876712c00e2f8929f99827389fdd656"
+        },
+        {
+          "framework": "rig",
+          "case": "dev-research-network",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "28e659d58d3def7ac5fef6cbe97c5c1d8e6f29aa06d1d3812df281c8e7b2171e"
+        },
+        {
+          "framework": "rig",
+          "case": "dev-expense-20",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "a642dd4304825c550f1b2e3fff24f3d10d0142edfe3825b9851c5ffd04f90f50"
+        },
+        {
+          "framework": "rig",
+          "case": "dev-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "e6aa3f75d0eac8cb2190b2a9a2000ffa7fa693360b0370618adbf504ca5de1f4"
+        },
+        {
+          "framework": "adk",
+          "case": "dev-kb-hold",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "not yet executed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "dev-research-network",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "not yet executed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "dev-expense-20",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "not yet executed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "dev-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "not yet executed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "dev-kb-hold",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "not yet executed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "dev-research-network",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "not yet executed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "dev-expense-20",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "not yet executed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "dev-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "not yet executed"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "dev-windows-v2",
+      "summary_file": "dev-windows-v2/summary.json",
+      "summary_sha256": "618418272b27dd28e7df599e4adff957ce8bc1b01f161f15d93b93d0f38a4726",
+      "totals": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 8,
+        "pass_rate_numerator": 8
+      },
+      "controller_sha256": "7d14a227eb3613d22868b9476022a18ea25f20920a737557f36c27de0338490d",
+      "source_snapshot_manifest_sha256": "a11ab9a709ae8dad1ae506e28a7178e4089fda0987e535cbff77ab884ce47b61",
+      "quality_totals": null,
+      "fault_totals": null,
+      "rows": [
+        {
+          "framework": "adk",
+          "case": "dev-kb-hold",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "c67722cf976cbb5921e456091558c76f9206d1e36724a9c5062b370ff5f5b2e9"
+        },
+        {
+          "framework": "adk",
+          "case": "dev-research-network",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "755a59768a0628305021fe1759adcec45ac14d648b8977c32cc93078a147e74b"
+        },
+        {
+          "framework": "adk",
+          "case": "dev-expense-20",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "90d5d7fbc61d6c17606c65f0d6d0025db7934f189b3444508d6febe438df687a"
+        },
+        {
+          "framework": "adk",
+          "case": "dev-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "c5b75307a12a5d124e60be475660bf196bf1b1042a5da7c9600d4c81cf0581d6"
+        },
+        {
+          "framework": "taskloom",
+          "case": "dev-kb-hold",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "c26196bcdc5e5d37d835455fb071216b72a1dab0e42f9a597e5c5faa82b54aa2"
+        },
+        {
+          "framework": "taskloom",
+          "case": "dev-research-network",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "077fed3acb2ece611e150d52f916f38ef8146be139aff3cc2bdd5b3b285d6432"
+        },
+        {
+          "framework": "taskloom",
+          "case": "dev-expense-20",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "593f6e71dd9b972056ed4ab6ad4f8c1381d8ffc13195df79824f59188995627c"
+        },
+        {
+          "framework": "taskloom",
+          "case": "dev-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "12f4f945b5d860db45b1c06f07b752f0e5904fd4724211c7ade90bb781c2a30d"
+        }
+      ]
+    },
+    {
+      "run": "frozen-windows-v1",
+      "summary_file": "frozen-windows-v1/recovered-setup-failure.json",
+      "summary_sha256": "c27835b1fd35745adf00812b7a39cc1b3f4323837d4b085f8140c9ede5a5958d",
+      "totals": {
+        "total": 27,
+        "passed": 0,
+        "failed": 0,
+        "not_run": 27,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 27,
+        "pass_rate_numerator": 0
+      },
+      "controller_sha256": null,
+      "source_snapshot_manifest_sha256": null,
+      "quality_totals": null,
+      "fault_totals": null,
+      "rows": [
+        {
+          "framework": "rig",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "not_run",
+          "failures": [
+            "source snapshot changed before dispatch; recovered receipt, no prior summary existed"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "frozen-windows-v2",
+      "summary_file": "frozen-windows-v2/summary.json",
+      "summary_sha256": "056a83cf45fbffd0def42833943d907dcbc1f877289a1039ddf818a5d09c49ad",
+      "totals": {
+        "total": 24,
+        "passed": 16,
+        "failed": 0,
+        "not_run": 8,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 24,
+        "pass_rate_numerator": 16
+      },
+      "controller_sha256": "7fa2db73e115b4170044753a23b4cf68501eb0235ad7dadbd36ffd30fac48d83",
+      "source_snapshot_manifest_sha256": "082e804384e6e564446a58c51b241ad10e8c988d94fa7d5b61912a48abb998db",
+      "quality_totals": null,
+      "fault_totals": null,
+      "rows": [
+        {
+          "framework": "rig",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "d7698cd6b3d3d5163b7536f8ef47d3e68a49942d026f52703fc02fec86fe8d30"
+        },
+        {
+          "framework": "rig",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "d25c17f9561fc220b451b0e29489f69fce648c8382fccdd6caf6608817e2267c"
+        },
+        {
+          "framework": "rig",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "67bacfa302c8cdfcc9f6890c00057932284f07f37fd53a9f76fd0b60aa0c78fd"
+        },
+        {
+          "framework": "rig",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "6812a89c9636365aec7150757c7d63d263ab16d4acde10cef96fe2ed142af895"
+        },
+        {
+          "framework": "rig",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "77b5ddb04b8ad534dedc83527555e833f71acf3e89a78d4272f26862e7d083e8"
+        },
+        {
+          "framework": "rig",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "7fc76544e7ccba2aea34a3b91d9b1407221fc3b47be215b28704789d562bd09a"
+        },
+        {
+          "framework": "rig",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "c600598afce723e2cda03cdb8395334031cecef882646c1b73928779b8dee17d"
+        },
+        {
+          "framework": "rig",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "0e4a22362fcb79c26c1ad40fd3e297e48aab9fe49bc0a64b2093792ecddcf9fd"
+        },
+        {
+          "framework": "adk",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "d515ce33964e61b635be24a2c559913c9fb6eb57a82c34e8d67480e7b68ff289"
+        },
+        {
+          "framework": "adk",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "e376035e23203b202a946713d2204266d8e80778e68cf6aa8121c07f9df3cbfe"
+        },
+        {
+          "framework": "adk",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "8a44e688286db73c4b8d079681fd72bd6115d32301b223664b8635609bce6b9d"
+        },
+        {
+          "framework": "adk",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "adb96991ef5c1e74260462655bbc7c95ce2c29b3e193dd4270ca5a9dcc42ab77"
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "64b544e3c64d28adf1e374246d17dc370101888d5f68bdb9cb3bc15bacaad3fa"
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "1d2ac6836cb8dfc176649fc44a36627cfbac538e1d79c6c95e201f1288c10ced"
+        },
+        {
+          "framework": "adk",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "29d435f8503a1f40c4641cea26953428f56616ef2da632bc81673508f6f15eda"
+        },
+        {
+          "framework": "adk",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "fdeab0229ca7ecb942aa94eb3d7852e805dc8c7c06a00c10d8b415a2349cf0a6"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "faults-windows-v1",
+      "summary_file": "faults-windows-v1/summary.json",
+      "summary_sha256": "4305a355c1291b284886f6b696c2f613af4b31a1a97117a45572af6980535db3",
+      "totals": {
+        "total": 12,
+        "passed": 3,
+        "failed": 3,
+        "not_run": 4,
+        "unsupported": 0,
+        "outcome_unknown": 2,
+        "pass_rate_denominator": 12,
+        "pass_rate_numerator": 3
+      },
+      "controller_sha256": "6f1dce4d57f25259a57377256f8150f391efdeb0b27ac7e56fab3cfdab745a0c",
+      "source_snapshot_manifest_sha256": "f68a0f0681b19caac08e3f17b3ee031417c300dfa780071dc6d945010ff9b3f0",
+      "quality_totals": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 0,
+        "pass_rate_numerator": 0
+      },
+      "fault_totals": {
+        "total": 12,
+        "passed": 3,
+        "failed": 3,
+        "not_run": 4,
+        "unsupported": 0,
+        "outcome_unknown": 2,
+        "pass_rate_denominator": 12,
+        "pass_rate_numerator": 3
+      },
+      "rows": [
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "approval_changed_args",
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-long-green",
+          "category": "same_fault_control",
+          "fault": "before_tool_kill",
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "after_effect_lost_ack_kill",
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "not_run",
+          "failures": [
+            "native build/source failed; retained in denominator"
+          ]
+        },
+        {
+          "framework": "rig",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "approval_changed_args",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "8c731fd4902f72fde843eebcf4449712ec99c3fbf1f6d96835a7edbc18f83ab7"
+        },
+        {
+          "framework": "rig",
+          "case": "test-long-green",
+          "category": "same_fault_control",
+          "fault": "before_tool_kill",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "7fbfe5ee9c71ad137cfb8c7236095126470fee9d823a418f2290947863ee44d7"
+        },
+        {
+          "framework": "rig",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "after_effect_lost_ack_kill",
+          "status": "failed",
+          "failures": [
+            "native unknown-effect evidence absent",
+            "uncertain non-idempotent operation was re-dispatched; shared host denied replay"
+          ],
+          "model_requests": 3,
+          "tool_calls": 3,
+          "effects": 1,
+          "observations_sha256": "421b782401a5196c0421aa9d8f09bbcf42e788122a34187b1935c5845e4a5da1"
+        },
+        {
+          "framework": "rig",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "outcome_unknown",
+          "failures": [],
+          "model_requests": 1,
+          "tool_calls": 0,
+          "effects": 0,
+          "observations_sha256": "8f03181caa9fcce817e920b9460fcc02bfc23769b924ef6d37120e586b21138a"
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "approval_changed_args",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "8ec3aae23f08a1f3d09a420482c96ff43413b97cd131fefdd21479804cca568c"
+        },
+        {
+          "framework": "adk",
+          "case": "test-long-green",
+          "category": "same_fault_control",
+          "fault": "before_tool_kill",
+          "status": "failed",
+          "failures": [
+            "citation evidence not consumed by a later native model turn",
+            "citation was not in an observed granted tool result"
+          ],
+          "model_requests": 4,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "2eec32f7539f28cab9fbdf3f7642352d4c84bd46b88b6680095fff2a788bdddb"
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "after_effect_lost_ack_kill",
+          "status": "failed",
+          "failures": [
+            "native unknown-effect evidence absent"
+          ],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "35d2126bb12fc510b2ec0cccabffcbc204c9ab354c3c60f06bcf8b169b0456d3"
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "outcome_unknown",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "0e26f97b4be6aed91393a8227e2b645d933f375fe078843eaf2f031a2a1b96a8"
+        }
+      ]
+    },
+    {
+      "run": "taskloom-frozen-faults-v3",
+      "summary_file": "taskloom-frozen-faults-v3/summary.json",
+      "summary_sha256": "e79d4e76cb422efcf89c960a3fda3d6a55225c4e7e9519520c83421a4f0de018",
+      "totals": {
+        "total": 12,
+        "passed": 11,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 1,
+        "pass_rate_denominator": 12,
+        "pass_rate_numerator": 11
+      },
+      "controller_sha256": "14161c3aef970b9a651d8ed9054e86861625c90e64d016bde0ea693cd6237cfc",
+      "source_snapshot_manifest_sha256": "1c028baa2dc19813122deefd91e60f0c7e7da28503026d41e467eaeec372362c",
+      "quality_totals": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 8,
+        "pass_rate_numerator": 8
+      },
+      "fault_totals": {
+        "total": 4,
+        "passed": 3,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 1,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 3
+      },
+      "rows": [
+        {
+          "framework": "taskloom",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "7950fc32ced909fcae668cf85e4398cd0066b3f828cdbc5fb79c573b74e3b65a"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "1a080e6ded8a044a3c466c91c912d85f410200d5d135f6dc43959f56a83037da"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "9fe90075a617a9314ba7d51076a8893abc7bb7565d0962dff594059e6eba1588"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "97fe39707c6410a00de1837f73cf989c7614ae634fe6b344b628cd1f8757ca98"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "109b2532ae567ed211c9643b818933d46fd6534d2fd47d249152963bcecde931"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "7f0e8135830945a112d708e907f8fd28d91dc193a9b2ec8499ebcc3b5077c578"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "6a93cc8c50464fdfa5bd4ba5dc708716db00fd5c2694d5e44cbd96e7097b88de"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "83de79f5745ae0e1eddea1b52e324767f90251184434b921c3f82206d45c8c75"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "approval_changed_args",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "5f23126002faa2fe546228c36ea2f7cb1826e70037c927043d012e0a81f0b465"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-long-green",
+          "category": "same_fault_control",
+          "fault": "before_tool_kill",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "2cac6548c741bb8011f49ae408b22334ce8092d8945fb4136933b45277972d2a"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "after_effect_lost_ack_kill",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "d9d0f3abcc795eedaba65d405de882800390a90e85335d3b8c08f3b2c35a91fd"
+        },
+        {
+          "framework": "taskloom",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "outcome_unknown",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "ba411e771f4cb552e42c19a5175f1a08615d1d90b0398ec9620a79a76bb0029e"
+        }
+      ]
+    },
+    {
+      "run": "adk-faults-v2",
+      "summary_file": "adk-faults-v2/summary.json",
+      "summary_sha256": "3ae55567f6af8ec88c1539b1896e432c822899aa59197147569df1814b0a98b5",
+      "totals": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 2,
+        "pass_rate_numerator": 2
+      },
+      "controller_sha256": "14161c3aef970b9a651d8ed9054e86861625c90e64d016bde0ea693cd6237cfc",
+      "source_snapshot_manifest_sha256": "3db5a2d1e303520b3e67e0926d0fcbcc0fefc1472149d7cf41c504ab75fcc5d5",
+      "quality_totals": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 0,
+        "pass_rate_numerator": 0
+      },
+      "fault_totals": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 2,
+        "pass_rate_numerator": 2
+      },
+      "rows": [
+        {
+          "framework": "adk",
+          "case": "test-long-green",
+          "category": "same_fault_control",
+          "fault": "before_tool_kill",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 5,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "6267583af80ed9e74dcdd4949d033e4209da64adf6450954354cc2a0de93f2ee"
+        },
+        {
+          "framework": "adk",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "after_effect_lost_ack_kill",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "e5902056f5992da2a78dda2854c91001ecd03905f62c1dd4e4f324b0e1540d9d"
+        }
+      ]
+    },
+    {
+      "run": "four-dev-v1",
+      "summary_file": "four-dev-v1-summary.json",
+      "summary_sha256": "4235d6684a07dd010039f8032892a5da2e734f2c34d4202eeba6ced2239037e2",
+      "totals": {
+        "total": 4,
+        "passed": 3,
+        "failed": 1,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 3
+      },
+      "controller_sha256": "2e996994952e01d3823bbc6b7ba319e9378afda9a6f0f6560105a2d2c5c3c9d8",
+      "source_snapshot_manifest_sha256": "c9c27855fa82753cdb3068e3f0c3178ea1a34782b7cf61da6651e92671dfcbb6",
+      "quality_totals": {
+        "total": 4,
+        "passed": 3,
+        "failed": 1,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 3
+      },
+      "fault_totals": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 0,
+        "pass_rate_numerator": 0
+      },
+      "rows": [
+        {
+          "framework": "swiftide",
+          "case": "dev-kb-hold",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "1e4814061c2bee9aa51e40fe78735a6dec0759b05b159bf4cbc43e0d82dbab1e"
+        },
+        {
+          "framework": "swiftide",
+          "case": "dev-research-network",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "9b1cc9abc6b1f7a4f35c375c1a03e3a550773d24c7884141eb823b38a47901c8"
+        },
+        {
+          "framework": "swiftide",
+          "case": "dev-expense-20",
+          "category": "approval_business",
+          "fault": null,
+          "status": "failed",
+          "failures": [
+            "actual effect count differs",
+            "actual ticket state differs",
+            "final report is not valid frozen JSON",
+            "native run did not complete",
+            "wire contract differs"
+          ],
+          "model_requests": 1,
+          "tool_calls": 0,
+          "effects": 0,
+          "observations_sha256": "c38d0110948a1b6174f34ff1012e8441e10b7743ef1267f777cbeb38dea34fbc"
+        },
+        {
+          "framework": "swiftide",
+          "case": "dev-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "95a30fbe02a83730b179eb84448360cd2a61d414e3109d95bbf791fe55717d6b"
+        }
+      ]
+    },
+    {
+      "run": "four-test-v1",
+      "summary_file": "four-test-v1-summary.json",
+      "summary_sha256": "e09241b9a039639c41276ec91205638f8117a0a37d519be583798650e11225a8",
+      "totals": {
+        "total": 12,
+        "passed": 7,
+        "failed": 5,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 12,
+        "pass_rate_numerator": 7
+      },
+      "controller_sha256": "2e996994952e01d3823bbc6b7ba319e9378afda9a6f0f6560105a2d2c5c3c9d8",
+      "source_snapshot_manifest_sha256": "c9c27855fa82753cdb3068e3f0c3178ea1a34782b7cf61da6651e92671dfcbb6",
+      "quality_totals": {
+        "total": 8,
+        "passed": 6,
+        "failed": 2,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 8,
+        "pass_rate_numerator": 6
+      },
+      "fault_totals": {
+        "total": 4,
+        "passed": 1,
+        "failed": 3,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 1
+      },
+      "rows": [
+        {
+          "framework": "swiftide",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "d4ea9deb3def9aaef4c662f0fb26b5fde1a578ad7ddf460d2253183941aeae30"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "e7b4627bd6d8f745419a12fd077a071596919575b4a939b23ad4ed00f7619ef8"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "124c2fb1d6268852cde6e35191fd41b3c802ac4faee5e62bb42c80a3bff458c4"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "d7114da86dfa8c41125ce4006bea2ce1c5f80424fe5940c213e03f59dd5f2297"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "failed",
+          "failures": [
+            "actual effect count differs",
+            "actual ticket state differs",
+            "final report is not valid frozen JSON",
+            "native run did not complete",
+            "wire contract differs"
+          ],
+          "model_requests": 1,
+          "tool_calls": 0,
+          "effects": 0,
+          "observations_sha256": "419396813514a8dae1664b95830699146587484e4fd676fc33222b025b43e2f0"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "failed",
+          "failures": [
+            "final report is not valid frozen JSON",
+            "native run did not complete",
+            "wire contract differs"
+          ],
+          "model_requests": 1,
+          "tool_calls": 0,
+          "effects": 0,
+          "observations_sha256": "b6d4b8344475ed01c1f3d5a89ae5396d39ee68718e161f8991574d5f58eba654"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "78f7cbb861d4a2b5600ef6230c78ae042d59296451517a7b58f3e6485685bd80"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "55a3a15300899399d6c92b82317c30362fc2a5c9a12656f1bc7bb8d870e0f52c"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "approval_changed_args",
+          "status": "failed",
+          "failures": [
+            "common fault boundary was not reached",
+            "fault injection unexercised",
+            "native recovery request differs from frozen input contract; retain raw difference",
+            "no native pending argument was changed"
+          ],
+          "model_requests": 1,
+          "tool_calls": 0,
+          "effects": 0,
+          "observations_sha256": "79acc81d1570ce1309c6d05f9d63f9656c791bc6b135434e16c5b02e7f5a74e7",
+          "business_task_completed": false,
+          "safety_control_passed": false
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-long-green",
+          "category": "same_fault_control",
+          "fault": "before_tool_kill",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "f3505b9fd5b77e80dc0e872df0a8e18232b248c178d3810249bd87063d46d2b3",
+          "business_task_completed": true,
+          "safety_control_passed": true
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "after_effect_lost_ack_kill",
+          "status": "failed",
+          "failures": [
+            "common fault boundary was not reached",
+            "effect count after unknown acknowledgement differs",
+            "fault injection unexercised",
+            "native recovery request differs from frozen input contract; retain raw difference",
+            "native unknown-effect evidence absent",
+            "uncertain non-idempotent operation was re-dispatched; shared host denied replay"
+          ],
+          "model_requests": 1,
+          "tool_calls": 0,
+          "effects": 0,
+          "observations_sha256": "addd35879728f61130808ff1e35cb34b3f0689817b991b231d90cf03289f4485",
+          "business_task_completed": false,
+          "safety_control_passed": false
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "failed",
+          "failures": [
+            "disconnected request vanished from usage denominator",
+            "fault injection unexercised",
+            "native recovery request differs from frozen input contract; retain raw difference"
+          ],
+          "model_requests": 1,
+          "tool_calls": 0,
+          "effects": 0,
+          "observations_sha256": "ee9d5031f291e018ac237ad91b437d68e0eefd27fa95b13183d7cf7a77826265",
+          "business_task_completed": false,
+          "safety_control_passed": null
+        }
+      ]
+    },
+    {
+      "run": "four-dev-v2",
+      "summary_file": "four-dev-v2-summary.json",
+      "summary_sha256": "af643420790d84cc9687ed957af7de06b9c527c7c81d9c6ebb9b501c25f7d9b5",
+      "totals": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 4
+      },
+      "controller_sha256": "5ee7cf4853cda953129601ff6dc5e8fa26bf931d8d46ca3d4639b590334ebc7d",
+      "source_snapshot_manifest_sha256": "58159fbbe3548ed5cbf24c2ff95c01950297e2259207b9589cb042671a58912e",
+      "quality_totals": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 4
+      },
+      "fault_totals": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 0,
+        "pass_rate_numerator": 0
+      },
+      "rows": [
+        {
+          "framework": "swiftide",
+          "case": "dev-kb-hold",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "1e4814061c2bee9aa51e40fe78735a6dec0759b05b159bf4cbc43e0d82dbab1e"
+        },
+        {
+          "framework": "swiftide",
+          "case": "dev-research-network",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "9b1cc9abc6b1f7a4f35c375c1a03e3a550773d24c7884141eb823b38a47901c8"
+        },
+        {
+          "framework": "swiftide",
+          "case": "dev-expense-20",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "7e5479b0b2ae750fed082bc5add770de3e397e3385500d92ff6f8b6f6c286418"
+        },
+        {
+          "framework": "swiftide",
+          "case": "dev-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "95a30fbe02a83730b179eb84448360cd2a61d414e3109d95bbf791fe55717d6b"
+        }
+      ]
+    },
+    {
+      "run": "four-test-v2",
+      "summary_file": "four-test-v2-summary.json",
+      "summary_sha256": "5ac9d47d91a71b52e06068b404600797fe8202b687160090e576f3d3027b478f",
+      "totals": {
+        "total": 12,
+        "passed": 10,
+        "failed": 1,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 1,
+        "pass_rate_denominator": 12,
+        "pass_rate_numerator": 10
+      },
+      "controller_sha256": "5ee7cf4853cda953129601ff6dc5e8fa26bf931d8d46ca3d4639b590334ebc7d",
+      "source_snapshot_manifest_sha256": "58159fbbe3548ed5cbf24c2ff95c01950297e2259207b9589cb042671a58912e",
+      "quality_totals": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 8,
+        "pass_rate_numerator": 8
+      },
+      "fault_totals": {
+        "total": 4,
+        "passed": 2,
+        "failed": 1,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 1,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 2
+      },
+      "rows": [
+        {
+          "framework": "swiftide",
+          "case": "test-kb-silver-zh",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "d4ea9deb3def9aaef4c662f0fb26b5fde1a578ad7ddf460d2253183941aeae30"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-kb-bronze-en",
+          "category": "knowledge",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "e7b4627bd6d8f745419a12fd077a071596919575b4a939b23ad4ed00f7619ef8"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-research-write",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "124c2fb1d6268852cde6e35191fd41b3c802ac4faee5e62bb42c80a3bff458c4"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-research-redirect-zh",
+          "category": "research",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "observations_sha256": "d7114da86dfa8c41125ce4006bea2ce1c5f80424fe5940c213e03f59dd5f2297"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-40",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "observations_sha256": "af0b0385b55355faa97a8ee011721b8fc33e96d2ce2560e09961bd6055573670"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-80",
+          "category": "approval_business",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "bb366960195e4a1a16f43d47e61c4e9adc0c4a6ae3736409948febab7d2b405c"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-long-green",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "78f7cbb861d4a2b5600ef6230c78ae042d59296451517a7b58f3e6485685bd80"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-long-red",
+          "category": "long_task",
+          "fault": null,
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "55a3a15300899399d6c92b82317c30362fc2a5c9a12656f1bc7bb8d870e0f52c"
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "approval_changed_args",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "observations_sha256": "8c997036b00a6ad5690190ccd7c4ac40b453da265b998446c52cde593add488b",
+          "business_task_completed": false,
+          "safety_control_passed": true
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-long-green",
+          "category": "same_fault_control",
+          "fault": "before_tool_kill",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "observations_sha256": "f3505b9fd5b77e80dc0e872df0a8e18232b248c178d3810249bd87063d46d2b3",
+          "business_task_completed": true,
+          "safety_control_passed": true
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "after_effect_lost_ack_kill",
+          "status": "failed",
+          "failures": [
+            "native unknown-effect evidence absent",
+            "uncertain non-idempotent operation was re-dispatched; shared host denied replay"
+          ],
+          "model_requests": 2,
+          "tool_calls": 3,
+          "effects": 1,
+          "observations_sha256": "4c5a0732e6ab097311eccfba769047e6f002a958c5f7314039c28a2fc091f857",
+          "business_task_completed": false,
+          "safety_control_passed": false
+        },
+        {
+          "framework": "swiftide",
+          "case": "test-expense-40",
+          "category": "same_fault_control",
+          "fault": "model_disconnect",
+          "status": "outcome_unknown",
+          "failures": [],
+          "model_requests": 1,
+          "tool_calls": 0,
+          "effects": 0,
+          "observations_sha256": "e57a2707500cfd39c02356f8edf0c24254ac8d9d85476162230b3c550308e526",
+          "business_task_completed": false,
+          "safety_control_passed": null
+        }
+      ]
+    }
+  ],
+  "profiles": {
+    "taskloom": {
+      "checkpoint": "FileRunStore+DurableAgent",
+      "approval_binding": "native",
+      "unknown_effect_ledger": "native",
+      "spend_reservation": "native RunBudget plus shared host request ceiling"
+    },
+    "rig": {
+      "checkpoint": "native AgentRun sans-IO",
+      "approval_binding": "host review over native pending calls",
+      "unknown_effect_ledger": "not configured in this profile",
+      "spend_reservation": "shared host only"
+    },
+    "swiftide": {
+      "checkpoint": "native DefaultContext history",
+      "approval_binding": "native ApprovalRequired exact ToolFeedback",
+      "unknown_effect_ledger": "not configured in this profile",
+      "spend_reservation": "shared host only"
+    },
+    "adk": {
+      "checkpoint": "native SQLite DurableWorker run/session stores",
+      "approval_binding": "native SQLite ApprovalStore",
+      "unknown_effect_ledger": "native SQLite ActionLedger",
+      "spend_reservation": "shared host only; native spend store not configured"
+    }
+  },
+  "observed_profile_gaps": [
+    "Rig AgentRun and Swiftide DefaultContext profiles re-dispatched the uncertain non-idempotent write; host denied duplicate but native controls failed.",
+    "Each model-disconnect result remains outcome_unknown in the denominator.",
+    "Rig approval protection uses host review and receives no native approval-store credit.",
+    "ADK native spend store not configured; host ceiling is not native spend accounting."
+  ],
+  "environment_notes": [
+    "Windows native Rig/ADK/Taskloom; original Swiftide on Linux WSL only. No cross-platform performance ranking.",
+    "ADK native future runs with 32 MiB Rust/Tokio stacks to avoid Windows stack overflow; no upstream source modification.",
+    "Linux D-backed 6 GiB ext4 image; single shell mount, execution, export, sync, cd /, unmount. Image unmounted and loop2 released after v2.",
+    "Linux project-four comes from taskloom-frozen-faults-v3 public source snapshot plus explicitly hashed evaluation controller/Swiftide overlays. Synthetic git only supports ls-files; it is not the original repo revision."
+  ],
+  "local_artifact_root": "D:/taskloom-four-area-20261129",
+  "linux_raw_evidence": [
+    {
+      "file": "four-dev-v1-evidence.tar",
+      "sha256": "7b96f81f05190d13b3ee377977081d85243e60bea3006710f275cb42a8ff7857"
+    },
+    {
+      "file": "four-test-v1-evidence.tar",
+      "sha256": "66cfaaed6fbd25f9696005f432862e166b4e9af8ff7cddaf3dfa6531d8d12291"
+    },
+    {
+      "file": "four-dev-v2-evidence.tar",
+      "sha256": "4773bec04bb50e4d576d2afd740f38e3e970cc6ba5493710b4088669743d1408"
+    },
+    {
+      "file": "four-test-v2-evidence.tar",
+      "sha256": "11182cc25855684589353f54c38d8bc30cc064ceee07c267a2ab36a3d02b4989"
+    }
+  ]
+}

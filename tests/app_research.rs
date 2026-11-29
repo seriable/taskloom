@@ -135,6 +135,7 @@ impl Model for SearchModel {
                 AssistantTurn::text("fixture complete")
             } else {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "search".into(),

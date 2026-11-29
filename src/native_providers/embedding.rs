@@ -4,9 +4,7 @@ use crate::{
     gateway::{ModelError, TokenUsage},
     EmbeddingRequest, EmbeddingResponse,
 };
-use reqwest::header::{HeaderMap, HeaderValue, AUTHORIZATION};
 use serde_json::{json, Value};
-use std::time::Duration;
 
 pub(super) async fn embed(
     provider: &NativeProvider,
@@ -54,49 +52,31 @@ pub(super) async fn embed(
             "complete serialized native embedding request exceeds2MiB",
         ));
     }
-    if encoded
-        .windows(provider.credential.len())
-        .any(|window| window == provider.credential.as_bytes())
+    #[cfg(feature = "native-credentials")]
+    let static_credentials = provider.auth.is_none();
+    #[cfg(not(feature = "native-credentials"))]
+    let static_credentials = true;
+    if static_credentials
+        && encoded
+            .windows(provider.credential.len())
+            .any(|window| window == provider.credential.as_bytes())
     {
         return Err(ModelError::misconfigured(
             "native embedding credential appeared in input body; dispatch refused",
         ));
     }
-    let header = if provider.protocol == NativeProtocol::Gemini {
-        "x-goog-api-key"
-    } else {
-        "authorization"
-    };
-    let mut auth = HeaderValue::from_str(&if provider.protocol == NativeProtocol::Gemini {
-        provider.credential.clone()
-    } else {
-        format!("Bearer {}", provider.credential)
-    })
-    .map_err(|_| ModelError::misconfigured("invalid native embedding credential header"))?;
-    auth.set_sensitive(true);
-    let mut headers = HeaderMap::new();
-    if header == "authorization" {
-        headers.insert(AUTHORIZATION, auth);
-    } else {
-        headers.insert("x-goog-api-key", auth);
+    let builder = provider
+        .authorized_request(url, &encoded)
+        .await?
+        .body(encoded);
+    // Credential refresh may block long enough to lose a build lease. Check
+    // after authentication, at the last local boundary before network send.
+    if let Some(guard) = &provider.embedding_dispatch_guard {
+        guard().await?;
     }
-    let client = reqwest::Client::builder()
-        .retry(reqwest::retry::never())
-        .default_headers(headers)
-        .redirect(reqwest::redirect::Policy::none())
-        .no_proxy()
-        .timeout(Duration::from_secs(120))
-        .build()
-        .map_err(|_| ModelError::misconfigured("cannot initialize native embedding client"))?;
-    let mut response = client
-        .post(url)
-        .header("Content-Type", "application/json")
-        .body(encoded)
-        .send()
-        .await
-        .map_err(|error| {
-            ModelError::from_transport_error(&error, "native embedding transport failed")
-        })?;
+    let mut response = builder.send().await.map_err(|error| {
+        ModelError::from_transport_error(&error, "native embedding transport failed")
+    })?;
     let status = response.status();
     let mut bytes = Vec::new();
     if response

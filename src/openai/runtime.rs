@@ -5,6 +5,16 @@ pub(super) async fn converse(
     provider: &OpenAiCompatible,
     request: &ModelRequest,
 ) -> Result<ModelReply, ModelError> {
+    if request
+        .messages
+        .iter()
+        .any(|m| matches!(m, Message::Assistant { turn } if turn.provider_state.is_some()))
+    {
+        return Err(ModelError::misconfigured(
+            "native continuation requires its original provider adapter",
+        ));
+    }
+
     provider.check(&request.model)?;
     let messages = request.messages.iter().map(|message| match message {
         Message::System { content } => json!({"role": "system", "content": content}),
@@ -101,6 +111,7 @@ fn parse_turn(value: &Value) -> Result<AssistantTurn, ModelError> {
         ));
     }
     let turn = AssistantTurn {
+        provider_state: None,
         content,
         tool_calls: calls,
     };
@@ -132,6 +143,7 @@ mod tests {
                 Message::user("question"),
                 Message::Assistant {
                     turn: AssistantTurn {
+                        provider_state: None,
                         content: String::new(),
                         tool_calls: vec![ToolCall {
                             id: "first".into(),

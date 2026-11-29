@@ -27,6 +27,7 @@ impl Model for OfflineModel {
                 AssistantTurn::text("The approved note was saved.")
             } else {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "save-note-1".into(),

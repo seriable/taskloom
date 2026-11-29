@@ -13,6 +13,7 @@ fn history() -> Vec<Message> {
         Message::user("older question 中文😀".repeat(100)),
         Message::Assistant {
             turn: AssistantTurn {
+                provider_state: None,
                 content: String::new(),
                 tool_calls: vec![
                     ToolCall {
@@ -48,6 +49,7 @@ fn history() -> Vec<Message> {
         Message::user("current question"),
         Message::Assistant {
             turn: AssistantTurn {
+                provider_state: None,
                 content: String::new(),
                 tool_calls: vec![ToolCall {
                     id: "new".into(),
@@ -189,6 +191,7 @@ async fn oversized_first_user_is_not_silently_dropped_and_changed_policy_cannot_
 fn summary_of_dropped_current_turn_blocks_follows_the_current_question() {
     let call = |id: &str| Message::Assistant {
         turn: AssistantTurn {
+            provider_state: None,
             content: String::new(),
             tool_calls: vec![ToolCall {
                 id: id.into(),

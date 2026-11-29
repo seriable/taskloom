@@ -694,6 +694,7 @@ impl Model for MemoryEscapeModel {
             Ok(ModelOutput {
                 model: request.model.clone(),
                 turn: AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "escape".into(),

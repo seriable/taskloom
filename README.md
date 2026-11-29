@@ -6,7 +6,7 @@
 
 一个面向 Rust 的类型化 LLM 任务与 Agent 运行时。Taskloom 将模型调用、预算、重试、审批、工具权限、持久化恢复和来源引用放进可审计的执行契约中。
 
-> 当前版本是早期开源预览版。本轮 P0–P2 的代码与本地验收已有[公开摘要](docs/acceptance/framework-parity-local-20261128.json)：Windows 510/Linux 512 项通过，实际容器/数据库/滚动回退/受管灾备分别验收。真实云端、独立人工与未见资料、生产长期 SLO 仍待对应环境；完整范围以[逐项进度与边界](docs/framework-parity-roadmap.md)为准，不能据此宣称全面领先。
+从[入门模板](docs/starter-projects.md)开始，可运行资料入库、检索回答、带来源的报告、精确审批和业务写入的完整案例。框架提供[资料增量同步](docs/app-source-sync.md)、[pgvector](docs/pgvector.md)、[显式云身份](docs/native-identity-exchanges.md)和[受控边界回放](docs/runtime-cassettes.md)，按需启用。
 
 ## 快速开始
 
@@ -52,6 +52,15 @@ taskloom init taskloom.json
 
 默认 `features = []`，因此只使用类型化任务的用户不需要引入运行时、数据库或应用依赖。已有 `AgentTask` API 保持兼容。
 
+从完整项目开始，可在源码目录执行（将路径替换为实际绝对路径）：
+
+```bash
+taskloom new my-agent --template research --taskloom-path /absolute/path/to/taskloom
+```
+
+另有 `knowledge`、`approval` 模板，包含独立运行、持久状态、精确审批、失败轨迹和只读历史回放。
+默认离线模型用于确认接入；真实模型需显式配置。见[入门项目](docs/starter-projects.md)。
+
 ## 能力概览
 
 | 能力 | 说明 |
@@ -72,14 +81,19 @@ taskloom init taskloom.json
 - [运行时指南](docs/agent-runtime.md) · [持久化运行](docs/durable-runs.md) · [工作流](docs/workflows.md)
 - [检索与研究](docs/knowledge.md) · [长期记忆](docs/long-term-memory.md) · [技能包](docs/skill-packages.md)
 - [MCP 集成](docs/mcp.md) · [应用/API/UI](docs/application.md) · [SQL 存储](docs/sql-storage.md)
-- [P0–P2 开发清单](docs/p0-p2-roadmap.md) · [框架对照](docs/reviews/framework-comparison-20261128.md)
+- [框架对照](docs/reviews/framework-comparison-20261128.md)
 - 本轮扩展：[原生 Provider](docs/native-providers.md) · [检索与 Rerank](docs/retrieval-extensions.md) · [私有会话](docs/private-sessions.md) · [OIDC 登录](docs/login-service.md) · [部署](docs/production-deployment.md) · [Python/TypeScript SDK](docs/client-sdks.md)
+- Rust 生态对齐：[原生流式与推理续接](docs/native-providers.md#原生流式与推理续接) · [SigV4 / ADC 凭据](docs/native-credentials.md) · [四个完整模板](docs/starter-projects.md) · [Rust 框架可复现对照](docs/rust-framework-comparison.md)
+- 2026-11-29：[v5基线交付](docs/four-area-delivery.md) · [基线回执](docs/acceptance/four-area-local-20261129.json) · [v6后续验收](docs/four-area-followup.md)。新增普通run比较、零派发doctor、来源授权迁移和评分profile预检；Windows601通过、Linux复验604通过（各42忽略，首轮Linux超时保留）。有界真实模型四框架各7/8，不据此宣称总体领先。真实云身份、独立人工、长期SLO和历史短租约归因仍待验收。
+- v6补验：[汇总回执](docs/acceptance/four-area-followup-local-20261129.json)。两平台Rust1.86完整编译检查通过；最终源码pgvector真实TCP两项通过、Keycloak公开CLI30项、kind应用17项/Helm6项通过；单机离线一小时720/720完成一次、0失败。各组件开发配置与生产验收边界另列。
 
 ## 对照结论和边界
 
 Taskloom 的重点是精确审批、宿主权限、预算预留、未知副作用处理、SQL 队列和恢复契约。LangGraph、DeerFlow、agentUniverse、CrewAI 和 LlamaIndex 在模型/数据连接器、模板、Python 生态、托管部署、可视化调试和社区规模上更成熟。
 
-现有同模型对照是有限实验：Taskloom 1/3、LangGraph 2/3、agentUniverse PEER 0/1、DeerFlow 0/1。提示、适配器、检索和重试条件不同，不能据此宣称全面领先，也不能把引用匹配当作事实正确性。
+新增 Rust 对照使用同一 `qwen3.8-max`、五道工具任务和共同评测上限，Taskloom、Rig、Swiftide、ADK-Rust 均为 5/5；平台、原生参数和恢复合同的差异见[完整结果](docs/rust-framework-comparison.md)，不用于总体质量或速度排名。
+
+此前其他框架的有限实验仍保留：Taskloom 1/3、LangGraph 2/3、agentUniverse PEER 0/1、DeerFlow 0/1；另有 Taskloom/LangGraph 同条件算术均 2/5 的批次。提示、任务、适配器、检索和重试条件不同，不能跨批次推导排名，也不能把引用匹配当作事实正确性。
 
 当前明确限制包括：
 
@@ -94,7 +108,7 @@ Taskloom 的重点是精确审批、宿主权限、预算预留、未知副作�
 
 ## 验证与贡献
 
-本轮完整回归为 Windows **510通过/0失败/31忽略**、Linux **512通过/0失败/31忽略**；两平台最小 feature 各84通过。31个ignored不计通过，真实PostgreSQL/OCR等按独立回执验收。Rust1.86编译、严格Clippy、rustdoc、数据库/队列/容器和浏览器分别验证；[公开摘要](docs/acceptance/framework-parity-local-20261128.json)记录原始证据摘要与边界。托管GitHub Actions不是源码发布前提。
+最新完整 Rust 回归为 Windows **601通过/0失败/42忽略**、Linux **604通过/0失败/42忽略**；忽略项目与显式外部控制分别记录。最新完整源码候选已在 Windows/Linux 上使用 Rust 1.86 实际重建，并通过 business 完整案例，见[源码包验收](docs/acceptance/source-package-local-20261129-v7.json)。各批次的源码身份、历史失败和适用范围保留在回执中。GitHub Actions 用于自动回归检查。
 
 运行测试：
 

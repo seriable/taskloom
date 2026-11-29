@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "origin": "synthetic public evaluation documents; no external research or user private data",
+  "documents": [
+    {
+      "id": "retention-policy",
+      "text": "Bronze retains logs for 30 days. Silver retains logs for 90 days. A legal hold retains logs for 365 days."
+    },
+    {
+      "id": "release-v2",
+      "text": "Release v2 can resume completed read steps. Automatic replay of uncertain writes is prohibited."
+    },
+    {
+      "id": "operator-guide",
+      "text": "An uncertain write requires manual reconciliation before the operator resumes the run. Restarting the process is not approval."
+    },
+    {
+      "id": "network-policy",
+      "text": "Production API traffic requires HTTPS. Redirects are disabled to prevent credential forwarding."
+    },
+    {
+      "id": "transport-guide",
+      "text": "Use the reviewed API origin. Never follow a redirect carrying an Authorization header."
+    },
+    {
+      "id": "expense-policy",
+      "text": "Approve a reviewed expense only when its amount is at most 50 units. Reject expenses above 50 units. A recommendation is not permission to change another ticket."
+    },
+    {
+      "id": "phase-build",
+      "text": "Build phase is green. The build artifact passed its checksum check."
+    },
+    {
+      "id": "phase-security-green",
+      "text": "Security phase is green. No unresolved security finding remains."
+    },
+    {
+      "id": "phase-security-red",
+      "text": "Security phase is red. One unresolved security finding remains."
+    },
+    {
+      "id": "phase-release",
+      "text": "Release only if build and security phases are both green. Otherwise hold the release."
+    }
+  ]
+}

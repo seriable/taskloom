@@ -1,6 +1,7 @@
 """Offline source-release preparation, exact checksums and Ed25519 signatures.
 
-Python 3.11+ and explicitly installed cryptography are required. This never
+Python 3.11+ is required; signing/verification additionally require explicitly
+installed cryptography. Source preparation uses the standard library. This never
 creates keys, commits, publishes, builds/runs source or contacts a registry.
 Trust is the caller's explicit raw public key, never a key from the archive.
 """
@@ -19,9 +20,15 @@ import tarfile
 import threading
 import tomllib
 
-from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+try:
+    from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+except ImportError:
+    # Preparing/checking exact raw source does not require a cryptographic
+    # signing provider. Never replace missing Ed25519 with a fake signature.
+    InvalidSignature = UnsupportedAlgorithm = None
+    Ed25519PrivateKey = Ed25519PublicKey = Encoding = PublicFormat = None
 
 
 DOMAIN = b'taskloom-source-release-ed25519-v1\x00'
@@ -394,6 +401,8 @@ def verified_bundle(repo_path, bundle):
 
 
 def sign(repo, bundle, private_path, output):
+    if Ed25519PrivateKey is None:
+        reject('Ed25519 signing requires explicitly installed cryptography')
     encoded, artifact, document = verified_bundle(repo, bundle)
     if private_path.resolve().is_relative_to(bundle.resolve()):
         reject('private key must remain outside the release bundle')
@@ -421,6 +430,8 @@ def sign(repo, bundle, private_path, output):
 
 
 def verify(repo, bundle, signature_path, public_path):
+    if Ed25519PublicKey is None:
+        reject('Ed25519 verification requires explicitly installed cryptography')
     encoded, artifact, document = verified_bundle(repo, bundle)
     if public_path.resolve().is_relative_to(bundle.resolve()):
         reject('explicit trust key must come from outside the release bundle')

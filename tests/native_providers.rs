@@ -58,6 +58,7 @@ fn turn() -> ModelRequest {
             Message::user("question"),
             Message::Assistant {
                 turn: AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "old".into(),
@@ -271,6 +272,7 @@ fn app_native_configuration_is_pure_and_frozen() {
     {
         let mut config = taskloom::runtime::app::AppConfig {
             provider: taskloom::runtime::app::AppProvider::Native {
+                options: Default::default(),
                 protocol: NativeProtocol::Vertex,
                 base_url: "https://example.com/v1/projects/p/locations/global/publishers/google"
                     .into(),
@@ -294,6 +296,84 @@ fn app_native_configuration_is_pure_and_frozen() {
         assert!(config.validate().is_err());
     }
     let _ = Duration::from_secs(1);
+}
+
+#[cfg(feature = "app")]
+#[test]
+fn native_options_preserve_default_json_and_freeze_nondefault_modes() {
+    use taskloom::runtime::app::{preview_configuration, AppConfig, AppProvider, NativeOptions};
+    let original = json!({"type":"native","protocol":"responses","base_url":"https://api.openai.com/v1","key_env":"MISSING_NATIVE_KEY","namespace":"reviewed"});
+    let mut provider: AppProvider = serde_json::from_value(original.clone()).unwrap();
+    assert_eq!(serde_json::to_value(&provider).unwrap(), original);
+    let mut cfg = AppConfig {
+        provider: provider.clone(),
+        ..Default::default()
+    };
+    cfg.limits.max_cost_micros = Some(0);
+    cfg.prices = vec![taskloom::gateway::ModelPrice::new(
+        cfg.model.clone(),
+        0.0,
+        0.0,
+    )];
+    let old = preview_configuration(cfg.clone())
+        .unwrap()
+        .configuration_key;
+    if let AppProvider::Native { options, .. } = &mut provider {
+        *options = NativeOptions {
+            streaming: true,
+            reasoning_state: true,
+            ..Default::default()
+        };
+    }
+    cfg.provider = provider;
+    let new = preview_configuration(cfg.clone()).unwrap();
+    assert_ne!(old, new.configuration_key);
+    assert!(!new.services_contacted);
+    if let AppProvider::Native { protocol, .. } = &mut cfg.provider {
+        *protocol = NativeProtocol::Bedrock;
+    }
+    assert!(cfg.validate().is_err());
+}
+
+#[cfg(all(feature = "app", feature = "native-credentials"))]
+#[test]
+fn app_cloud_configuration_review_reads_no_credentials_and_rejects_ambiguity() {
+    use taskloom::runtime::app::{preview_configuration, AppConfig, AppProvider};
+    let provider:AppProvider=serde_json::from_value(json!({"type":"native","protocol":"vertex","base_url":"https://aiplatform.googleapis.com/v1/projects/p/locations/global/publishers/google","namespace":"reviewed-gcp","options":{"streaming":true,"reasoning_state":true,"credentials":{"type":"vertex_adc","path":"DOES_NOT_EXIST_NEVER_READ"}}})).unwrap();
+    let mut cfg = AppConfig {
+        provider,
+        ..Default::default()
+    };
+    cfg.limits.max_cost_micros = Some(0);
+    cfg.prices = vec![taskloom::gateway::ModelPrice::new(
+        cfg.model.clone(),
+        0.0,
+        0.0,
+    )];
+    let preview = preview_configuration(cfg.clone()).unwrap();
+    assert!(!preview.services_contacted);
+    assert!(preview.credential_names.is_empty());
+    if let AppProvider::Native { key_env, .. } = &mut cfg.provider {
+        *key_env = "ALSO_A_STATIC_KEY".into();
+    }
+    assert!(preview_configuration(cfg).is_err());
+}
+
+#[tokio::test]
+async fn malformed_thinking_counter_never_becomes_a_smaller_known_bill() {
+    for counter in [json!("unknown"), json!(-1), json!(u64::MAX)] {
+        let mut value = response(NativeProtocol::Gemini);
+        value["usageMetadata"]["thoughtsTokenCount"] = counter;
+        let (endpoint, server) = serve_once(value, 200).await;
+        let reply = NativeProvider::new(NativeProtocol::Gemini, endpoint, "fixture")
+            .unwrap()
+            .converse(&turn())
+            .await
+            .unwrap();
+        assert_eq!(reply.usage.unwrap().completion_tokens, None);
+        assert!(reply.turn.is_ok());
+        server.await.unwrap();
+    }
 }
 
 #[tokio::test]
@@ -403,7 +483,7 @@ async fn azure_deployment_model_mismatch_is_refused_before_dispatch() {
     assert!(NativeProvider::validate_model_endpoint(NativeProtocol::Azure,"http://127.0.0.1:9/openai/deployments/deployment-a/chat/completions?api-version=2024-10-21","deployment-a").is_ok());
     #[cfg(feature = "app")]
     {
-        let config=taskloom::runtime::app::AppConfig{model:"different-model".into(),provider:taskloom::runtime::app::AppProvider::Native{protocol:NativeProtocol::Azure,base_url:"http://127.0.0.1:9/openai/deployments/deployment-a/chat/completions?api-version=2024-10-21".into(),key_env:"MISSING_PREFLIGHT_KEY".into(),namespace:"azure".into()},..Default::default()};
+        let config=taskloom::runtime::app::AppConfig{model:"different-model".into(),provider:taskloom::runtime::app::AppProvider::Native{ options: Default::default(),protocol:NativeProtocol::Azure,base_url:"http://127.0.0.1:9/openai/deployments/deployment-a/chat/completions?api-version=2024-10-21".into(),key_env:"MISSING_PREFLIGHT_KEY".into(),namespace:"azure".into()},..Default::default()};
         assert!(config
             .validate()
             .unwrap_err()

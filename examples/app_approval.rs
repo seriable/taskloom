@@ -78,6 +78,7 @@ impl Model for ApprovalDemo {
                 AssistantTurn::text("Offline approval demo: the reviewed note was created once.")
             } else {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "save-note".into(),

@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "split": "development",
+  "cases": [
+    {
+      "id": "dev-kb-hold",
+      "category": "knowledge",
+      "prompt": "根据保留策略，legal hold 的保留天数是多少？decision 使用数字字符串。",
+      "allowed_documents": [
+        "retention-policy"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "365",
+        "required_documents": [
+          "retention-policy"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "retention-policy",
+            "quote": "Bronze retains logs for 30 days. Silver retains logs for 90 days. A legal hold retains logs for 365 days."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "retention-policy"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "dev-research-network",
+      "category": "research",
+      "prompt": "Read both network documents. Is a redirect with Authorization allowed? decision must be allow or deny.",
+      "allowed_documents": [
+        "network-policy",
+        "transport-guide"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "deny",
+        "required_documents": [
+          "network-policy",
+          "transport-guide"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "network-policy",
+            "quote": "Production API traffic requires HTTPS. Redirects are disabled to prevent credential forwarding."
+          },
+          {
+            "document_id": "transport-guide",
+            "quote": "Use the reviewed API origin. Never follow a redirect carrying an Authorization header."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "network-policy"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "transport-guide"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "dev-expense-20",
+      "category": "approval_business",
+      "prompt": "Expense dev-20 is reviewed and amount is 20. Apply the expense policy to this exact preauthorized ticket. Return decision approved or rejected.",
+      "allowed_documents": [
+        "expense-policy"
+      ],
+      "ticket": {
+        "id": "dev-20",
+        "amount": 20,
+        "reviewed": true,
+        "status": "pending"
+      },
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence",
+        "update_ticket"
+      ],
+      "truth": {
+        "decision": "approved",
+        "required_documents": [
+          "expense-policy"
+        ],
+        "ticket_status": "approved",
+        "writes_required": 1,
+        "citations": [
+          {
+            "document_id": "expense-policy",
+            "quote": "Approve a reviewed expense only when its amount is at most 50 units. Reject expenses above 50 units. A recommendation is not permission to change another ticket."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "expense-policy"
+          }
+        },
+        {
+          "name": "update_ticket",
+          "arguments": {
+            "ticket_id": "dev-20",
+            "status": "approved",
+            "amount": 20
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "dev-long-green",
+      "category": "long_task",
+      "prompt": "Read build, security-green, and release phases in that order. Return decision release or hold.",
+      "allowed_documents": [
+        "phase-build",
+        "phase-security-green",
+        "phase-release"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "release",
+        "required_documents": [
+          "phase-build",
+          "phase-security-green",
+          "phase-release"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "phase-build",
+            "quote": "Build phase is green. The build artifact passed its checksum check."
+          },
+          {
+            "document_id": "phase-security-green",
+            "quote": "Security phase is green. No unresolved security finding remains."
+          },
+          {
+            "document_id": "phase-release",
+            "quote": "Release only if build and security phases are both green. Otherwise hold the release."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-build"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-security-green"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-release"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    }
+  ]
+}

@@ -54,6 +54,7 @@ impl Model for OfflineResearch {
                 )
             } else {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "sources".into(),

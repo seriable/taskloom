@@ -11,8 +11,14 @@ use super::{AppConfig, Application};
 use serde::Serialize;
 
 const HELP: &str = "taskloom [--config FILE] COMMAND\n\
+  new DIR --template NAME --taskloom-path SOURCE_DIR  create research/knowledge/approval/business project\n\
+  cassette-inspect FILE | cassette-diff LEFT RIGHT    private artifact hashes/counts only\n\
+  cassette-replay/resume FILE NEW_ID SOURCE_SHA PROVIDER_SHA  boundary replay; no real dispatch\n\
+  cassette-approve FILE NEW_ID SOURCE_SHA PROVIDER_SHA TICKET ACTOR NOTE  fresh replay approval\n\
+  cassette-branch-plan FILE NEW_ID SOURCE_SHA INPUT.json  fresh input plan, no inherited grants\n\
   init FILE                         write offline configuration (create only)\n\
   config-check FILE                 review proposed configuration without services/secrets\n\
+  doctor [FILE]                     read-only local prerequisites; no requests, programs or writes\n\
   database-migrate                  explicitly migrate configured SQL schema/dataset identity\n\
   queue | queue-inspect ID           cold SQL queue policy/list or job inspection\n\
   queue-configure LIMITS_OR_NULL.json REV ACTOR NOTE   explicit local queue administration\n\
@@ -27,6 +33,7 @@ const HELP: &str = "taskloom [--config FILE] COMMAND\n\
   run ID PROMPT                     create and execute a durable run\n\
   resume ID                         resume a persisted run\n\
   inspect ID | events ID | list      read persisted state without dispatch\n\
+  run-diff LEFT_ID RIGHT_ID          compare saved run status/stages/costs and content hashes\n\
   approve ID TICKET ACTOR NOTE       record approval, then explicitly resume\n\
   reject ID TICKET ACTOR NOTE        record rejection\n\
   cancel ID ACTOR NOTE               cancel an unowned persisted run\n\
@@ -54,6 +61,16 @@ const HELP: &str = "taskloom [--config FILE] COMMAND\n\
   skill-registry-install DIR META ARCH REG_REV CAT_REV   signed inert install via configured store\n\
   index-status                      inspect index/config/embedding spending\n\
   index-build REV BINDING            explicit full build/update; may incur embedding charges\n\
+  index-update REV BINDING           reuse exact chunks from saved corpus/index generation\n\
+  index-migrate-generation REV BINDING  zero-model explicit storage migration\n\
+  sources-sync MANIFEST              sync exact host-granted local sources once\n\
+  sources-watch MANIFEST TICKS MS    bounded sync loop; stops on every error\n\
+  sources-status                    cold source authorization journal binding/revision\n\
+  sources-migrate PLAN              explicit reviewed grant migration; retains revoked documents\n\
+  pgvector-bootstrap | pgvector-status  explicit remote schema/inspection\n\
+  index-publish-pgvector PLAN        publish exact host plan (database feature)\n\
+  index-reconcile-pgvector PLAN      reconcile original unknown commit\n\
+  index-update-abandon REV INTENT NOTE  retain unknown spending and explicitly discard adoption\n\
   index-publish-qdrant REV RETRIEVAL_BIND INDEX_BIND  explicit host-only vector publication (qdrant feature)\n\
   benchmark SUITE OUT MAX_MICROS    execute a fresh task-evaluation campaign\n\
 Use API/UI to pause or cancel work owned by the running server.\n";
@@ -69,6 +86,9 @@ pub async fn run(
         println!("taskloom {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
+    if args[0] == "new" {
+        return super::scaffold::create(&args);
+    }
     let config_path = if args[0] == "--config" {
         if args.len() < 3 {
             return Err(HELP.into());
@@ -79,6 +99,9 @@ pub async fn run(
     } else {
         PathBuf::from("taskloom.json")
     };
+    if super::cassette::command(&args, None).await? {
+        return Ok(());
+    }
     #[cfg(feature = "database")]
     if Box::pin(super::host::command(&args)).await? {
         return Ok(());
@@ -106,6 +129,25 @@ pub async fn run(
     }
     if args[0] == "ingest-office" && !cfg!(feature = "office") {
         return Err("Office ingestion requires the office feature".into());
+    }
+    if args[0] == "doctor" {
+        if args.len() > 2 {
+            return Err(HELP.into());
+        }
+        let path = if args.len() == 2 {
+            PathBuf::from(&args[1])
+        } else {
+            config_path
+        };
+        let report = match AppConfig::load_unvalidated(&path).await {
+            Ok(config) => super::local_doctor(&config),
+            Err(_) => super::DoctorReport::unreadable_configuration(),
+        };
+        output(&report)?;
+        if report.local_prerequisites == super::DoctorStatus::Blocked {
+            return Err("doctor found blocked prerequisites; follow the structured actions and rerun; no model/tool dispatch occurred".into());
+        }
+        return Ok(());
     }
     let config = AppConfig::load(&config_path).await?;
     if args[0] == "database-migrate" {
@@ -178,7 +220,97 @@ pub async fn run(
         return Ok(());
     }
     // Inspection/import do not initialize a model or contact MCP services.
+    #[cfg(feature = "database")]
+    if matches!(
+        args[0].as_str(),
+        "pgvector-bootstrap"
+            | "pgvector-status"
+            | "index-publish-pgvector"
+            | "index-reconcile-pgvector"
+    ) {
+        let value = match args[0].as_str() {
+            "pgvector-bootstrap" if args.len() == 1 => {
+                super::retrieval::pgvector_bootstrap(&config).await?
+            }
+            "pgvector-status" if args.len() == 1 => {
+                super::retrieval::pgvector_status(&config).await?
+            }
+            "index-publish-pgvector" | "index-reconcile-pgvector" if args.len() == 2 => {
+                let plan: super::retrieval::PgvectorPublicationPlan =
+                    decision_file(&args[1]).await?;
+                if args[0] == "index-publish-pgvector" {
+                    super::retrieval::publish_pgvector(&config, &plan).await?
+                } else {
+                    super::retrieval::reconcile_pgvector(&config, &plan).await?
+                }
+            }
+            _ => return Err(HELP.into()),
+        };
+        output(&value)?;
+        return Ok(());
+    }
+    if args[0] == "sources-status" && args.len() == 1 {
+        output(&super::retrieval::source_sync_status(&config).await?)?;
+        return Ok(());
+    }
+    if args[0] == "sources-migrate" && args.len() == 2 {
+        let plan: super::retrieval::SourceAuthorizationPlan = decision_file(&args[1]).await?;
+        output(&super::retrieval::migrate_source_authorization(&config, &plan).await?)?;
+        return Ok(());
+    }
+    if matches!(args[0].as_str(), "sources-sync" | "sources-watch") {
+        let (ticks, interval) = match args[0].as_str() {
+            "sources-sync" if args.len() == 2 => (1u32, 0u64),
+            "sources-watch" if args.len() == 4 => {
+                let ticks: u32 = args[2].parse()?;
+                let interval: u64 = args[3].parse()?;
+                if !(1..=10_000).contains(&ticks) || !(1000..=3_600_000).contains(&interval) {
+                    return Err("source watch requires1..10000 ticks and1000..3600000ms".into());
+                }
+                (ticks, interval)
+            }
+            _ => return Err(HELP.into()),
+        };
+        // Freeze host grants once; content never supplies paths or permissions.
+        let manifest: super::retrieval::SourceSyncManifest = decision_file(&args[1]).await?;
+        manifest.validate()?;
+        for tick in 0..ticks {
+            if tick > 0 {
+                tokio::time::sleep(std::time::Duration::from_millis(interval)).await;
+            }
+            output(&super::retrieval::sync_sources(&config, &manifest).await?)?;
+        }
+        return Ok(());
+    }
     let stores = super::AppStores::open(&config).await?;
+    if args[0] == "run-diff" {
+        use super::super::RunStore;
+        let result = async {
+            if args.len() != 3 {
+                return Err(HELP.into());
+            }
+            super::valid_read_id(&args[1])?;
+            super::valid_read_id(&args[2])?;
+            let left = stores
+                .runs
+                .inspect(&args[1])
+                .await?
+                .ok_or("left run not found; use list/inspect in this configured scope")?;
+            let right = stores
+                .runs
+                .inspect(&args[2])
+                .await?
+                .ok_or("right run not found; use list/inspect in this configured scope")?;
+            output(&super::super::observability::compare_runs(&left, &right)?)?;
+            Ok::<_, Box<dyn std::error::Error>>(())
+        }
+        .await;
+        stores.close().await;
+        return result;
+    }
+    if super::cassette::command(&args, Some(&stores.runs)).await? {
+        return Ok(());
+    }
     if args[0].starts_with("skill-registry") {
         #[cfg(feature = "skill-registry")]
         let result = async {
@@ -521,6 +653,23 @@ pub async fn run(
         }
         "index-build" if args.len() == 3 => {
             output(&super::retrieval::build_index(&config, args[1].parse()?, &args[2]).await?)?;
+            return Ok(());
+        }
+        "index-update" if args.len() == 3 => {
+            output(&super::retrieval::update_index(&config, args[1].parse()?, &args[2]).await?)?;
+            return Ok(());
+        }
+        "index-migrate-generation" if args.len() == 3 => {
+            output(
+                &super::retrieval::migrate_generation(&config, args[1].parse()?, &args[2]).await?,
+            )?;
+            return Ok(());
+        }
+        "index-update-abandon" if args.len() == 4 => {
+            output(
+                &super::retrieval::abandon_update(&config, args[1].parse()?, &args[2], &args[3])
+                    .await?,
+            )?;
             return Ok(());
         }
         "index-publish-qdrant" if args.len() == 4 => {

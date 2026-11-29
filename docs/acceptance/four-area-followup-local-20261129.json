@@ -1,0 +1,660 @@
+{
+  "format": "taskloom-four-area-followup-local-v1",
+  "date": "2026-11-29",
+  "goal_status": "active",
+  "status": "local_delivery_with_retained_failures_and_pending_external_acceptance",
+  "published": false,
+  "new_cloud_model_requests": 0,
+  "source": {
+    "original_workspace_head": "2fe8049a8d3b3471e8456e70b70f512499211a4d",
+    "local_candidate_commit": "1f7f3851373544d6395121a1b46600957d36fece",
+    "local_candidate_tree": "96a2da6e5b61e27b2c7790fa53342f49e249b71a",
+    "candidate_files_verified": 656,
+    "workspace_runtime_and_test_inputs_matching_candidate": 262,
+    "source_manifest_sha256": "7e5d33d671ce7992d43bc9aa6f14742f7ee6cfa9e8408022fa47bc57b99336a3",
+    "source_archive_sha256": "66e0561412aef9f9723defd85fb2af4a383bd47eb4a084857451489adf2e5931",
+    "version": "0.2.0-alpha.1",
+    "rust_version": "1.86",
+    "default_features": [],
+    "identity_scope": "Private unsigned source6 candidate for full regression,installation,CLI components and one-hour runtime. Other component receipts retain their own captured source-file identities,not retroactively this commit. Later docs,receipts and component acceptance CLI sidecars are separately hashed and are not inside this older archive. Refreeze actual final tree before any future source release."
+  },
+  "windows": {
+    "all_features_all_targets": {
+      "passed": 601,
+      "failed": 0,
+      "ignored": 42,
+      "result_blocks": 102,
+      "evidence": {
+        "local_evidence": "candidate-all-features-v6.log",
+        "sha256": "38beb5baaa6dd04a7f938de71d429c78a7e05119f68ab18803846011b4c18a79",
+        "bytes": 82368
+      }
+    },
+    "minimal": {
+      "passed": 84,
+      "failed": 0,
+      "ignored": 0,
+      "result_blocks": 82,
+      "evidence": {
+        "local_evidence": "candidate-minimal-v6.log",
+        "sha256": "e7ced7ac5ae9e4b6da2607242569e88c20dea3d4a1e0683793ca0263cb42de2d",
+        "bytes": 25810
+      }
+    },
+    "rust_1_86_all_features_all_targets_check": {
+      "status": "passed",
+      "evidence": {
+        "local_evidence": "candidate-msrv-v6.log",
+        "sha256": "f7a54686b57df687a6b5d73400ef8544641b36b98d60498277e3fcd80270559c",
+        "bytes": 153
+      }
+    }
+  },
+  "linux": {
+    "toolchain": "1.95.0",
+    "all_features_all_targets": {
+      "runs": 1,
+      "passed": 604,
+      "failed": 0,
+      "ignored": 42,
+      "summary_count": 102
+    },
+    "starter_templates": {
+      "passed": 4,
+      "failed": 0,
+      "notrun": 0
+    },
+    "original_failure": {
+      "retained": true,
+      "counts": {
+        "passed": 134,
+        "failed": 1,
+        "ignored": 2,
+        "later_targets_notrun": true
+      },
+      "root_cause": "unknown; successful controls and full retest do not establish original delay phase or cause",
+      "log_sha256": "cffac4a9ba8f6173eb4b9025f3e543c4368aba8b4d3414967822b5c3b7448ae9"
+    },
+    "original_elf_isolated_controls": {
+      "passed": 3,
+      "failed": 0,
+      "notrun": 0
+    },
+    "source_deadline_ttl_retry_assertions_unchanged": true,
+    "evidence": {
+      "local_evidence": "linux-reprobe-v6-2d2c793aa10b4308ac22e46b3c58a849/receipt.json",
+      "sha256": "4c6d8769bafc1791990134aed10f0d26651707aaf164aa422d54a6e43b9f9f94",
+      "bytes": 2484
+    },
+    "rust_1_86_official_download_attempt": {
+      "status": "not_run",
+      "reason": "Official component download exceeded 180 seconds (exit124), no Linux1.86 compiler used by this attempt.",
+      "counts": {
+        "minimal_core": {
+          "passed": 0,
+          "failed": 0,
+          "not_run": 1
+        },
+        "all_features_all_targets_check": {
+          "passed": 0,
+          "failed": 0,
+          "not_run": 1
+        }
+      },
+      "evidence": {
+        "local_evidence": "linux-msrv-v6-4605257a4e41477baf0465de1a13d531/final-receipt.json",
+        "sha256": "eecd514900041196c1ea729d39bd5721098359fd639f0ec0247bab26edf3b8a2",
+        "bytes": 2925
+      }
+    },
+    "rust_1_86_cached_container": {
+      "image_id": "sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081",
+      "repo_digest": "docker.m.daocloud.io/library/rust@sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081",
+      "rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.86.0\nLLVM version: 19.1.7\n",
+      "minimal_core": {
+        "status": "passed",
+        "exit_code": 0,
+        "dependency_unavailable": false,
+        "summary": {
+          "passed": 64,
+          "failed": 0,
+          "ignored": 0
+        },
+        "log_sha256": "75d63ad4e92034ce69d62a47205b060370d1ac4f952deb17993d3832f1205198"
+      },
+      "all_features_all_targets_check": {
+        "status": "passed",
+        "exit_code": 0,
+        "dependency_unavailable": false,
+        "summary": null,
+        "log_sha256": "8ffd97708dbcf5417ae961d6630b6fb022de39c4ca7e69cfce4dacbc5fb2f668"
+      },
+      "source_before_after_verified_files": 656,
+      "source_readonly": true,
+      "network_none": true,
+      "pull_never": true,
+      "new_isolated_target": true,
+      "private_cache": true,
+      "container_removed": true,
+      "owned_volumes_retained": [
+        "taskloom-msrv-source-567aed39",
+        "taskloom-msrv-work-567aed39"
+      ],
+      "trust_limit": "Cached Daocloud mirror of official library/rust; no independent DockerHub cross-registry digest attestation.",
+      "test_scope": "64 core lib tests only (--lib); not the84-test minimal aggregate from the Windows command.",
+      "evidence": {
+        "local_evidence": "linux-msrv-volume-v6-567aed39838146daaabed575a60ef805/receipt.json",
+        "sha256": "0e128891f31c0c50676e7f4cb1a51efda85c08587f5f2a2f9213a586ed1877b5",
+        "bytes": 1920
+      },
+      "independent_validation": {
+        "local_evidence": "linux-msrv-volume-v6-567aed39838146daaabed575a60ef805/validation.json",
+        "sha256": "6641f1b067115ce26c521e7a8a6e3b64ae6f277de6020e64f3d3dc63ea60e91f",
+        "bytes": 1876
+      },
+      "earlier_windows_bind_cache_partial_attempt": {
+        "local_evidence": "linux-msrv-docker-v6-475b6448fb3047a88b140f864dca8ac8/receipt.json",
+        "sha256": "95190d7dba263310894a3b3257169bc474aae1845a8a86377e303345e9735dbf",
+        "bytes": 2394
+      }
+    }
+  },
+  "clean_source_installation": {
+    "windows_1_86": {
+      "status": "passed",
+      "source_unchanged": true,
+      "evidence": {
+        "local_evidence": "install-windows-v6/clean-install-receipt.json",
+        "sha256": "06e30b49e26aa85b8a771dac6855986eeddc4a6bdf546b6210fab383bd16de37",
+        "bytes": 17391
+      }
+    },
+    "linux_1_95": {
+      "status": "passed",
+      "source_unchanged": true,
+      "evidence": {
+        "local_evidence": "install-linux-v6-receipt.json",
+        "sha256": "21eb5393dd37729273fcb55011a06b86e4a97e65bd1f0fb1597f6c21d45b6664",
+        "bytes": 16645
+      }
+    }
+  },
+  "source_authorization": {
+    "repository_file": "docs/acceptance/source-authorization-local-20261129-v1.json",
+    "sha256": "8aa0018e3a18c78a356715ccb4b4ee2ad9ac77cfa084840b9e857288afe95df6"
+  },
+  "developer_experience": {
+    "cold_local_doctor": {
+      "repository_file": "docs/acceptance/local-doctor-20261129-v1.json",
+      "sha256": "ddbc0f5d06c3821b1a1a4d61b11053853af474f3c24cf80badc3fed225f1f360"
+    },
+    "ordinary_run_comparison": {
+      "repository_file": "docs/acceptance/run-comparison-local-20261129-v1.json",
+      "sha256": "6757c6ba45b0da10f2a76e76e86bbabf469409e1ea4f81ce483acb5abc389002"
+    },
+    "controlled_boundary_replay": {
+      "repository_file": "docs/acceptance/runtime-cassette-20261129.json",
+      "sha256": "b871dc84f39f005bfe5177582a7092212203ae00be45d62b4f2632d8c056e3f7"
+    },
+    "scope": "Component receipts retain their own source identities. Later source6 all-feature regression verifies current implementation; no retroactive relabelling of older evidence."
+  },
+  "historical_critical_migration": {
+    "repository_file": "docs/acceptance/historical-critical-migration-20261129-v1.json",
+    "sha256": "bb070be80ba07f7e6c9cec3a3f457270d475c2aefef6cb544b039a6b266e10fc"
+  },
+  "lease_history": {
+    "status": "unattributed",
+    "controlled_probes": 18,
+    "evidence": {
+      "repository_file": "docs/acceptance/lease-history-followup-20261129-v1.json",
+      "sha256": "8762b5012b60c8636f7cf05faac902ea7e96c5790c752349aa3e4573f145257c"
+    }
+  },
+  "pgvector_real_tcp": {
+    "passed": 2,
+    "failed": 0,
+    "scenarios": [
+      {
+        "scenario": "backend_commit_completion_withheld",
+        "direct_witness": {
+          "active_rows": 1,
+          "complete_active_vectors": 1,
+          "generation_binding": "a97661040eead42f8aadfae45aeaec0702b80ec10073c925485f701f23a3a814",
+          "generations": 1,
+          "points": 1,
+          "revision": 1
+        },
+        "embedding_calls": 1,
+        "exact_original_reconcile_succeeded": true,
+        "spend_unchanged": true
+      },
+      {
+        "scenario": "frontend_commit_request_withheld",
+        "direct_witness": {
+          "active_rows": 0,
+          "complete_active_vectors": 0,
+          "generation_binding": null,
+          "generations": 0,
+          "points": 0,
+          "revision": 0
+        },
+        "embedding_calls": 1,
+        "exact_original_reconcile_succeeded": false,
+        "spend_unchanged": true
+      }
+    ],
+    "actual_test_binary_sha256": "e8f85521a26df69621147b211432cda99e29550c979e0c05a55f40bd4daf297f",
+    "affected_source_files_matching_source6_and_workspace": {
+      "tests/app_pgvector.rs": "97998ba203aba6fa7d9d970528748705dd20e2ae70d5e1a93f413479e2f652a7",
+      "tests/support/pg_commit_proxy.rs": "4915ade9d87401529ab15bc8776694632f4867804d034b795d26a87ccd958390",
+      "src/runtime/rag/pgvector.rs": "c9a7c8a2c38e28659402349d3dcdb4e72e0d42629350b086a8325eb3816101bf",
+      "src/runtime/app/retrieval/pgvector_app.rs": "57884476fcd1b9f5d08a628e413e7e0802b83b7df1fb875fd7ca9809713924f7"
+    },
+    "identity_scope": "New exact source6 recompile and2 real TCP controls. The general all-feature suite still counts these as ignored; explicit opt-in execution is separate.",
+    "evidence": {
+      "local_evidence": "pgvector-source6-wire-v1/receipt-final.json",
+      "sha256": "d97917ff3e8d4d55033e305b1a737cf2325b9c59c11591b11faf4acafa824adb",
+      "bytes": 4159
+    },
+    "earlier_captured191_evidence_preserved": {
+      "local_evidence": "pgvector-wire-f48f953bbd534a83a5e079fa8aafe0d9/attempt-9487231ebd164b09aaf4d96582722b10/receipt.json",
+      "sha256": "bfb848bd4f2e3f87d0ce51530ff54983f6c74d636234fcbebb266b843abc9f77",
+      "bytes": 25027
+    },
+    "scope": "Exact source6,owned loopback PostgreSQL+pgvector and TCP relay; no cloud PG/TLS/production capacity claim."
+  },
+  "native_profile_v2": {
+    "profile_sha256": "b0ae71878f47934ac13ae31011fbe30f1918d50b7dc3165dee7d90c2d9e83856",
+    "frameworks_run": [
+      "taskloom",
+      "rig",
+      "adk"
+    ],
+    "frameworks_not_run": [
+      "swiftide"
+    ],
+    "quality_fixture": {
+      "total": 24,
+      "passed": 24,
+      "failed": 0,
+      "not_run": 0,
+      "unsupported": 0,
+      "outcome_unknown": 0,
+      "pass_rate_denominator": 24,
+      "pass_rate_numerator": 24
+    },
+    "faults": {
+      "total": 12,
+      "passed": 8,
+      "failed": 1,
+      "not_run": 0,
+      "unsupported": 0,
+      "outcome_unknown": 3,
+      "pass_rate_denominator": 12,
+      "pass_rate_numerator": 8
+    },
+    "local_model_http": 112,
+    "cloud_model_requests": 0,
+    "evidence": {
+      "local_evidence": "profile-v2-native-acceptance-20261129.json",
+      "sha256": "0d0f40fdacc7e628f39689c207cbfdb8f9e39fafcfd295f34627bb621e988e7a",
+      "bytes": 39736
+    },
+    "scope": "Fixture protocol/control-flow comparison, not general model quality or ranking. Prior v1/live campaigns retain their own source identities and all denominators."
+  },
+  "human_review": {
+    "status": "pending-human-review",
+    "real_answer_packets": 32,
+    "independent_annotations": 0,
+    "synthetic_controls": {
+      "command": "python -S tests/human_review.py",
+      "passed": 9,
+      "failed": 0,
+      "independent_human_acceptance": false,
+      "log_sha256": "a7c14aee312b463e7e7e71a1a774d594d8db3f9f40774857b8f10d380b8a5d9a"
+    },
+    "evidence": {
+      "local_evidence": "human-review-tool-controls-v1/receipt-draft.json",
+      "sha256": "608c50ca173ebd6ae5f8782be74ae3efd9481d0da7500ef796618c9398d6c411",
+      "bytes": 3151
+    }
+  },
+  "one_hour_source6": {
+    "completed": true,
+    "checks": {
+      "both_replicas_refuse_foreign_project": true,
+      "full_one_hour_window": true,
+      "controller_unchanged": true,
+      "owned_process_rss_growth_within_frozen_bound": true,
+      "owned_process_handle_growth_within_frozen_bound": true,
+      "all_accepted_jobs_complete_once": true,
+      "source_unchanged": true,
+      "request_latency_within_frozen_bound": true,
+      "all_owned_processes_live_at_end": true
+    },
+    "failures": [],
+    "accepted": 720,
+    "completed_jobs": 720,
+    "cloud_model_requests": 0,
+    "sustained_seconds": 3600.002,
+    "observed_running_peak_per_project": [
+      1,
+      1
+    ],
+    "observed_open_peak_per_project": [
+      1,
+      1
+    ],
+    "contract_sha256": "bd3e6b6a5ea84d4315b958d02a279dade70129de28d5600c9ed82a3f7187edd0",
+    "controller_sha256": "2eb241879b7f4b7ad7ccab4b32c383232f09844d2420a1493c87c3b2e164651d",
+    "latency": {
+      "samples": 720,
+      "p50_ms": 32.565,
+      "p95_ms": 59.99,
+      "max_ms": 171.835
+    },
+    "process_resources": [
+      {
+        "pid": 39620,
+        "initial": {
+          "pid": 39620,
+          "rss_bytes": 22061056,
+          "private_bytes": 5058560,
+          "handles_or_fds": 185
+        },
+        "final": {
+          "pid": 39620,
+          "rss_bytes": 29773824,
+          "private_bytes": 13221888,
+          "handles_or_fds": 197
+        },
+        "peak": {
+          "rss_bytes": 31207424,
+          "private_bytes": 13893632,
+          "handles_or_fds": 199
+        },
+        "samples": 362
+      },
+      {
+        "pid": 37040,
+        "initial": {
+          "pid": 37040,
+          "rss_bytes": 22085632,
+          "private_bytes": 5062656,
+          "handles_or_fds": 185
+        },
+        "final": {
+          "pid": 37040,
+          "rss_bytes": 30146560,
+          "private_bytes": 13209600,
+          "handles_or_fds": 199
+        },
+        "peak": {
+          "rss_bytes": 31854592,
+          "private_bytes": 14028800,
+          "handles_or_fds": 200
+        },
+        "samples": 362
+      },
+      {
+        "pid": 35632,
+        "initial": {
+          "pid": 35632,
+          "rss_bytes": 5070848,
+          "private_bytes": 1351680,
+          "handles_or_fds": 51
+        },
+        "final": {
+          "pid": 35632,
+          "rss_bytes": 22073344,
+          "private_bytes": 5312512,
+          "handles_or_fds": 187
+        },
+        "peak": {
+          "rss_bytes": 23678976,
+          "private_bytes": 5312512,
+          "handles_or_fds": 188
+        },
+        "samples": 362
+      },
+      {
+        "pid": 37664,
+        "initial": {
+          "pid": 37664,
+          "rss_bytes": 2736128,
+          "private_bytes": 643072,
+          "handles_or_fds": 28
+        },
+        "final": {
+          "pid": 37664,
+          "rss_bytes": 22044672,
+          "private_bytes": 5251072,
+          "handles_or_fds": 183
+        },
+        "peak": {
+          "rss_bytes": 23617536,
+          "private_bytes": 5263360,
+          "handles_or_fds": 185
+        },
+        "samples": 362
+      },
+      {
+        "pid": 39084,
+        "initial": {
+          "pid": 39084,
+          "rss_bytes": 2736128,
+          "private_bytes": 638976,
+          "handles_or_fds": 28
+        },
+        "final": {
+          "pid": 39084,
+          "rss_bytes": 22310912,
+          "private_bytes": 5365760,
+          "handles_or_fds": 190
+        },
+        "peak": {
+          "rss_bytes": 23736320,
+          "private_bytes": 5378048,
+          "handles_or_fds": 191
+        },
+        "samples": 362
+      },
+      {
+        "pid": 39160,
+        "initial": {
+          "pid": 39160,
+          "rss_bytes": 2727936,
+          "private_bytes": 630784,
+          "handles_or_fds": 29
+        },
+        "final": {
+          "pid": 39160,
+          "rss_bytes": 22290432,
+          "private_bytes": 5320704,
+          "handles_or_fds": 186
+        },
+        "peak": {
+          "rss_bytes": 23699456,
+          "private_bytes": 5357568,
+          "handles_or_fds": 187
+        },
+        "samples": 362
+      }
+    ],
+    "evidence": {
+      "local_evidence": "soak-one-hour-v6/acceptance.json",
+      "sha256": "8f4e4c02eeeb45df96ea619f7426c13bc58da00fccbc53f459323765d74f38af",
+      "bytes": 4050
+    },
+    "scope": "2 users,2 projects,2 API,4 workers. Single physical host,offline SQL workload,one job per10 seconds/project. No saturation throughput,24h or production SLO claim."
+  },
+  "keycloak_public_cli": {
+    "status": "passed-local-keycloak-software-contract",
+    "controls_passed": 30,
+    "controls_failed": 0,
+    "controls_not_run": 0,
+    "source_commit": "1f7f3851373544d6395121a1b46600957d36fece",
+    "script_sha256": "0a312355f7cebd99d82fec1a96ed8a39965f19d2159031445f17dd4d6d1dcc88",
+    "model_requests": 0,
+    "owned_container_stopped_and_removed": true,
+    "limitations": [
+      "Not user-organization IdP or production authentication certification.",
+      "Explicit allow_http_loopback_for_tests; HTTPS Keycloak frontend uses a private test CA, Taskloom token exchange and callback use loopback HTTP.",
+      "Python HTTP cookie jar/form automation, not a GUI browser, SameSite/CORS/TLS deployment certification.",
+      "JWKS pin is host-selected from the owned test software, not independent organizational trust.",
+      "No token refresh, remote IdP logout propagation, key rotation or cross-replica browser sessions claimed."
+    ],
+    "evidence": {
+      "local_evidence": "keycloak-interop-public-v5/public/interop-receipt.json",
+      "sha256": "53201174830e3096eaa9dc74aba48974c506466f146903a6523821dc84fd7f6e",
+      "bytes": 13542
+    }
+  },
+  "kubernetes_public_cli": {
+    "status": "passed_local_components_only",
+    "scope": "Owned local two-Docker-node Kubernetes integration with labelled offline model fixture; not production/multihost/model-quality/SLO",
+    "controller_sha256": "d58f791760c3cefae40fbc798f88326f73c8c6d0cfba1428d55203d7ce989b4f",
+    "source_commit": "1f7f3851373544d6395121a1b46600957d36fece",
+    "source_manifest_sha256": "7e5d33d671ce7992d43bc9aa6f14742f7ee6cfa9e8408022fa47bc57b99336a3",
+    "stages": {
+      "preflight": {
+        "status": "passed",
+        "tool_hashes": {
+          "kind": "0bcb2d1cfedc1912d664014db716937e8a0e843e91c6807b4db2025dbc8989fa",
+          "helm": "a18c49a4cd16f8b162031159eff6b4d657e04ec2df0c2be5544ad11ddf8fae79",
+          "kubectl": "05bd467b34f15ce926622e26b2bd31227bda9f33218145c89ebfc22982ed47da"
+        },
+        "image_ids": {
+          "node": "sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+          "base": "sha256:c40c0eb2d2e62d569a8d7ed406b8ba3008f359ccb9ed7f1062ea52fadb1eac81",
+          "compiler": "sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081",
+          "postgres": "sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139"
+        },
+        "global_kubeconfig_unchanged": true
+      },
+      "fixture_compile": {
+        "status": "passed",
+        "source_sha256": "584973c6307adede3333a2666bcfa5fc85dea2436fc25018c9f07cef0a846a7f",
+        "binary_sha256": "48e9501b26ed183dd2c88fb44dc360c4009dc5fd606c5e2589b95f494593f6d8",
+        "network": "none"
+      },
+      "image_build": {
+        "status": "passed",
+        "image_id": "sha256:97cf10bdd049d3555668ce0b7ce182245b5f4fbee2bf131a49e2d98cf3f53ab0",
+        "cli_sha256": "103755ef01b090d4bd28f0429d99189b800806abc17068b5087e246517f003d4",
+        "admin_sha256": "90250d95001b648c7593899682b512f6a91a43c91736df1645f41ed183fe5f17"
+      },
+      "cluster_create": {
+        "status": "passed",
+        "nodes": 2,
+        "api_host_bind": "127.0.0.1"
+      },
+      "nodes_ready": {
+        "status": "passed",
+        "ready_nodes": 2,
+        "server_version": "v1.36.1"
+      },
+      "image_load": {
+        "status": "passed",
+        "postgres_archive_sha256": "8dca70c040bc7d7711b7784ea372685160730348b8a3cd7a61db128f4d18bb70",
+        "postgres_source_image_id": "sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139"
+      },
+      "helm_controls": {
+        "status": "passed",
+        "passed": 6,
+        "total": 6
+      },
+      "application": {
+        "status": "passed",
+        "passed": 17,
+        "total": 17,
+        "runner_sha256": "c29b1002e3d65e37c00027cee5c23d2c315de3019de15cc76e525c3b476f52c2"
+      },
+      "evidence_export": {
+        "status": "passed",
+        "status_detail": "private logs exported before delete"
+      },
+      "owned_cleanup": {
+        "status": "passed",
+        "remaining_owned_nodes": 0,
+        "global_kubeconfig_unchanged": true,
+        "helper_containers_removed": 2
+      }
+    },
+    "failures": [],
+    "cloud_model_requests": 0,
+    "network_policy_enforcement": "unverified: default kindnet does not enforce NetworkPolicy",
+    "publisher_signature_verified": false,
+    "application_checks": {
+      "passed": 17,
+      "failed": 0,
+      "not_run": 0,
+      "denominator": 17
+    },
+    "helm_controls": {
+      "passed": 6,
+      "failed": 0
+    },
+    "evidence": {
+      "local_evidence": "kubernetes-cli-20261129-v1/run-1/summary.json",
+      "sha256": "1086c9abce434f5c1538b5cb2dc2e2f411da0e623d910bd5285d310dabba9025",
+      "bytes": 8132
+    },
+    "application_evidence": {
+      "local_evidence": "kubernetes-cli-20261129-v1/run-1/app-report.json",
+      "sha256": "8a3c5b2c816888fe7c9a91ad4b7ef2ed622bdd3172cfc5070eccd527a0577614",
+      "bytes": 4337
+    },
+    "helm_evidence": {
+      "local_evidence": "kubernetes-cli-20261129-v1/run-1/helm-report.json",
+      "sha256": "8f4c679180452a02f00f293322c3e1fad1c09b3f7cb3f4bea86cc47710a3ca66",
+      "bytes": 645
+    },
+    "public_evidence": {
+      "repository_file": "docs/acceptance/kubernetes-local-cli-20261129-v1.json",
+      "sha256": "289f055dcc425e8cad0b750ac299b07cdbb2018fc5d44d0e7b347a37de2c5cdf"
+    }
+  },
+  "remaining_acceptance": [
+    "Real cloud account and provider-specific production identity/model compatibility.",
+    "User organization IdP,production HTTPS,real GUI browser and cross-replica login-session acceptance.",
+    "Independent human review and broader unseen evaluation corpus; no general framework ranking.",
+    "Historical600/700ms lease failures and initial Linux2s deadline remain unattributed.",
+    "Multi-physical-host/partition,NetworkPolicy enforcement,saturation and long production SLO.",
+    "Public maintainer signing/registry publication; not authorized for this batch."
+  ],
+  "private_evidence_policy": "Raw tokens,passwords,SQL,kubeconfig,private keys and private archives remain outside the repository. Listed hashes bind evidence without copying private contents.",
+  "owned_cleanup": {
+    "container_id": "96476c2eb1245062fd752c190c3e798a3c14d887909995b41c4d2981edd1ab0c",
+    "owned_label_verified": true,
+    "stopped": true,
+    "container_and_data_retained": true,
+    "existing_databases_not_deleted": true,
+    "keycloak_owned_cleanup": "separate receipt",
+    "kind_owned_cleanup": "separate receipt",
+    "msrv_build_containers_removed": "separate receipt;two labelled private volumes retained",
+    "utc": "2026-11-29T06:42:28.321421+00:00",
+    "evidence": {
+      "local_evidence": "followup-cleanup-v6.json",
+      "sha256": "7e36fcad6740cd89651cf2df49d7abc8c3cad962da8d62df998417d6b999fb4d",
+      "bytes": 462
+    }
+  },
+  "reproduction_entrypoints": {
+    "regression_windows": "cargo test --locked --all-features --all-targets -- --test-threads=1",
+    "minimal_windows": "cargo test --locked --no-default-features -- --test-threads=1",
+    "windows_msrv": "cargo +1.86.0 check --locked --all-features --all-targets",
+    "source_authorization": "docs/source-authorization.md",
+    "pgvector_real_tcp": "docs/pgvector.md",
+    "historical_migration": "docs/HISTORICAL_SCHEMA_MIGRATION.md",
+    "cold_local_doctor": "docs/local-doctor.md",
+    "run_comparison": "docs/run-comparison.md",
+    "profile_v2": "docs/rust-evaluation-profile-v2.md",
+    "human_review": "docs/human-review.md",
+    "one_hour": "docs/four-area-operations.md",
+    "keycloak": "docs/local-keycloak-acceptance.md",
+    "kubernetes": "docs/local-kubernetes-acceptance.md",
+    "source_package_installation": "docs/clean-source-installation.md",
+    "note": "Component prerequisites and explicit pins/environment names are required. Offline fixture and external/cloud acceptance have different scopes. Ignored tests require separate explicit opt-in."
+  }
+}

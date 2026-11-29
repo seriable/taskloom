@@ -84,6 +84,7 @@ impl Model for ModelFixture {
                     AssistantTurn::text("{\"done\":true}")
                 } else {
                     AssistantTurn {
+                        provider_state: None,
                         content: String::new(),
                         tool_calls: vec![ToolCall {
                             id: "write-once".into(),

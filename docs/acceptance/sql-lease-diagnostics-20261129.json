@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "scope": "Read-only privacy-safe SQL lease diagnostics and in-process renewal observations",
+  "source_sha256": {
+    "src/runtime/database.rs": "ffd240ad6c6628fed3d370c768dce86bea26243d73430f003ae81f2a666a8c09",
+    "src/runtime/database/objects.rs": "cbde08a292b43f838557396ce98057c0d94605b1017423db734e60b235379a35",
+    "src/runtime/database/diagnostics.rs": "863ed12ddb5f8ead01201dda5347b9f3bb131660e64562c1bdf744c68e7f3aea",
+    "src/runtime/database/diagnostics/tests.rs": "bd45f857c5dfea4a1c53f03812329ca25f68a3f9406b87544f522eec8163490e"
+  },
+  "verification": {
+    "deterministic_sqlite_controls": {
+      "passed": 7,
+      "faults": [
+        "explicit expires_ms=0",
+        "explicit owner/epoch replacement",
+        "explicit schema fence",
+        "closed pool",
+        "owned write lock on disposable immediate-busy connection"
+      ],
+      "additional_controls": [
+        "hash-only output",
+        "read does not refresh expiry",
+        "cold pool has no invented local samples",
+        "blocked diagnostic query does not retain owner Arc"
+      ]
+    },
+    "postgres_actual_smoke": {
+      "passed": 1,
+      "ignored_by_default": true,
+      "real_any_decode": true,
+      "database_clock_expiry_epoch_owner_hash": true,
+      "cold_pool_missing_and_uuid_namespace_isolation": true,
+      "shared_schema_modified": false
+    },
+    "legacy_database_suite_once": {
+      "passed": 1,
+      "ignored_requires_pg": 1,
+      "elapsed_seconds": 3.89,
+      "original_ttl_ms": 600
+    },
+    "legacy_durable_mcp_suite_once": {
+      "passed": 4,
+      "ignored_pg_or_internal_worker": 2,
+      "elapsed_seconds": 5.89,
+      "original_ttl_ms": 700
+    },
+    "strict_clippy_database_lib_tests": "passed",
+    "rust_1_86_database_check": "passed"
+  },
+  "controlled_injection_note": "Only each test-owned timer is aborted before driving the unchanged production renewal SQL. The 17ms lateness sample validates field wiring and is not an observed host stall. busy_timeout=0 is confined to one disposable fault connection. Legacy TTLs and assertions are unchanged.",
+  "production_contracts_preserved": [
+    "database schema v3",
+    "TTL and TTL/3 timer plan",
+    "conditional renew/fencing SQL",
+    "failed renewal remains lost/fail closed",
+    "no owner revival",
+    "no new retry",
+    "owner drop/release and close drain"
+  ],
+  "privacy": {
+    "owner_uuid_namespace_object_url_raw_server_error_exported": false,
+    "automatic_tracing_or_network_upload": false,
+    "local_registry": "bounded 4096 weak owner references; absent or cold samples are None, not zero"
+  },
+  "historical_failures": [
+    {
+      "evidence": "all-features-release-check.log",
+      "case": "database heartbeat 600ms",
+      "attribution": "unattributed"
+    },
+    {
+      "evidence": "all-features-verified.log",
+      "case": "durable MCP owner stale 700ms",
+      "attribution": "unattributed"
+    }
+  ],
+  "not_verified": [
+    "Root cause of the historical short-TTL failures",
+    "Every PostgreSQL failure class",
+    "Cross-region clock behavior",
+    "Long-running production SLO or arbitrary scheduler/IO stalls"
+  ]
+}

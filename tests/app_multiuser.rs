@@ -40,6 +40,7 @@ impl Model for EffectModel {
                     AssistantTurn::text("fixture completed")
                 } else {
                     AssistantTurn {
+                        provider_state: None,
                         content: String::new(),
                         tool_calls: vec![ToolCall {
                             id: "effect-1".into(),

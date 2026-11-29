@@ -29,6 +29,8 @@ struct Endpoint {
     calls: Arc<AtomicUsize>,
     usage: Option<u64>,
     delay: bool,
+    delay_after_first: bool,
+    dimensions: usize,
 }
 async fn embeddings(State(state): State<Endpoint>, Json(body): Json<Value>) -> Json<Value> {
     // A request must never reach the provider ahead of its durable reserve.
@@ -38,7 +40,7 @@ async fn embeddings(State(state): State<Endpoint>, Json(body): Json<Value>) -> J
     assert!(ledger["requests"].as_u64().unwrap() > state.calls.load(Ordering::SeqCst) as u64);
     assert!(ledger["reserved_or_unknown_micros"].as_u64().unwrap() >= 10);
     state.calls.fetch_add(1, Ordering::SeqCst);
-    if state.delay {
+    if state.delay || state.delay_after_first && state.calls.load(Ordering::SeqCst) > 1 {
         tokio::time::sleep(std::time::Duration::from_millis(500)).await;
     }
     assert_eq!(body["model"], "fixture-embedding");
@@ -47,7 +49,14 @@ async fn embeddings(State(state): State<Endpoint>, Json(body): Json<Value>) -> J
         .unwrap()
         .iter()
         .enumerate()
-        .map(|(i, _)| json!({"index":i,"embedding":[1.0,0.5]}))
+        .map(|(i, _)| {
+            let mut vector = vec![0.0; state.dimensions];
+            vector[0] = 1.0;
+            if state.dimensions > 1 {
+                vector[1] = 0.5;
+            }
+            json!({"index":i,"embedding":vector})
+        })
         .collect::<Vec<_>>();
     let mut response = json!({"data":vectors});
     if let Some(n) = state.usage {
@@ -55,15 +64,25 @@ async fn embeddings(State(state): State<Endpoint>, Json(body): Json<Value>) -> J
     }
     Json(response)
 }
-async fn setup(
-    usage: Option<u64>,
-    delay: bool,
-) -> (
+type Setup = (
     tempfile::TempDir,
     AppConfig,
     Arc<AtomicUsize>,
     tokio::task::JoinHandle<()>,
-) {
+);
+async fn setup(usage: Option<u64>, delay: bool) -> Setup {
+    setup_fail_after_first(usage, delay, false).await
+}
+async fn setup_fail_after_first(usage: Option<u64>, delay: bool, delay_after_first: bool) -> Setup {
+    setup_with_dimensions(usage, delay, delay_after_first, 2).await
+}
+async fn setup_with_dimensions(
+    usage: Option<u64>,
+    delay: bool,
+    delay_after_first: bool,
+    dimensions: usize,
+) -> Setup {
+    assert!((1..=4096).contains(&dimensions));
     let dir = tempfile::tempdir().unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -73,6 +92,8 @@ async fn setup(
         calls: calls.clone(),
         usage,
         delay,
+        delay_after_first,
+        dimensions,
     };
     let server = tokio::spawn(async move {
         axum::serve(
@@ -111,7 +132,11 @@ async fn setup(
                 max_request_cost_micros: 10,
                 max_total_cost_micros: 30,
                 max_input_bytes: 128 * 1024,
-                timeout_ms: if delay { 100 } else { 5000 },
+                timeout_ms: if delay || delay_after_first {
+                    100
+                } else {
+                    5000
+                },
             }),
             ..Default::default()
         },
@@ -133,6 +158,55 @@ async fn setup(
     .unwrap();
     (dir, config, calls, server)
 }
+
+#[tokio::test]
+async fn cleared_known_4096_dimension_restore_rejects_1000_chunks_before_credentials_or_payment() {
+    let (dir, mut cfg, calls, provider) = setup_with_dimensions(Some(3), false, false, 4096).await;
+    cfg.retrieval.incremental_index = true;
+    build(&cfg).await.unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    let binding = retrieval::index_status(&cfg).await.unwrap()["configuration_binding"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let store = FileCorpusStore::new(dir.path().join("knowledge"));
+    store.remove("policy", Some(1)).await.unwrap();
+    retrieval::update_index(&cfg, 2, &binding).await.unwrap();
+    let document = Document {
+        id: "restored".into(),
+        title: "Restored".into(),
+        source: "fixture:restored".into(),
+        text: "x".repeat(1000),
+        metadata: Default::default(),
+    };
+    let chunks = (0..1000)
+        .map(|offset| Chunk::from_range(&document, offset, offset + 1).unwrap())
+        .collect::<Vec<_>>();
+    store.replace(document, chunks, Some(2)).await.unwrap();
+    if let AppProvider::Openai { key_env, .. } = &cfg.retrieval.embedding.as_ref().unwrap().provider
+    {
+        std::env::remove_var(key_env);
+    }
+    let error = retrieval::update_index(&cfg, 3, &binding)
+        .await
+        .unwrap_err();
+    assert!(
+        error.to_string().contains("known vector-space limits"),
+        "{error}"
+    );
+    assert_eq!(
+        calls.load(Ordering::SeqCst),
+        1,
+        "known impossible shape must not issue even the first paid batch"
+    );
+    let status = retrieval::index_status(&cfg).await.unwrap();
+    assert_eq!(status["embedding_spend"]["requests"], 1);
+    assert!(
+        status["pending_update"].is_null(),
+        "preflight rejection is before a paid intent"
+    );
+    provider.abort();
+}
 async fn build(config: &AppConfig) -> Result<Value, RuntimeError> {
     let status = retrieval::index_status(config).await?;
     retrieval::build_index(
@@ -141,6 +215,135 @@ async fn build(config: &AppConfig) -> Result<Value, RuntimeError> {
         status["configuration_binding"].as_str().unwrap(),
     )
     .await
+}
+
+#[tokio::test]
+async fn atomic_incremental_generation_reuses_exact_chunks_and_clears_deleted_vectors() {
+    let (dir, mut cfg, calls, provider) = setup(Some(3), false).await;
+    cfg.retrieval.incremental_index = true;
+    build(&cfg).await.unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    let store = FileCorpusStore::new(dir.path().join("knowledge"));
+    ingest(
+        &store,
+        Document {
+            id: "new".into(),
+            title: "New policy".into(),
+            source: "fixture:new".into(),
+            text: "A separate immutable source remains.".into(),
+            metadata: Default::default(),
+        },
+        &WindowChunker::default(),
+        Some(1),
+    )
+    .await
+    .unwrap();
+    let binding = retrieval::index_status(&cfg).await.unwrap()["configuration_binding"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let update = retrieval::update_index(&cfg, 2, &binding).await.unwrap();
+    assert_eq!(update["receipt"]["reused"], 1);
+    assert_eq!(update["receipt"]["embedded"], 1);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    let noop = retrieval::update_index(&cfg, 2, &binding).await.unwrap();
+    assert_eq!(noop["receipt"]["embedded"], 0);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    store.remove("policy", Some(2)).await.unwrap();
+    let removed = retrieval::update_index(&cfg, 3, &binding).await.unwrap();
+    assert_eq!(removed["receipt"]["reused"], 1);
+    assert_eq!(removed["receipt"]["removed"], 1);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    store.remove("new", Some(3)).await.unwrap();
+    let cleared = retrieval::update_index(&cfg, 4, &binding).await.unwrap();
+    assert_eq!(cleared["receipt"]["index_absent"], true);
+    let saved: Value =
+        serde_json::from_slice(&std::fs::read(dir.path().join("retrieval/index.json")).unwrap())
+            .unwrap();
+    assert!(saved["index"].is_null());
+    assert!(saved["snapshot"]["chunks"].as_array().unwrap().is_empty());
+    assert_eq!(
+        retrieval::index_status(&cfg).await.unwrap()["index_present"],
+        false
+    );
+    assert!(retrieval::update_index(&cfg, 3, &binding).await.is_err());
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    provider.abort();
+}
+
+#[tokio::test]
+async fn incremental_legacy_without_snapshot_refuses_before_embedding_dispatch() {
+    let (dir, mut cfg, calls, provider) = setup(Some(3), false).await;
+    cfg.retrieval.incremental_index = true;
+    build(&cfg).await.unwrap();
+    let path = dir.path().join("retrieval/index.json");
+    let generation: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    std::fs::write(&path, serde_json::to_vec(&generation["index"]).unwrap()).unwrap();
+    let status = retrieval::index_status(&cfg).await.unwrap();
+    assert_eq!(status["index_valid"], true);
+    assert!(
+        retrieval::update_index(&cfg, 1, status["configuration_binding"].as_str().unwrap())
+            .await
+            .unwrap_err()
+            .to_string()
+            .contains("legacy index")
+    );
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    provider.abort();
+}
+
+#[tokio::test]
+async fn interrupted_incremental_update_blocks_automatic_repayment_and_abandonment_does_not_refund()
+{
+    let (dir, mut cfg, calls, provider) = setup_fail_after_first(Some(3), false, true).await;
+    cfg.retrieval.incremental_index = true;
+    build(&cfg).await.unwrap();
+    let store = FileCorpusStore::new(dir.path().join("knowledge"));
+    ingest(
+        &store,
+        Document {
+            id: "new".into(),
+            title: "New".into(),
+            source: "fixture:new".into(),
+            text: "A changed source.".into(),
+            metadata: Default::default(),
+        },
+        &WindowChunker::default(),
+        Some(1),
+    )
+    .await
+    .unwrap();
+    let status = retrieval::index_status(&cfg).await.unwrap();
+    let binding = status["configuration_binding"].as_str().unwrap();
+    assert!(retrieval::update_index(&cfg, 2, binding).await.is_err());
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    let unknown = retrieval::index_status(&cfg).await.unwrap();
+    assert_eq!(unknown["embedding_spend"]["reserved_or_unknown_micros"], 10);
+    assert!(retrieval::update_index(&cfg, 2, binding)
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("pending/unknown"));
+    assert!(build(&cfg).await.is_err());
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    let intent = unknown["pending_update_binding"].as_str().unwrap();
+    assert!(
+        retrieval::abandon_update(&cfg, 2, "wrong", "verified disposition")
+            .await
+            .is_err()
+    );
+    retrieval::abandon_update(&cfg, 2, intent, "discard result; unknown cost retained")
+        .await
+        .unwrap();
+    let after = retrieval::index_status(&cfg).await.unwrap();
+    assert!(after["pending_update"].is_null());
+    assert_eq!(after["embedding_spend"], unknown["embedding_spend"]);
+    let saved: Value =
+        serde_json::from_slice(&std::fs::read(dir.path().join("retrieval/index.json")).unwrap())
+            .unwrap();
+    assert_eq!(saved["abandoned"].as_array().unwrap().len(), 1);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    provider.abort();
 }
 
 #[tokio::test]
@@ -201,6 +404,7 @@ async fn native_embedding_index_reserves_before_dispatch_and_retains_unknown_usa
             unreachable!()
         };
         embedding.provider = AppProvider::Native {
+            options: Default::default(),
             protocol,
             base_url,
             key_env: key_env.clone(),
@@ -244,6 +448,382 @@ async fn query(url: &str) -> reqwest::Response {
         .send()
         .await
         .unwrap()
+}
+
+#[tokio::test]
+async fn live_generation_updates_without_restart_and_stale_query_never_spends() {
+    let (dir, mut cfg, calls, provider) = setup(Some(3), false).await;
+    cfg.retrieval.incremental_index = true;
+    cfg.retrieval.live_index = true;
+    cfg.retrieval.mode = RetrievalMode::Hybrid;
+    cfg.retrieval
+        .embedding
+        .as_mut()
+        .unwrap()
+        .max_total_cost_micros = 100;
+    build(&cfg).await.unwrap();
+    let (_app, url, server) = host(cfg.clone()).await;
+    let other_dir = tempfile::tempdir().unwrap();
+    let mut other_cfg = cfg.clone();
+    other_cfg.state_dir = other_dir.path().into();
+    let (_other, other_url, other_server) = host(other_cfg).await;
+    let setup = |url: String| async move {
+        reqwest::Client::new()
+            .get(format!("{url}/setup"))
+            .bearer_auth(TOKEN)
+            .send()
+            .await
+            .unwrap()
+            .json::<Value>()
+            .await
+            .unwrap()["active_tools"]
+            .clone()
+    };
+    assert_ne!(
+        setup(url.clone()).await,
+        setup(other_url).await,
+        "live retrieval must bind the dataset as well as model policy"
+    );
+    other_server.abort();
+    assert_eq!(query(&url).await.status(), 200);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    let store = FileCorpusStore::new(dir.path().join("knowledge"));
+    store.remove("policy", Some(1)).await.unwrap();
+    assert_ne!(query(&url).await.status(), 200);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    let binding = retrieval::index_status(&cfg).await.unwrap()["configuration_binding"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let receipt = retrieval::update_index(&cfg, 2, &binding).await.unwrap();
+    assert_eq!(receipt["restart_required"], false);
+    let empty = query(&url).await.json::<Value>().await.unwrap();
+    assert!(empty["hits"].as_array().unwrap().is_empty());
+    assert_eq!(calls.load(Ordering::SeqCst), 2); // Empty tombstone costs nothing.
+    ingest(
+        &store,
+        Document {
+            id: "restored".into(),
+            title: "Restored".into(),
+            source: "fixture:restored".into(),
+            text: "A restored source has the same explicit vector space.".into(),
+            metadata: Default::default(),
+        },
+        &WindowChunker::default(),
+        Some(2),
+    )
+    .await
+    .unwrap();
+    retrieval::update_index(&cfg, 3, &binding).await.unwrap();
+    let restored = query(&url).await.json::<Value>().await.unwrap();
+    assert_eq!(restored["hits"][0]["chunk"]["document_id"], "restored");
+    assert_eq!(calls.load(Ordering::SeqCst), 4);
+    server.abort();
+    provider.abort();
+}
+
+#[tokio::test]
+async fn fixed_source_sync_updates_deletes_and_refuses_unowned_or_manually_changed_ids() {
+    let (dir, mut cfg, calls, provider) = setup(Some(3), false).await;
+    cfg.retrieval.incremental_index = true;
+    cfg.retrieval
+        .embedding
+        .as_mut()
+        .unwrap()
+        .max_total_cost_micros = 100;
+    build(&cfg).await.unwrap();
+    let path = dir.path().join("fixed-source.md");
+    std::fs::write(&path, "Version one of the approved local policy.").unwrap();
+    let manifest = retrieval::SourceSyncManifest {
+        version: 1,
+        update_index: true,
+        sources: vec![retrieval::LocalSourceGrant {
+            id: "synced".into(),
+            title: "Synced policy".into(),
+            path: path.clone(),
+            delete_when_missing: true,
+        }],
+    };
+    let first = retrieval::sync_sources(&cfg, &manifest).await.unwrap();
+    assert_eq!(first["operations"], 1);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    let unchanged = retrieval::sync_sources(&cfg, &manifest).await.unwrap();
+    assert_eq!(unchanged["operations"], 0);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    std::fs::write(&path, "Version two of the approved local policy.").unwrap();
+    retrieval::sync_sources(&cfg, &manifest).await.unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 3);
+    // Removing this exact owned test file is the authorized deletion signal.
+    std::fs::remove_file(&path).unwrap();
+    let deleted = retrieval::sync_sources(&cfg, &manifest).await.unwrap();
+    assert_eq!(deleted["owned_sources"], 0);
+    assert_eq!(calls.load(Ordering::SeqCst), 3);
+    std::fs::write(&path, "Version three, after deletion.").unwrap();
+    retrieval::sync_sources(&cfg, &manifest).await.unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 4);
+    let store = FileCorpusStore::new(dir.path().join("knowledge"));
+    let mut current = store.snapshot().await.unwrap();
+    let mut manual = current.documents.remove("synced").unwrap();
+    manual.text = "Manual owner edit".into();
+    ingest(
+        &store,
+        manual,
+        &WindowChunker::default(),
+        Some(current.revision),
+    )
+    .await
+    .unwrap();
+    assert!(retrieval::sync_sources(&cfg, &manifest)
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("manually modified"));
+    assert_eq!(calls.load(Ordering::SeqCst), 4);
+    // A different manifest cannot adopt the old journal's authority.
+    let mut foreign = manifest;
+    foreign.sources[0].id = "policy".into();
+    assert!(retrieval::sync_sources(&cfg, &foreign).await.is_err());
+    provider.abort();
+}
+
+#[tokio::test]
+async fn explicit_legacy_generation_migration_is_zero_model_and_refuses_stale_or_downgrade() {
+    let (_dir, mut cfg, calls, provider) = setup(Some(3), false).await;
+    build(&cfg).await.unwrap();
+    cfg.retrieval.incremental_index = true;
+    let binding = retrieval::index_status(&cfg).await.unwrap()["configuration_binding"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(retrieval::migrate_generation(&cfg, 0, &binding)
+        .await
+        .is_err());
+    assert!(retrieval::migrate_generation(&cfg, 1, "wrong-binding")
+        .await
+        .is_err());
+    let result = retrieval::migrate_generation(&cfg, 1, &binding)
+        .await
+        .unwrap();
+    assert_eq!(result["model_calls"], 0);
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert!(retrieval::migrate_generation(&cfg, 1, &binding)
+        .await
+        .is_err());
+    cfg.retrieval.incremental_index = false;
+    assert!(build(&cfg).await.is_err());
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    provider.abort();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn separate_process_generation_migration_and_complete_backup_rollback_preserve_unknown_spend_and_source_audit(
+) {
+    use std::collections::BTreeMap;
+    use std::path::{Path, PathBuf};
+    fn files(root: &Path, at: &Path, result: &mut BTreeMap<PathBuf, Vec<u8>>) {
+        for entry in std::fs::read_dir(at).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                files(root, &path, result);
+            } else {
+                result.insert(
+                    path.strip_prefix(root).unwrap().to_owned(),
+                    std::fs::read(path).unwrap(),
+                );
+            }
+        }
+    }
+    let (dir, cfg, calls, provider) = setup(None, false).await;
+    build(&cfg).await.unwrap(); // Real loopback response with unknown usage retained.
+    let source = dir.path().join("fixed-source.md");
+    std::fs::write(&source, "A retained document before storage migration.").unwrap();
+    let manifest = retrieval::SourceSyncManifest {
+        version: 1,
+        update_index: false,
+        sources: vec![retrieval::LocalSourceGrant {
+            id: "synced".into(),
+            title: "Synced".into(),
+            path: source.clone(),
+            delete_when_missing: false,
+        }],
+    };
+    retrieval::sync_sources(&cfg, &manifest).await.unwrap();
+    let status = retrieval::source_sync_status(&cfg).await.unwrap();
+    retrieval::migrate_source_authorization(
+        &cfg,
+        &retrieval::SourceAuthorizationPlan {
+            version: 1,
+            expected_journal_binding: status["journal_binding"].as_str().unwrap().into(),
+            expected_corpus_revision: 2,
+            previous_manifest: manifest,
+            new_manifest: retrieval::SourceSyncManifest {
+                version: 1,
+                update_index: false,
+                sources: vec![],
+            },
+            retain_revoked_documents: true,
+            note: "Retain source authorization audit through storage migration and rollback".into(),
+        },
+    )
+    .await
+    .unwrap();
+    build(&cfg).await.unwrap(); // The complete legacy index binds both documents.
+    let mut next = cfg.clone();
+    next.retrieval.incremental_index = true;
+    let old_path = dir.path().join("old-config.json");
+    let new_path = dir.path().join("new-config.json");
+    std::fs::write(&old_path, serde_json::to_vec(&cfg).unwrap()).unwrap();
+    std::fs::write(&new_path, serde_json::to_vec(&next).unwrap()).unwrap();
+    let old_status = retrieval::index_status(&cfg).await.unwrap();
+    assert_eq!(
+        old_status["embedding_spend"]["reserved_or_unknown_micros"],
+        20
+    );
+    let new_binding = retrieval::index_status(&next).await.unwrap()["configuration_binding"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let old_binding = old_status["configuration_binding"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut backup = BTreeMap::new();
+    files(dir.path(), dir.path(), &mut backup);
+    let retained_backup = tempfile::tempdir().unwrap();
+    for (name, bytes) in &backup {
+        let path = retained_backup.path().join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, bytes).unwrap();
+    }
+    if let AppProvider::Openai { key_env, .. } = &cfg.retrieval.embedding.as_ref().unwrap().provider
+    {
+        std::env::remove_var(key_env);
+    }
+    let invoke = |config: &Path, command: &str, binding: &str| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_taskloom"))
+            .arg("--config")
+            .arg(config)
+            .arg(command)
+            .arg("2")
+            .arg(binding)
+            .output()
+            .unwrap()
+    };
+    let migrated = invoke(&new_path, "index-migrate-generation", &new_binding);
+    assert!(
+        migrated.status.success(),
+        "{}",
+        String::from_utf8_lossy(&migrated.stderr)
+    );
+    let receipt: Value = serde_json::from_slice(&migrated.stdout).unwrap();
+    assert_eq!(receipt["model_calls"], 0);
+    let mut after = BTreeMap::new();
+    files(dir.path(), dir.path(), &mut after);
+    let index = PathBuf::from("retrieval/index.json");
+    assert_ne!(after[&index], backup[&index]);
+    assert_eq!(
+        after.keys().collect::<Vec<_>>(),
+        backup.keys().collect::<Vec<_>>()
+    );
+    for (name, bytes) in &backup {
+        if name != &index {
+            assert_eq!(
+                &after[name], bytes,
+                "migration changed non-index state: {name:?}"
+            );
+        }
+    }
+    assert!(
+        !invoke(&old_path, "index-build", &old_binding)
+            .status
+            .success(),
+        "configuration downgrade cannot overwrite a generation"
+    );
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    // No writes or paid requests occurred after the backup. Restore the whole
+    // retained backup in this stopped, test-owned directory, never just index.
+    for name in backup.keys() {
+        std::fs::copy(retained_backup.path().join(name), dir.path().join(name)).unwrap();
+    }
+    let cold = std::process::Command::new(env!("CARGO_BIN_EXE_taskloom"))
+        .arg("--config")
+        .arg(&old_path)
+        .arg("index-status")
+        .output()
+        .unwrap();
+    assert!(cold.status.success());
+    let restored: Value = serde_json::from_slice(&cold.stdout).unwrap();
+    assert_eq!(restored["index_binding"], old_status["index_binding"]);
+    assert_eq!(restored["embedding_spend"], old_status["embedding_spend"]);
+    assert_eq!(
+        retrieval::source_sync_status(&cfg).await.unwrap()["authorization_changes"],
+        1
+    );
+    let mut final_files = BTreeMap::new();
+    files(dir.path(), dir.path(), &mut final_files);
+    assert_eq!(final_files, backup);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    provider.abort();
+}
+
+#[tokio::test]
+async fn automatic_source_update_retains_unknown_and_stops_before_repeated_paid_attempt() {
+    let (dir, mut cfg, calls, provider) = setup_fail_after_first(Some(3), false, true).await;
+    cfg.retrieval.incremental_index = true;
+    build(&cfg).await.unwrap();
+    let path = dir.path().join("synced.md");
+    std::fs::write(
+        &path,
+        "Approved source update whose embedding response will time out.",
+    )
+    .unwrap();
+    let manifest = retrieval::SourceSyncManifest {
+        version: 1,
+        update_index: true,
+        sources: vec![retrieval::LocalSourceGrant {
+            id: "synced".into(),
+            title: "Synced".into(),
+            path,
+            delete_when_missing: false,
+        }],
+    };
+    assert!(retrieval::sync_sources(&cfg, &manifest).await.is_err());
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    let before = retrieval::index_status(&cfg).await.unwrap();
+    assert_eq!(before["corpus_revision"], 2);
+    assert!(!before["pending_update"].is_null());
+    let source_status = retrieval::source_sync_status(&cfg).await.unwrap();
+    let journal_path = dir.path().join("retrieval/sources.json");
+    let journal_before = std::fs::read(&journal_path).unwrap();
+    let change = retrieval::SourceAuthorizationPlan {
+        version: 1,
+        expected_journal_binding: source_status["journal_binding"].as_str().unwrap().into(),
+        expected_corpus_revision: 2,
+        previous_manifest: manifest.clone(),
+        new_manifest: retrieval::SourceSyncManifest {
+            version: 1,
+            sources: vec![],
+            update_index: false,
+        },
+        retain_revoked_documents: true,
+        note: "Do not use source revocation to erase an unknown paid attempt".into(),
+    };
+    assert!(retrieval::migrate_source_authorization(&cfg, &change)
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("unknown incremental"));
+    assert_eq!(std::fs::read(&journal_path).unwrap(), journal_before);
+    assert!(retrieval::sync_sources(&cfg, &manifest)
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("pending/unknown"));
+    let after = retrieval::index_status(&cfg).await.unwrap();
+    assert_eq!(before["corpus_revision"], after["corpus_revision"]);
+    assert_eq!(before["embedding_spend"], after["embedding_spend"]);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    provider.abort();
 }
 
 #[tokio::test]

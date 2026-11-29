@@ -1,0 +1,124 @@
+{
+  "format": "taskloom-source-authorization-local-v1",
+  "date": "2026-11-29",
+  "status": "passed_with_explicit_scope",
+  "published": false,
+  "cloud_requests": 0,
+  "scope": "Explicit same-dataset source authorization migration; paired SQL-owner fencing; file/SQLite/PostgreSQL controls. The corpus/index are separate objects.",
+  "source_files": {
+    "Cargo.toml": "bc148a64164f76d88df312b1367c34cfab4c46ddf536683fe142f4ccab68c19e",
+    "Cargo.lock": "112ef13b931f34a4041dc252939c667285c6be3ddb099ac5186b26e50a0dfa02",
+    "src/runtime/app/retrieval/sources/authorization.rs": "37097368327f16c7291dbd59e740408a8468d61f59240c7799f86c21ed1ff0aa",
+    "src/runtime/app/retrieval/sources.rs": "0bc76ed0ab20830bfb19881ea7d8261af92eb63c22687f976bffe6fe90923519",
+    "src/runtime/app/retrieval.rs": "f87c1069549e8d06ff4ead5b7452e639d090a1911e696433a0c8bfa162020d89",
+    "src/runtime/database/objects.rs": "788104160355da459c7e565b89bbe2b864f7ad8b9bac5626409fdca6cce45769",
+    "tests/source_authorization.rs": "d643d588768a80d730d16210693ee0715689f769a9941e92f3aa4bbcb3ee8a01",
+    "src/runtime/database/objects/paired_owner_tests.rs": "57a67c89fee9a2b47112199dea1ef9b65759ee7a13d688227cbbeccc5aa7bc25"
+  },
+  "source_stable_during_controls": true,
+  "results": {
+    "source_authorization_file_and_sqlite": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 1,
+      "command": "cargo test --locked --features app,database --test source_authorization -- --test-threads=1"
+    },
+    "real_postgres_separately": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 15.1,
+      "command": "cargo test --locked --features app,database --test source_authorization sql_backend::postgres_authorization_race_scope_unknown_spend_revoke_and_bounded_audit -- --exact --ignored --nocapture"
+    },
+    "strict_clippy": {
+      "status": "passed",
+      "command": "cargo clippy --locked --all-features --lib --test source_authorization -- -D warnings"
+    },
+    "rust_1_86": {
+      "status": "passed",
+      "command": "cargo +1.86.0 check --locked --features app,database --lib --test source_authorization"
+    }
+  },
+  "sql_controls": [
+    "One concurrent SQL authorization plan commits; competing same-journal plan cannot also commit",
+    "Unfinished source plan refused without changing its JSON",
+    "Copy exact journal into different SQL dataset UUID with same tenant/project: rejected before adoption",
+    "Migration succeeds for reviewed not-yet-created source path without reading it",
+    "Old manifest/watch binding refused",
+    "Actual loopback embedding 502 leaves pending intent and reserved_or_unknown_micros=10; migration refuses and journal/index/spend remain equal",
+    "Independent exact abandonment retains original unknown spending; only then authorization can change",
+    "Revoke last grant, sync empty manifest, retain original document unchanged as manual; readoption refused",
+    "Allow new absent ID without reading missing file",
+    "64 SQL authorization reviews retained; 65th change refused and complete prior journal unchanged",
+    "SQL mode does not create fallback file state; generation provider secret absent throughout"
+  ],
+  "traffic": {
+    "loopback_embedding_requests_per_backend": 2,
+    "successful_usage_per_backend": 1,
+    "failed_usage_unknown_per_backend": 1,
+    "additional_http_during_status_or_migration": 0,
+    "cloud_model_requests": 0
+  },
+  "postgres_fixture": {
+    "kind": "explicit_root_owned_loopback_postgresql_16",
+    "created_databases": 2,
+    "dropped_only_created_databases": 2,
+    "original_fixture_schema_migrated": false,
+    "container_stopped": false,
+    "private_url_printed": false
+  },
+  "logs": {
+    "postgres-authorization.log": {
+      "sha256": "da91fff8553f0eb05545614ddfae67c5a6e6523f0729642b03954345c0ce4d83",
+      "bytes": 463
+    },
+    "source-authorization-clippy.log": {
+      "sha256": "3713a76e49e0fb7265ed9b027a8aa953de14fc722b1976ef2b86d93f7338ad5b",
+      "bytes": 123
+    },
+    "source-authorization-final.log": {
+      "sha256": "718363b99ed475e18af9832854de0b3a529fce6bffdabec27a354cc3ff4d4618",
+      "bytes": 1061
+    },
+    "source-authorization-msrv.log": {
+      "sha256": "78747c060775ba48e8e761cc5c960d1afd339685853dd1abae75605417f5528c",
+      "bytes": 3187
+    }
+  },
+  "test_binary": {
+    "path": "D:\\taskloom-build-20261129\\core\\debug\\deps\\source_authorization-07742cd6eb0a5476.exe",
+    "sha256": "a1894ac75f94e33bd0ce6b1a0f498e609191a3ed5e48b1796b20b8858170f955"
+  },
+  "paired_owner_review": {
+    "previous_observation": "Potential window if only the index owner epoch is fenced between prerequisite check and journal save; not claimed as a historically reproduced exploit.",
+    "current_implementation": "SQL migration uses save_with_peer: same pool/namespace; both owner rows locked in one transaction and rechecked before commit. File path retains both OS locks.",
+    "verified_here": "Static independent review and actual SQL integrations, plus root deterministic individual epoch/expiry/scope/canonical-order controls3/3."
+  },
+  "limitations": [
+    "No atomic corpus/index/journal transaction is claimed. Concurrent corpus changes are not overwritten; later source sync/reader checks reject stale owned hashes/revisions.",
+    "Synthetic unfinished-plan injection is a test-owned SQL object fixture, not a real process-kill/lost-ACK sample. Existing process controls are not repeated or relabeled.",
+    "Actual embedding is a loopback protocol fixture, not model quality or cloud identity acceptance.",
+    "This receipt binds affected bytes and test binary; parent final candidate/archive freeze remains separate."
+  ],
+  "independent_review_draft": {
+    "local_evidence": "D:\\taskloom-four-area-20261129\\source-authorization-sql-review-v1\\receipt-draft.json",
+    "sha256": "c054bb5d25eb24e234dadfa1fa429902cae3855d245436267a63771d259fac85"
+  },
+  "paired_owner_controls": {
+    "passed": 3,
+    "failed": 0,
+    "local_evidence": "D:\\taskloom-four-area-20261129\\paired-owner-controls-v1.log",
+    "sha256": "28603e3de34b60c6237c45401294e7f25080a59f1642fb01a4f59ef5d69838a6",
+    "controlled_cases": [
+      "peer epoch fenced refuses source journal save",
+      "expired writer and foreign namespace refuse save",
+      "opposite object ordering both commits under same live owners"
+    ]
+  },
+  "runtime_candidate": {
+    "commit": "1f7f3851373544d6395121a1b46600957d36fece",
+    "tree": "96a2da6e5b61e27b2c7790fa53342f49e249b71a",
+    "manifest_sha256": "7e5d33d671ce7992d43bc9aa6f14742f7ee6cfa9e8408022fa47bc57b99336a3",
+    "affected_bytes_match_candidate": true
+  }
+}

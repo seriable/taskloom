@@ -200,6 +200,7 @@ impl Model for CodeModel {
                     AssistantTurn::text("fixture done")
                 } else {
                     AssistantTurn {
+                        provider_state: None,
                         content: String::new(),
                         tool_calls: vec![ToolCall {
                             id: "python".into(),

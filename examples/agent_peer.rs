@@ -51,6 +51,7 @@ impl Model for OfflineRoles {
                         AssistantTurn::text(result.output.to_string())
                     } else {
                         AssistantTurn {
+                            provider_state: None,
                             content: String::new(),
                             tool_calls: vec![ToolCall {
                                 id: "save-note".into(),

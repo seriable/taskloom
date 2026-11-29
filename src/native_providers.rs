@@ -1,4 +1,4 @@
-//! Explicit nonstreaming native protocols. Each call sends exactly one HTTP
+//! Explicit native protocols. Each generation sends exactly one HTTP
 //! request; admission, retries and uncertainty belong to GatewayTransport.
 //! No server-side conversation identifiers, built-in tools or implicit grants.
 use std::time::Duration;
@@ -28,7 +28,14 @@ pub struct NativeProvider {
     endpoint: String,
     credential: String,
     client: reqwest::Client,
+    reasoning_state: bool,
+    stream_turns: bool,
+    // Per-build embedding guard; never shared mutable request context.
+    embedding_dispatch_guard: Option<std::sync::Arc<EmbeddingDispatchGuard>>,
+    #[cfg(feature = "native-credentials")]
+    auth: Option<auth::NativeAuth>,
 }
+type EmbeddingDispatchGuard = dyn Fn() -> BoxFuture<'static, Result<(), ModelError>> + Send + Sync;
 impl std::fmt::Debug for NativeProvider {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("NativeProvider")
@@ -55,7 +62,13 @@ impl NativeProvider {
             protocol,
             endpoint: endpoint.trim_end_matches('/').into(),
             credential,
+            reasoning_state: false,
+            stream_turns: false,
+            embedding_dispatch_guard: None,
+            #[cfg(feature = "native-credentials")]
+            auth: None,
             client: reqwest::Client::builder()
+                .no_proxy()
                 .retry(reqwest::retry::never())
                 .redirect(reqwest::redirect::Policy::none())
                 .timeout(Duration::from_secs(120))
@@ -64,6 +77,65 @@ impl NativeProvider {
                     ModelError::misconfigured("native provider HTTP client initialization failed")
                 })?,
         })
+    }
+    /// Preserve and replay bounded Responses reasoning / Gemini signatures.
+    /// Changes the frozen provider identity; cannot resume a legacy run.
+    pub fn with_reasoning_state(mut self, enabled: bool) -> Self {
+        self.reasoning_state = enabled;
+        self
+    }
+    /// Use native streaming for agent turns. Deltas remain provisional until
+    /// the entire response has passed validation; tools never run from deltas.
+    pub fn with_streaming_turns(mut self, enabled: bool) -> Self {
+        self.stream_turns = enabled;
+        self
+    }
+    #[cfg(feature = "database")]
+    pub(crate) fn with_embedding_dispatch_guard(
+        mut self,
+        guard: std::sync::Arc<EmbeddingDispatchGuard>,
+    ) -> Self {
+        self.embedding_dispatch_guard = Some(guard);
+        self
+    }
+    #[cfg(feature = "native-credentials")]
+    pub fn with_auth(
+        protocol: NativeProtocol,
+        endpoint: impl Into<String>,
+        auth: auth::NativeAuth,
+    ) -> Result<Self, ModelError> {
+        let mut provider = Self::new(protocol, endpoint, "native-auth-placeholder")?;
+        auth.validate_protocol_endpoint(
+            protocol,
+            &reqwest::Url::parse(&provider.endpoint)
+                .map_err(|_| ModelError::misconfigured("invalid endpoint"))?,
+        )?;
+        provider.auth = Some(auth);
+        Ok(provider)
+    }
+    pub(super) async fn authorized_request(
+        &self,
+        url: reqwest::Url,
+        body: &[u8],
+    ) -> Result<reqwest::RequestBuilder, ModelError> {
+        let request = self
+            .client
+            .post(url.clone())
+            .header("Content-Type", "application/json");
+        #[cfg(feature = "native-credentials")]
+        if let Some(auth) = &self.auth {
+            return Ok(request.headers(auth.headers(self.protocol, &url, body).await?));
+        }
+        let _ = body;
+        let (name, value) = match self.protocol {
+            NativeProtocol::Gemini => ("x-goog-api-key", self.credential.clone()),
+            NativeProtocol::Azure => ("api-key", self.credential.clone()),
+            _ => ("authorization", format!("Bearer {}", self.credential)),
+        };
+        let mut value = reqwest::header::HeaderValue::from_str(&value)
+            .map_err(|_| ModelError::misconfigured("invalid native credential header"))?;
+        value.set_sensitive(true);
+        Ok(request.header(name, value))
     }
     /// Pure validation, without resolving credentials or contacting a service.
     pub fn validate_endpoint(protocol: NativeProtocol, endpoint: &str) -> Result<(), ModelError> {
@@ -168,15 +240,7 @@ impl NativeProvider {
         if encoded.len() > 2 * 1024 * 1024 {
             return Err(ModelError::misconfigured("native request exceeds 2 MiB"));
         }
-        let mut request = self
-            .client
-            .post(self.url(model)?)
-            .header("Content-Type", "application/json");
-        request = match self.protocol {
-            NativeProtocol::Gemini => request.header("x-goog-api-key", &self.credential),
-            NativeProtocol::Azure => request.header("api-key", &self.credential),
-            _ => request.bearer_auth(&self.credential),
-        };
+        let request = self.authorized_request(self.url(model)?, &encoded).await?;
         // Error strings deliberately omit request URLs, headers and raw bodies.
         let mut response = request.body(encoded).send().await.map_err(|e| {
             ModelError::from_transport_error(&e, "native provider transport failed")
@@ -276,8 +340,10 @@ impl NativeProvider {
             NativeProtocol::Gemini | NativeProtocol::Vertex
         ) {
             // Thinking is also billed output; partial counters remain unknown.
-            if let Some(thoughts) = usage.get("thoughtsTokenCount").and_then(Value::as_u64) {
-                completion = completion.and_then(|n| n.checked_add(thoughts));
+            if let Some(thoughts) = usage.get("thoughtsTokenCount") {
+                completion = thoughts
+                    .as_u64()
+                    .and_then(|thoughts| completion.and_then(|n| n.checked_add(thoughts)));
             }
         }
         Some(TokenUsage {
@@ -315,6 +381,9 @@ impl NativeProvider {
                 "native response contains missing, malformed or unsupported content",
             )
         };
+        if value.get("native_stream_invalid").is_some() {
+            return Err(invalid());
+        }
         let mut text = String::new();
         let finish = match self.protocol {
             NativeProtocol::Responses => {
@@ -359,6 +428,9 @@ impl NativeProvider {
                             }
                         }
                         Some("function_call") if tools => (),
+                        Some("reasoning") if self.reasoning_state => {
+                            continuation::validate_reasoning(item)?;
+                        }
                         // Reasoning/encrypted state cannot be represented by
                         // the legacy Message contract; never drop it silently.
                         _ => return Err(invalid()),
@@ -407,12 +479,21 @@ impl NativeProvider {
                     .ok_or_else(invalid)?
                 {
                     let object = part.as_object().ok_or_else(invalid)?;
-                    if object
-                        .keys()
-                        .any(|k| !matches!(k.as_str(), "text" | "functionCall" | "thought"))
-                        || object.get("thought").is_some_and(|v| !v.is_boolean())
+                    if object.keys().any(|k| {
+                        !matches!(k.as_str(), "text" | "functionCall" | "thought")
+                            && !(self.reasoning_state && k == "thoughtSignature")
+                    }) || object.get("thought").is_some_and(|v| !v.is_boolean())
                     {
                         return Err(invalid());
+                    }
+                    if let Some(signature) = object.get("thoughtSignature") {
+                        if !signature.is_string()
+                            || signature
+                                .as_str()
+                                .is_some_and(|s| s.is_empty() || s.len() > 128 * 1024)
+                        {
+                            return Err(invalid());
+                        }
                     }
                     if let Some(content) = object.get("text") {
                         if object.contains_key("functionCall") {
@@ -530,16 +611,30 @@ impl Provider for NativeProvider {
         &self.endpoint
     }
     fn cache_namespace(&self) -> String {
-        format!("native-v1:{:?}:{}", self.protocol, self.endpoint)
+        let mut identity = format!("native-v1:{:?}:{}", self.protocol, self.endpoint);
+        if self.reasoning_state {
+            identity.push_str(":reasoning-v1");
+        }
+        if self.stream_turns {
+            identity.push_str(":stream-v1");
+        }
+        #[cfg(feature = "native-credentials")]
+        if let Some(auth) = &self.auth {
+            identity.push_str(&format!(":auth:{}", auth.identity()));
+        }
+        identity
     }
     fn complete<'a>(
         &'a self,
         request: &'a ChatRequest,
-        _streaming: Option<Streaming<'a>>,
+        streaming: Option<Streaming<'a>>,
     ) -> BoxFuture<'a, Result<ChatResponse, ModelError>> {
         Box::pin(async move {
             let body = self.chat_body(request)?;
-            let value = self.post(&request.model, &body).await?;
+            let value = match streaming {
+                Some(options) => self.post_stream(&request.model, body, options).await?,
+                None => self.post(&request.model, &body).await?,
+            };
             self.chat_response(&value)
         })
     }
@@ -552,6 +647,10 @@ impl Provider for NativeProvider {
     }
 }
 
+#[cfg(feature = "native-credentials")]
+pub mod auth;
+mod continuation;
 mod embedding;
 #[cfg(feature = "runtime")]
 mod runtime;
+mod streaming;

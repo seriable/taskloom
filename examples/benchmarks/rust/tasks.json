@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "cases": [
+    {"id":"multiply-en","prompt":"Calculate 17 times 23 with the tool.","stages":[{"a":17,"b":23}],"expected":"391"},
+    {"id":"multiply-zh","prompt":"请使用工具计算 19 乘以 37，只返回整数。","stages":[{"a":19,"b":37}],"expected":"703"},
+    {"id":"multiply-negative","prompt":"Use the tool to multiply -31 by 14.","stages":[{"a":-31,"b":14}],"expected":"-434"},
+    {"id":"multiply-zero","prompt":"Use the tool to multiply 0 by 938.","stages":[{"a":0,"b":938}],"expected":"0"},
+    {"id":"multiply-chain","prompt":"Calculate 17 times 23 with the tool, then use the tool to multiply the result by 5.","stages":[{"a":17,"b":23},{"a":391,"b":5}],"expected":"1955"}
+  ]
+}

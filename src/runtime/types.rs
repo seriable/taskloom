@@ -37,6 +37,22 @@ pub struct AssistantTurn {
     pub content: String,
     #[serde(default)]
     pub tool_calls: Vec<ToolCall>,
+    /// Opaque native reasoning/signature state. Only an explicitly enabled,
+    /// identity-matching native adapter may replay it. Never rendered as text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_state: Option<ProviderContinuation>,
+}
+
+/// A bounded protocol continuation, persisted together with the visible turn.
+/// This is model data, never a tool grant or a system instruction.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProviderContinuation {
+    pub protocol: String,
+    pub provider_identity: String,
+    pub endpoint: String,
+    pub model: String,
+    pub response: Value,
 }
 
 impl AssistantTurn {
@@ -44,10 +60,21 @@ impl AssistantTurn {
         Self {
             content: content.into(),
             tool_calls: Vec::new(),
+            provider_state: None,
         }
     }
 
     pub fn validate(&self) -> Result<(), RuntimeError> {
+        if self.provider_state.as_ref().is_some_and(|state| {
+            state.protocol.is_empty()
+                || state.endpoint.is_empty()
+                || state.model.is_empty()
+                || serde_json::to_vec(state).map_or(true, |v| v.len() > 256 * 1024)
+        }) {
+            return Err(RuntimeError::Protocol(
+                "invalid or oversized provider continuation".into(),
+            ));
+        }
         if self.content.trim().is_empty() && self.tool_calls.is_empty() {
             return Err(RuntimeError::Protocol("empty assistant turn".into()));
         }

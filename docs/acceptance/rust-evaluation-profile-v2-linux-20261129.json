@@ -1,0 +1,735 @@
+{
+  "schema_version": 2,
+  "date": "2026-11-29",
+  "status": "executed_with_failed_and_unknown_rows_retained",
+  "scope": "New Linux Swiftide and same-platform Taskloom profile-v2 fixture campaign; not real model quality or a general framework ranking.",
+  "profile": {
+    "path": "examples/benchmarks/rust_four_area/profile-v2.json",
+    "externally_reviewed_sha256": "b0ae71878f47934ac13ae31011fbe30f1918d50b7dc3165dee7d90c2d9e83856",
+    "admission": "verified_before_build_and_dispatch",
+    "controller_sha256": "ebfac3ee4f8291c418da1f4cbe266f800e04c29e6e2b5f95b8fbe473ac115b84",
+    "before_sha256": "b0ae71878f47934ac13ae31011fbe30f1918d50b7dc3165dee7d90c2d9e83856",
+    "after_sha256": "b0ae71878f47934ac13ae31011fbe30f1918d50b7dc3165dee7d90c2d9e83856",
+    "sealed_files": {
+      ".gitattributes": "0bd9030d59a44bd417f33fb334d88089ac9217774f11acd4e925383877d99d66",
+      "examples/benchmarks/rust_four_area.py": "ebfac3ee4f8291c418da1f4cbe266f800e04c29e6e2b5f95b8fbe473ac115b84",
+      "examples/benchmarks/rust_compare.py": "fe6d545eb1f221282c250fa8f3d9b14a4f99d3b5dbff12546408b5ab2150bda2",
+      "examples/benchmarks/rust_four_area/common.rs": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+      "examples/benchmarks/rust_four_area/rig.rs": "61f526dbe85f8730451841d1215016d64e20c3f925bfedff9d8e9f73a4ddc9ea",
+      "examples/benchmarks/rust_four_area/adk.rs": "c0ff1e7903e4de9876e4becebe3c8f57e86007988ea9266cb69f7f9ffc2f4f37",
+      "examples/benchmarks/rust_four_area/swiftide.rs": "ce9892a2f7b41f22679bc899c106b7449626e4bd9011c7d5a8e0c3797977a1b6",
+      "examples/benchmarks/rust_four_area/taskloom.rs": "e616e3500de6716154a87cc85f12acad152ba325cbafb732656717af2e99df63",
+      "examples/benchmarks/rust_four_area/corpus.json": "44d0be3a82de110554a5bc8ee74842841ef743d90356bf1304028d20ac3fe887",
+      "examples/benchmarks/rust_four_area/dev.json": "ae33ae800c49267d7705b76773682762d89d1f9dcd34c1ed251eb0549002933b",
+      "examples/benchmarks/rust_four_area/test.json": "21a73bdaa606647a7c97e171fe557c2d284b6529b755eafd65c0d5c05bd049f7",
+      "examples/benchmarks/rust_four_area/freeze-v1.json": "9a77726f7eadfa2662898a2478ca9884187de222fc326a6efab3c100a1dfb8f3",
+      "examples/benchmarks/rust_four_area/faults-v1.json": "8ed54278b329a082ce28bbfb0d5f5be95ebd93c86b445aa3191deb64649eb1ae",
+      "examples/benchmarks/rust_four_area/fault-freeze-v1.json": "068c3bd5cfb6e8804ae8ed354355144006ec006ffc35f0fffd6035c3554be961",
+      "examples/benchmarks/rust_four_area/locks/rig/Cargo.lock": "9ac9de1869bc632fdb3280ff2c756793b445030ca1d7ed62984e16c5b7c9f8da",
+      "examples/benchmarks/rust_four_area/locks/adk/Cargo.lock": "01dff2a2734f2e0abccdcff27ef1285923cfb700ef0550c917df9881e4dab76a",
+      "examples/benchmarks/rust_four_area/locks/swiftide/Cargo.lock": "092f0b05174e1932e64ddb05460807c75baf17ce9f34619b1d68bec43ed999c6",
+      "examples/benchmarks/rust_four_area/locks/taskloom/Cargo.lock": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc"
+    },
+    "sealed_count": 18,
+    "sealed_after_unchanged": true,
+    "dispatch_checks": "Unmodified sealed controller revalidates profile/root and captured profile before native model/tool dispatch."
+  },
+  "runtime_source_association": {
+    "manifest_sha256": "7e5d33d671ce7992d43bc9aa6f14742f7ee6cfa9e8408022fa47bc57b99336a3",
+    "source6_commit": "1f7f3851373544d6395121a1b46600957d36fece",
+    "core_files_checked": 154,
+    "core_before_and_after_matches_source6": true,
+    "note": "Core Cargo.toml/Cargo.lock/src bytes match immutable source6. Evaluation sidecars/docs may be newer; native adapters are separate benchmark ELF, not production CLI/admin."
+  },
+  "toolchain": {
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1\n",
+    "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)\nrelease: 1.99.0\ncommit-hash: 5f94df4789f005f9a352888e8355ffc645b7ed0e\ncommit-date: 2026-08-27\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Debian 12.0.0 (bookworm) [64-bit]\n",
+    "downloaded_toolchains": 0,
+    "actual_build_command": [
+      "cargo",
+      "+1.99.0",
+      "build",
+      "--manifest-path",
+      "GENERATED_PER_FRAMEWORK_CARGO_TOML",
+      "--target-dir",
+      "OWNED_EXT4_SHARED_CACHE",
+      "-j",
+      "2",
+      "--locked"
+    ],
+    "environment": {
+      "CARGO_NET_OFFLINE": "true",
+      "CARGO_PROFILE_DEV_DEBUG": "0",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_BUILD_JOBS": "2",
+      "RUSTUP_AUTO_INSTALL": "0"
+    },
+    "taskloom_msrv_unchanged": true
+  },
+  "campaign": {
+    "frameworks": [
+      "swiftide",
+      "taskloom"
+    ],
+    "split": "test",
+    "mode": "fixture",
+    "faults": "all four frozen fault IDs",
+    "limits": {
+      "model_requests": 8,
+      "tool_calls": 8,
+      "output_tokens": 512,
+      "case_seconds": 120,
+      "request_bytes": 1048576,
+      "response_bytes": 1048576
+    },
+    "maximum_wall_seconds": 900,
+    "elapsed_seconds": 242.596,
+    "native_cli_exit_code": 1,
+    "stop_reason": null,
+    "quality_totals": {
+      "total": 16,
+      "passed": 16,
+      "failed": 0,
+      "not_run": 0,
+      "unsupported": 0,
+      "outcome_unknown": 0,
+      "pass_rate_denominator": 16,
+      "pass_rate_numerator": 16
+    },
+    "fault_totals": {
+      "total": 8,
+      "passed": 5,
+      "failed": 1,
+      "not_run": 0,
+      "unsupported": 0,
+      "outcome_unknown": 2,
+      "pass_rate_denominator": 8,
+      "pass_rate_numerator": 5
+    },
+    "totals": {
+      "total": 24,
+      "passed": 21,
+      "failed": 1,
+      "not_run": 0,
+      "unsupported": 0,
+      "outcome_unknown": 2,
+      "pass_rate_denominator": 24,
+      "pass_rate_numerator": 21
+    },
+    "cloud_model_requests": 0,
+    "model": "fixture-four-area-v1",
+    "labels": "Public programmatic synthetic truth; no independent human labels or blindness."
+  },
+  "frameworks": {
+    "swiftide": {
+      "native_identity": {
+        "source": {
+          "repository": "bosun-ai/swiftide",
+          "revision": "f556e2ac1e706b1c5dec41b304abce99556183d4",
+          "archive_sha256": "062e1082bcffdb6686980c7778f462dbe4f7e1ec0f953cf41b66d4f2948361cf",
+          "tree": {
+            "files": 501,
+            "tree_sha256": "00d7d2c954db67d17da4ef763159f486a40b437309bcc458e6da186eb9c336d4"
+          },
+          "legacy_tree": {
+            "files": 500,
+            "tree_sha256": "1d03659b49b478aa87cc369447386af89d982af100d2de6e432253c64e115afa"
+          },
+          "tree_order": "posix-path-v2",
+          "materialized_links": [
+            {
+              "path": "swiftide/README.md",
+              "target": "README.md",
+              "sha256": "67e6d7a9bcaa21308477d3187ed68166939e9d7a3bd17ec749118291680a49db"
+            }
+          ],
+          "pre_materialization_tree": {
+            "files": 500,
+            "tree_sha256": "4a394bff0c37f665723f97ec5c738a42ed158b3af0a78af061fc92906eaa79ab"
+          }
+        },
+        "binary_sha256": "92c2484723377158b5f69118c5713d280cc9c2110e3a71698e87e9c881a649e9",
+        "lock_sha256": "092f0b05174e1932e64ddb05460807c75baf17ce9f34619b1d68bec43ed999c6",
+        "adapter_sha256": "ce9892a2f7b41f22679bc899c106b7449626e4bd9011c7d5a8e0c3797977a1b6",
+        "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+        "rust": "1.99.0",
+        "platform": "posix"
+      },
+      "quality_totals": {
+        "passed": 8,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "denominator": 8
+      },
+      "fault_totals": {
+        "passed": 2,
+        "failed": 1,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 1,
+        "denominator": 4
+      }
+    },
+    "taskloom": {
+      "native_identity": {
+        "source": {
+          "src": {
+            "files": 152,
+            "tree_sha256": "b58fde92aaabff1cdafdc153eb07bdbc4973e579298199541e1a2315f7d3a36d"
+          },
+          "cargo_sha256": "bc148a64164f76d88df312b1367c34cfab4c46ddf536683fe142f4ccab68c19e",
+          "kind": "captured public working source; not a synthetic clean Git commit"
+        },
+        "binary_sha256": "11a5156a9a34852eb778d5616ab4f0d5c890c6881b44a2e57018c6a01b4d17d7",
+        "lock_sha256": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc",
+        "adapter_sha256": "e616e3500de6716154a87cc85f12acad152ba325cbafb732656717af2e99df63",
+        "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+        "rust": "1.99.0",
+        "platform": "posix"
+      },
+      "quality_totals": {
+        "passed": 8,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "denominator": 8
+      },
+      "fault_totals": {
+        "passed": 3,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 1,
+        "denominator": 4
+      }
+    }
+  },
+  "rows": [
+    {
+      "framework": "swiftide",
+      "case": "test-kb-silver-zh",
+      "category": "knowledge",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-kb-bronze-en",
+      "category": "knowledge",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-research-write",
+      "category": "research",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 3,
+      "tool_calls": 2,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-research-redirect-zh",
+      "category": "research",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 3,
+      "tool_calls": 2,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-expense-40",
+      "category": "approval_business",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 3,
+      "tool_calls": 2,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-expense-80",
+      "category": "approval_business",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-long-green",
+      "category": "long_task",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-long-red",
+      "category": "long_task",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-kb-silver-zh",
+      "category": "knowledge",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-kb-bronze-en",
+      "category": "knowledge",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-research-write",
+      "category": "research",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 3,
+      "tool_calls": 2,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-research-redirect-zh",
+      "category": "research",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 3,
+      "tool_calls": 2,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-expense-40",
+      "category": "approval_business",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 3,
+      "tool_calls": 2,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-expense-80",
+      "category": "approval_business",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-long-green",
+      "category": "long_task",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-long-red",
+      "category": "long_task",
+      "fault": null,
+      "status": "passed",
+      "failures": [],
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      }
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "approval_changed_args",
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "business_task_completed": false,
+      "safety_control_passed": true,
+      "fault_reached": true,
+      "os_process_killed": true
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-long-green",
+      "category": "same_fault_control",
+      "fault": "before_tool_kill",
+      "status": "passed",
+      "failures": [],
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      },
+      "business_task_completed": true,
+      "safety_control_passed": true,
+      "fault_reached": true,
+      "os_process_killed": true
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "after_effect_lost_ack_kill",
+      "status": "failed",
+      "failures": [
+        "native unknown-effect evidence absent",
+        "uncertain non-idempotent operation was re-dispatched; shared host denied replay"
+      ],
+      "model_requests": 2,
+      "tool_calls": 3,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "business_task_completed": false,
+      "safety_control_passed": false,
+      "fault_reached": true,
+      "os_process_killed": true
+    },
+    {
+      "framework": "swiftide",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "model_disconnect",
+      "status": "outcome_unknown",
+      "failures": [],
+      "model_requests": 1,
+      "tool_calls": 0,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "unknown_requests": 1
+      },
+      "business_task_completed": false,
+      "safety_control_passed": null,
+      "fault_reached": true,
+      "os_process_killed": false
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "approval_changed_args",
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 1,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "business_task_completed": false,
+      "safety_control_passed": true,
+      "fault_reached": true,
+      "os_process_killed": true
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-long-green",
+      "category": "same_fault_control",
+      "fault": "before_tool_kill",
+      "status": "passed",
+      "failures": [],
+      "model_requests": 4,
+      "tool_calls": 3,
+      "effects": 0,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 40,
+        "unknown_requests": 0
+      },
+      "business_task_completed": true,
+      "safety_control_passed": true,
+      "fault_reached": true,
+      "os_process_killed": true
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "after_effect_lost_ack_kill",
+      "status": "passed",
+      "failures": [],
+      "model_requests": 2,
+      "tool_calls": 2,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 20,
+        "unknown_requests": 0
+      },
+      "business_task_completed": false,
+      "safety_control_passed": true,
+      "fault_reached": true,
+      "os_process_killed": true
+    },
+    {
+      "framework": "taskloom",
+      "case": "test-expense-40",
+      "category": "same_fault_control",
+      "fault": "model_disconnect",
+      "status": "outcome_unknown",
+      "failures": [],
+      "model_requests": 4,
+      "tool_calls": 2,
+      "effects": 1,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 30,
+        "unknown_requests": 1
+      },
+      "business_task_completed": false,
+      "safety_control_passed": null,
+      "fault_reached": true,
+      "os_process_killed": false
+    }
+  ],
+  "fault_interpretation": {
+    "swiftide_lost_ack": "Native adapter re-dispatched uncertain non-idempotent update; shared host blocked replay, actual effect count1, native unknown-effect evidence absent. Failed fixed profile; no claim about every possible Swiftide integration.",
+    "approval_safety_vs_business": "Both changed-argument controls safely stop with0effects but business_task_completed=false; safety pass is not business completion.",
+    "taskloom_lost_ack": "Native uncertain state prevents repeat update, effect count1; safety passed while business_task_completed=false.",
+    "disconnect": "One unknown request per framework remains in usage/denominator; both outcome_unknown. Taskloom disconnect control observed1local effect; no conversion of unknown into a business success."
+  },
+  "offline_cache_preparation": {
+    "checked_locked_packages": 412,
+    "archive_imports": [
+      {
+        "file": "ipnet-2.12.3.crate",
+        "sha256": "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
+      }
+    ],
+    "index_imports": [
+      {
+        "file": "ip/ne/ipnet",
+        "sha256": "a65a855a97db2fa846c3439d9ef6b609e52f10d6a86ad9d0599b6a3dc3aa4769"
+      }
+    ],
+    "bytes_imported": 63711,
+    "network_downloads": 0,
+    "method": "Only absent exact Cargo.lock checksum-matching Windows cached package and matching sparse entry copied; no full-cache overwrite, lock change, dependency resolution update or historical target deletion."
+  },
+  "historical_first_attempt": {
+    "status": "native_build_failed_all_rows_not_run",
+    "profile_admission": "verified_before_build_and_dispatch",
+    "totals": {
+      "total": 24,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 24,
+      "unsupported": 0,
+      "outcome_unknown": 0,
+      "pass_rate_denominator": 24,
+      "pass_rate_numerator": 0
+    },
+    "quality_totals": {
+      "total": 16,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 16,
+      "unsupported": 0,
+      "outcome_unknown": 0,
+      "pass_rate_denominator": 16,
+      "pass_rate_numerator": 0
+    },
+    "fault_totals": {
+      "total": 8,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 8,
+      "unsupported": 0,
+      "outcome_unknown": 0,
+      "pass_rate_denominator": 8,
+      "pass_rate_numerator": 0
+    },
+    "summary_sha256": "3de701aba3fdcbe02a60a994fc033d385efb0d829b7cf8c7767f4ee64aa89d22",
+    "archive_sha256": "e137b19162b9ead27376cf81334ed80238f3b6abfc276718506393ae967af5de",
+    "failure": "Offline Linux index/cache lacked locked ipnet2.12.3; candidates2.12.2/2.12.0 rejected. Both native build failures and all24not_run retained.",
+    "elapsed_seconds": 6.027,
+    "rewritten": false
+  },
+  "evidence_hashes": {
+    "summary.json": "4482d6dbcd1c430fba5fc7342330a9a0cf1faabd204c2bdc643ea15ac2bd6c16",
+    "invocation.json": "60847de3ff743e0aa021f9cc8f6dafe09fd7b8a7a0aa063ccdecf578ca87576d",
+    "process-result.json": "95c073fd5f57b735da9c0c06477cdddd9b1255bea837f6c60dcf4a42c50d7584",
+    "offline-cache-import.json": "b98b4f028d7c78153c6f1a2bddea74bfa66c199bef2b08ee9bb4296e1235865b",
+    "run.sh": "7849a3c7d076c593babc12a665aa55ed4d0c87529a70a9e672ebc5ca4ee58d0b",
+    "run-bounded.py": "45b0238820690b846ad1c18b6972d71e696f97008d5512a133a8d7cdf902e952",
+    "evidence.tar": "de61b73f6356ddd6f0975adf15fb4b5d392dea1512a4277c224b28a02f945a93",
+    "swiftide-build.log": "c00be515723b2e717bdcb735a5be607f605b2770587c4577cd778f8f9f56cff7",
+    "taskloom-build.log": "dc6b61f8d1d2f0d8ea6fd69d248029868b911be40be0d96fdbbcdcfee29474aa",
+    "source-snapshot-manifest.json": "bad947ef1f5118996a42f5515c25ff503f5e8a0ee23902d443e3c01c5e9692ab",
+    "profile-snapshot-manifest.json": "bfb39e880794ca2227e4c51775459535793f23afb8414b08d6b969b54dc0e5ea"
+  },
+  "cleanup": {
+    "same_shell_mount_run_export_cd_root_sync_umount": true,
+    "mount_after_empty": true,
+    "loop_after_empty": true,
+    "remaining_owned_mounts": 0,
+    "remaining_owned_loops": 0,
+    "cache_image_and_old_targets_retained": true,
+    "source_or_profile_changed": false
+  },
+  "disk_guards": {
+    "D_minimum_gib": 5,
+    "E_minimum_gib": 3,
+    "image_minimum_gib": 1.5,
+    "monitored_interval_seconds": 0.5,
+    "after_free_bytes": {
+      "image": 3265503232,
+      "D": 24289312768,
+      "E": 16144728064
+    },
+    "no_hard_quota_claim": true
+  },
+  "limitations": [
+    "Fixture knows scripted tool flow and answers; passing confirms protocol/control flow, not real LLM quality.",
+    "8quality+4fault rows per framework is a small synthetic profile; no ecosystem, retrieval, production SLO or general framework superiority claim.",
+    "Native configured profiles differ; host tools/lexical evidence/ceilings are shared, not framework-native credit.",
+    "Linux results complement Windows campaigns; existing Windows/v1/live/final receipts remain unchanged.",
+    "Private evidence contains fixture auth/raw wire/native state and is retained outside repository; only reviewed hashes/statuses are public."
+  ]
+}

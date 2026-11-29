@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "status": "passed_local_components_only",
+  "scope": "New actual invocation of public parameterized CLI; separate from earlier private as-run acceptance. Same-host local components and labelled offline fixture only.",
+  "public_entrypoint": {
+    "path": "examples/operations/kubernetes_local_accept.py",
+    "sha256": "d58f791760c3cefae40fbc798f88326f73c8c6d0cfba1428d55203d7ce989b4f",
+    "actual_invocation_record": {
+      "file": "invocation.json",
+      "sha256": "c9852b541e8593517da1f86eb65eafebe7bb4780875191f66af0abc582b12005",
+      "retention": "Private host evidence outside repository; real argv/cwd retained, paths not republished."
+    },
+    "externally_reviewed_spec_sha256": "1df8f7d195ea807acb8fda690a216dedd58860c9dd25e25b5e06aebe56dfc2fb",
+    "exit_code": 0
+  },
+  "source_identity": {
+    "commit": "1f7f3851373544d6395121a1b46600957d36fece",
+    "tree": "96a2da6e5b61e27b2c7790fa53342f49e249b71a",
+    "manifest_sha256": "7e5d33d671ce7992d43bc9aa6f14742f7ee6cfa9e8408022fa47bc57b99336a3",
+    "archive_sha256": "66e0561412aef9f9723defd85fb2af4a383bd47eb4a084857451489adf2e5931",
+    "cli_build_witness_sha256": "896b8eda334a951f5b8bf7ce34ea1a31dbfc7aa3a897c3177348286f4a4db7b6",
+    "taskloom_sha256": "103755ef01b090d4bd28f0429d99189b800806abc17068b5087e246517f003d4",
+    "admin_sha256": "90250d95001b648c7593899682b512f6a91a43c91736df1645f41ed183fe5f17",
+    "association": "Immutable source manifest and CLI build witness checked; no core rebuild by acceptance CLI."
+  },
+  "tools": {
+    "kind": {
+      "version": "v0.32.0",
+      "sha256": "0bcb2d1cfedc1912d664014db716937e8a0e843e91c6807b4db2025dbc8989fa"
+    },
+    "helm": {
+      "version": "v3.19.0",
+      "sha256": "a18c49a4cd16f8b162031159eff6b4d657e04ec2df0c2be5544ad11ddf8fae79"
+    },
+    "kubectl": {
+      "version": "v1.36.1",
+      "sha256": "05bd467b34f15ce926622e26b2bd31227bda9f33218145c89ebfc22982ed47da"
+    },
+    "python": "3.11+ standard-library entrypoint; host interpreter not pinned by spec",
+    "publisher_signature_verified": false
+  },
+  "cached_image_ids": {
+    "node": "sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+    "base": "sha256:c40c0eb2d2e62d569a8d7ed406b8ba3008f359ccb9ed7f1062ea52fadb1eac81",
+    "compiler": "sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081",
+    "postgres": "sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139"
+  },
+  "generated_image_id": "sha256:97cf10bdd049d3555668ce0b7ce182245b5f4fbee2bf131a49e2d98cf3f53ab0",
+  "fixture": {
+    "status": "passed",
+    "source_sha256": "584973c6307adede3333a2666bcfa5fc85dea2436fc25018c9f07cef0a846a7f",
+    "binary_sha256": "48e9501b26ed183dd2c88fb44dc360c4009dc5fd606c5e2589b95f494593f6d8",
+    "network": "none"
+  },
+  "stages": {
+    "preflight": {
+      "status": "passed",
+      "tool_hashes": {
+        "kind": "0bcb2d1cfedc1912d664014db716937e8a0e843e91c6807b4db2025dbc8989fa",
+        "helm": "a18c49a4cd16f8b162031159eff6b4d657e04ec2df0c2be5544ad11ddf8fae79",
+        "kubectl": "05bd467b34f15ce926622e26b2bd31227bda9f33218145c89ebfc22982ed47da"
+      },
+      "image_ids": {
+        "node": "sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+        "base": "sha256:c40c0eb2d2e62d569a8d7ed406b8ba3008f359ccb9ed7f1062ea52fadb1eac81",
+        "compiler": "sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081",
+        "postgres": "sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139"
+      },
+      "global_kubeconfig_unchanged": true
+    },
+    "fixture_compile": {
+      "status": "passed",
+      "source_sha256": "584973c6307adede3333a2666bcfa5fc85dea2436fc25018c9f07cef0a846a7f",
+      "binary_sha256": "48e9501b26ed183dd2c88fb44dc360c4009dc5fd606c5e2589b95f494593f6d8",
+      "network": "none"
+    },
+    "image_build": {
+      "status": "passed",
+      "image_id": "sha256:97cf10bdd049d3555668ce0b7ce182245b5f4fbee2bf131a49e2d98cf3f53ab0",
+      "cli_sha256": "103755ef01b090d4bd28f0429d99189b800806abc17068b5087e246517f003d4",
+      "admin_sha256": "90250d95001b648c7593899682b512f6a91a43c91736df1645f41ed183fe5f17"
+    },
+    "cluster_create": {
+      "status": "passed",
+      "nodes": 2,
+      "api_host_bind": "127.0.0.1"
+    },
+    "nodes_ready": {
+      "status": "passed",
+      "ready_nodes": 2,
+      "server_version": "v1.36.1"
+    },
+    "image_load": {
+      "status": "passed",
+      "postgres_archive_sha256": "8dca70c040bc7d7711b7784ea372685160730348b8a3cd7a61db128f4d18bb70",
+      "postgres_source_image_id": "sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139"
+    },
+    "helm_controls": {
+      "status": "passed",
+      "passed": 6,
+      "total": 6
+    },
+    "application": {
+      "status": "passed",
+      "passed": 17,
+      "total": 17,
+      "runner_sha256": "c29b1002e3d65e37c00027cee5c23d2c315de3019de15cc76e525c3b476f52c2"
+    },
+    "evidence_export": {
+      "status": "passed",
+      "status_detail": "private logs exported before delete"
+    },
+    "owned_cleanup": {
+      "status": "passed",
+      "remaining_owned_nodes": 0,
+      "global_kubeconfig_unchanged": true,
+      "helper_containers_removed": 2
+    }
+  },
+  "stage_totals": {
+    "passed": 10,
+    "failed": 0,
+    "not_run": 0,
+    "denominator": 10
+  },
+  "application": {
+    "totals": {
+      "passed": 17,
+      "failed": 0,
+      "not_run": 0,
+      "denominator": 17
+    },
+    "cases": {
+      "owned_namespace": {
+        "status": "passed"
+      },
+      "real_postgres_ready": {
+        "status": "passed"
+      },
+      "cold_check_no_implicit_migration": {
+        "status": "passed"
+      },
+      "explicit_migration_job": {
+        "status": "passed"
+      },
+      "two_api_two_worker_ready": {
+        "status": "passed"
+      },
+      "actual_candidate_elf_in_all_pods": {
+        "status": "passed"
+      },
+      "public_health_no_secrets": {
+        "status": "passed"
+      },
+      "missing_invalid_auth": {
+        "status": "passed"
+      },
+      "sql_membership_role_scope": {
+        "status": "passed"
+      },
+      "both_api_replicas_share_catalog": {
+        "status": "passed"
+      },
+      "queue_refuses_direct_execution": {
+        "status": "passed"
+      },
+      "task_before_worker_replacement": {
+        "status": "passed"
+      },
+      "worker_replacement_new_uid": {
+        "status": "passed"
+      },
+      "task_after_worker_replacement": {
+        "status": "passed"
+      },
+      "token_revocation_both_replicas": {
+        "status": "passed"
+      },
+      "disabled_queue_readiness_fails_closed": {
+        "status": "passed"
+      },
+      "only_labelled_local_model_fixture": {
+        "status": "passed"
+      }
+    },
+    "binary_witnesses": {
+      "matching_pods": 4,
+      "api_replicas": 2,
+      "worker_replicas": 2,
+      "same_worker_node": true
+    },
+    "worker_replacement": "One known-idle Pod deleted; new UID, same candidate binary; tasks completed before and after.",
+    "expected_negative": "Queue disabled: both API readiness endpoints return503."
+  },
+  "helm": {
+    "totals": {
+      "passed": 6,
+      "failed": 0,
+      "not_run": 0,
+      "denominator": 6
+    },
+    "rows": [
+      {
+        "case": "default-fixture",
+        "status": "passed",
+        "exit_code": 0
+      },
+      {
+        "case": "migration-before-maintenance",
+        "status": "passed",
+        "exit_code": 1
+      },
+      {
+        "case": "worker-over-capacity",
+        "status": "passed",
+        "exit_code": 1
+      },
+      {
+        "case": "grace-too-short",
+        "status": "passed",
+        "exit_code": 1
+      },
+      {
+        "case": "migration-operator-injection",
+        "status": "passed",
+        "exit_code": 1
+      },
+      {
+        "case": "explicit-migration",
+        "status": "passed",
+        "exit_code": 0
+      }
+    ],
+    "negative_exit_codes": "Nonzero exits in rejection controls are expected passing outcomes."
+  },
+  "failures": [],
+  "cloud_model_requests": 0,
+  "cleanup": {
+    "logs_exported_before_delete": true,
+    "remaining_owned_nodes": 0,
+    "remaining_owned_helpers": 0,
+    "helper_containers_removed": 2,
+    "global_kubeconfig_unchanged": true,
+    "exact_identity_gate": "Original node/helper IDs plus cluster/owner labels and image IDs checked before deletion.",
+    "post_run_read_only_check": true,
+    "retained": "Private evidence and cached/generated images; no prune of user cache."
+  },
+  "evidence": {
+    "retention": "Original private output retained outside repository. Only reviewed statuses and hashes published.",
+    "private_run_artifact_hashes": {
+      "summary.json": "1086c9abce434f5c1538b5cb2dc2e2f411da0e623d910bd5285d310dabba9025",
+      "app-report.json": "8a3c5b2c816888fe7c9a91ad4b7ef2ed622bdd3172cfc5070eccd527a0577614",
+      "helm-report.json": "8f4c679180452a02f00f293322c3e1fad1c09b3f7cb3f4bea86cc47710a3ca66",
+      "ownership.json": "5379183ca9b32f8d0681e9847da8462562cbda0f7902239902dcd6a1822a6f3b",
+      "owned-helper-containers.json": "8c9fccff87e9143762a454ae42e20c9016ebf1faa48cbfc1b3d69ad1e25b0c25",
+      "application-runner.py": "c29b1002e3d65e37c00027cee5c23d2c315de3019de15cc76e525c3b476f52c2",
+      "post-run-residual-check.json": "065cd152d6b53b0f1cbeff704cee3aa27b5d1d03d7b4389b1142732b8fa8c185"
+    },
+    "admission_test": {
+      "path": "tests/kubernetes_local_accept.py",
+      "sha256": "6fdea8710f42b6bf34bf174672fd2046f829574948b5b2d8a19a5fc2d17ce7a3",
+      "passed": 10,
+      "failed": 0,
+      "not_run": 0,
+      "denominator": 10,
+      "scope": "Pure admission/no Docker, Kubernetes or network; does not replace actual integration run."
+    }
+  },
+  "limitations": [
+    "Both Docker nodes share one physical host; all four application Pods were scheduled on one worker node.",
+    "Default kindnet does not enforce NetworkPolicy; isolation enforcement unverified.",
+    "Same-image idle Pod replacement only; no binary rolling-upgrade, PDB eviction, zero-downtime or production SLO claim.",
+    "PostgreSQL emptyDir is ephemeral; no durable storage, HA, backup or recovery claim.",
+    "Programmatic SQL tokens/roles/revocation; no organization IdP, GUI browser or human acceptance.",
+    "Loopback HTTP model fixture is test scaffolding; no real LLM quality, cloud-model interoperability or cloud invocation.",
+    "Disk checks run before bounded control commands; no hard disk quota or continuous disk monitoring.",
+    "Digest/input checks do not authenticate tool publisher identity; Docker CLI and Python are host trust inputs."
+  ],
+  "historical_results": {
+    "separate_private_as_run_summary_sha256": "81f183350899d420424eb516983b6bc456529fb4102de713d2f1959b3ea24f92",
+    "policy": "Earlier as-run and environment failures remain separate; no retrospective certification or overwrite."
+  },
+  "privacy": "No kubeconfig, bearer, Secret, password, database, raw wire, original logs or private archive is published in this receipt."
+}

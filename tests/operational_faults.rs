@@ -75,6 +75,7 @@ impl Model for Fixture {
                     .any(|message| matches!(message, Message::Tool { .. }))
             {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "append-once".into(),

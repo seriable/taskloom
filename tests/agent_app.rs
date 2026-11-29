@@ -142,6 +142,7 @@ impl Model for EffectModel {
                 AssistantTurn::text("done")
             } else {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "effect-1".into(),
@@ -449,6 +450,7 @@ impl Model for PausableModel {
                 self.started.notify_one();
                 self.release.notified().await;
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "read".into(),

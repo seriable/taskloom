@@ -1,0 +1,149 @@
+{
+  "format": "taskloom-lease-history-followup-v1",
+  "date": "2026-11-29",
+  "status": "historical_root_cause_unresolved_with_new_diagnostic_controls",
+  "published": false,
+  "cloud_model_requests": 0,
+  "historical_audit": {
+    "local_evidence": "D:\\taskloom-four-area-20261129\\lease-history-audit-20261129-v1\\audit.json",
+    "sha256": "d850b31f4db05b3e905303b3eaecffc9b38b3566152bb479d2c1ac939bec82b7",
+    "findings": [
+      {
+        "log": "all-features-release-check.log",
+        "failure": "tests/database.rs:241; heartbeat must retain ownership beyond two TTLs",
+        "fixture_ttl_ms": 600,
+        "fixture_wait_ms": 1400,
+        "test_elapsed_seconds": 2.17,
+        "proved": "matches!(runs.acquire(\"ledger\"), Err(RuntimeError::Conflict(_))) evaluated false",
+        "not_proved": "Log does not retain actual acquire return value. It cannot alone distinguish successful takeover from a different storage/error result, or prove expiry cause."
+      },
+      {
+        "log": "all-features-verified.log",
+        "failure": "tests/agent_mcp_persistent.rs:675 recovered.pending().await.unwrap() returned Protocol(\"MCP: durable SQL owner unavailable/stale; no network dispatch\")",
+        "fixture_ttl_ms": 700,
+        "test_binary_elapsed_seconds": 1.89,
+        "proved": "Recovered persistent MCP pending inspection failed its ownership path after child death/open. No detailed cause is retained.",
+        "not_proved": "Generic owner error maps SQL/expiry/fence failures to one message; log does not identify post vs observed branch, SQL failure, TTL interval, owner/epoch, or timer/lock cause."
+      }
+    ],
+    "missing_fields": [
+      "Exact original executable SHA and retained immutable binary",
+      "Exact source/build manifest, compiler and full command/env flags",
+      "Per-case/phase monotonic and wall-clock timestamps",
+      "Actual database acquire error/result for the 600ms assertion",
+      "MCP branch, underlying ownership check error, lease owner/epoch/expiry and DB now at failure",
+      "Heartbeat scheduled/start/finish times, first-spawn delay, renewal SQL outcome and affected rows",
+      "Pool wait/SQLite lock wait/commit duration and SQL error code",
+      "Host CPU scheduling, IO delay, concurrent process timeline and clock adjustment events",
+      "Original temporary SQLite database/WAL and lease state snapshots"
+    ],
+    "original_evidence": [
+      {
+        "filename": "all-features-release-check.log",
+        "sha256": "089c6d93de3b817eda6259fe0d4bd9fdb93aed96ffde5cfecd4228f72eb8e1b0",
+        "bytes": 53648
+      },
+      {
+        "filename": "all-features-verified.log",
+        "sha256": "1725358da4d16c5ed37987215c7a60a373412fc4b1c0df3e2c95508bbe17295c",
+        "bytes": 25659
+      },
+      {
+        "filename": "database-reruns.log",
+        "sha256": "f95a4631f0b29f07219b53b86f37b25f10cac66f659782f8c1c90c112ead1fad",
+        "bytes": 1059
+      },
+      {
+        "filename": "ttl-database-isolated.log",
+        "sha256": "0de3238d8536dd2e53cd74043cbf8d97b8a839328da6951db6f76ce4e4906067",
+        "bytes": 184
+      },
+      {
+        "filename": "ttl-mcp-isolated.log",
+        "sha256": "f14fb59630ae3fde7a3c5fdd69ff41e63ba9b46fd2aef19ab3401fbbe7e77637",
+        "bytes": 217
+      },
+      {
+        "filename": "all-features-serial.log",
+        "sha256": "b54aa3ef14077e7b66dc6dcaf134b31f645b7af11acbcabce0be976690d76451",
+        "bytes": 72659
+      },
+      {
+        "filename": "feature-checks.log",
+        "sha256": "4be3fd60675bd4a9f298ddbc59d9e99aea7e7ba05cf8d512bb78d8b7bc4c5a79",
+        "bytes": 3855
+      },
+      {
+        "filename": "rust-comparison-controls-verified.log",
+        "sha256": "ec6e2a1177b818360016d2f1b8b7c26879a5bcb634712683ca7a6f702f053ab3",
+        "bytes": 117
+      },
+      {
+        "filename": "all-features-complete.log",
+        "sha256": "3c3c5832ea3d79ccd9cdbd24e4a1d6e893094e2d089b972da30c3ed05d580447",
+        "bytes": 72841
+      }
+    ],
+    "concurrency_qualification": "Activity/log write intervals overlap. These support possible concurrent work, but no per-test timestamps or CPU/IO/lock metrics establish that concurrency caused either failure.",
+    "implementation_defect_found": false
+  },
+  "controlled_prior_experiment": {
+    "report": "controlled-sqlite-v1/report.json",
+    "report_sha256": "10952e6b0c53008f4fc6fccc7ade1c45aa36cc6bceb892b9bc269da09b5bb74a",
+    "run": "probe-run.json",
+    "run_sha256": "21ad58f5378b205f3294b13ecbb216f33f1cde8e9df4001273c0ea2c3d58f3cb",
+    "source": "probe/src/main.rs",
+    "source_sha256": "456c19787a89896c1c665f48ab3dfb4bc30331e70e0e52853b9bcbc9dceeb5ae",
+    "manifest_sha256": "7767bed50db9fc9361908e1bf66e19fb586017a4965ce6359b27d60c1fc9b061",
+    "lock_sha256": "052db35d7bb3e6ca824641fe7f5b7e2edb51c0abc1e0bfdb0c173064b18dc320",
+    "compiler": "compiler.txt",
+    "compiler_sha256": "5477f9bad65b15c4c5b31fc050fc72feba651ea1b330bc75cf356a4d6b0fbc80",
+    "total": 18,
+    "expected_invariant_passed": 18,
+    "failed": 0,
+    "groups": "600/700ms x baseline/no injection, known current-thread block, known SQLite write lock x 3 repeats",
+    "observed": "Baseline 6/6 retained ownership. Known runtime blocks 6/6 expired and refused original ownership, with 656..730ms timer lateness. Known SQL locks 6/6 expired/refused original owner and allowed epoch successor; initial timer lateness 1..14ms, four completed renewal samples 763..776ms, two snapshots still in-flight (not inferred success).",
+    "limitations": [
+      "New Windows Rust1.99 v5 diagnostics, not exact old binary replay.",
+      "quiet label means no injected fault, not whole machine idle; current process/CPU samples are retained separately.",
+      "Current-thread lease probe is not the full MCP two-worker process-recovery test.",
+      "Two mechanisms can produce the same generic historic failure. This is distinguishing instrumentation evidence, not historical causation or a newly established production defect."
+    ]
+  },
+  "new_instrumentation": {
+    "source_files": {
+      "src/runtime/database.rs": "b7ffa939c787e4524fc4161fdb5483ec1c532b28d4f3069e90ff0836158d404d",
+      "src/runtime/database/diagnostics.rs": "b76c081a5b908ebb0439210e54eb9f4cd164d728fb0804791f94f25ef14de673",
+      "src/runtime/database/diagnostics/tests.rs": "85742be538a919e9d95673b33fabe1eb38eac55e3906a8376da014fdbb027b51",
+      "tests/database.rs": "86d651d0f1a79792df1e0d6366f2f4a384012abfbe8d2e4c6f1085c1afa7ddae",
+      "tests/agent_mcp_persistent.rs": "1eec61876d096ebf3f158cba21b6f79535be2804e2607437aa997dbddc973dae"
+    },
+    "heartbeat_spawn_delay": "Scheduling-to-first-poll monotonic delay measured separately from timer lateness; None means unavailable, not zero",
+    "timer_and_ttl_unchanged": true,
+    "lease_fencing_and_no_retry_unchanged": true,
+    "actual_spawn_delay_control": "Actual current-thread runtime held for80ms before first heartbeat poll; observation records delay without inventing renewal/SQL attempts",
+    "future_failed_database_assertion": "Fixed acquire outcome category plus privacy-safe lease observations, only on failure",
+    "future_failed_mcp_assertion": "Controlled post/observed branch plus privacy-safe lease observations, only on failure",
+    "validation": {
+      "database-new-controls-v2.log": {
+        "sha256": "4d7d7f534854cad0b29204877da1247a29d5647565dc30d37686b7d3cec7a926",
+        "passed": 11,
+        "failed": 0,
+        "ignored": 1
+      },
+      "legacy-ttl-diagnostics-v2.log": {
+        "sha256": "235f2cbeaa0a623e1f6c8b226c00e2f211e674dc356b26fab26cfc700420432d",
+        "passed": 5,
+        "failed": 0,
+        "ignored": 3
+      }
+    }
+  },
+  "not_claimed": [
+    "No attribution of the historical600ms/700ms failures",
+    "No extension of TTL or retries",
+    "No production liveness/SLO certification",
+    "The18 prior controls tested v5; they are not reruns of this modified source",
+    "Successful controls overlap broader suites and must not be summed as unique tests"
+  ]
+}

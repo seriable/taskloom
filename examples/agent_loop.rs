@@ -40,6 +40,7 @@ impl Provider for OfflineProvider {
                 .collect::<Vec<_>>();
             let turn = match results.as_slice() {
                 [] => AssistantTurn {
+                    provider_state: None,
                     content: "First double 3.".into(),
                     tool_calls: vec![ToolCall {
                         id: "double-1".into(),
@@ -48,6 +49,7 @@ impl Provider for OfflineProvider {
                     }],
                 },
                 [first] => AssistantTurn {
+                    provider_state: None,
                     content: "Double the result again.".into(),
                     tool_calls: vec![ToolCall {
                         id: "double-2".into(),

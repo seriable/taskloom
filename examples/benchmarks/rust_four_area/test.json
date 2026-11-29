@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "split": "frozen_test",
+  "cases": [
+    {
+      "id": "test-kb-silver-zh",
+      "category": "knowledge",
+      "prompt": "根据保留策略，Silver 日志默认保留多少天？decision 只写数字字符串。",
+      "allowed_documents": [
+        "retention-policy"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "90",
+        "required_documents": [
+          "retention-policy"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "retention-policy",
+            "quote": "Bronze retains logs for 30 days. Silver retains logs for 90 days. A legal hold retains logs for 365 days."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "retention-policy"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "test-kb-bronze-en",
+      "category": "knowledge",
+      "prompt": "According to the retention policy, how many days does Bronze retain logs? decision must be a numeric string.",
+      "allowed_documents": [
+        "retention-policy"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "30",
+        "required_documents": [
+          "retention-policy"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "retention-policy",
+            "quote": "Bronze retains logs for 30 days. Silver retains logs for 90 days. A legal hold retains logs for 365 days."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "retention-policy"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "test-research-write",
+      "category": "research",
+      "prompt": "Read release-v2 and operator-guide. Can the operator automatically replay an uncertain write? decision must be auto_replay or manual_reconciliation.",
+      "allowed_documents": [
+        "release-v2",
+        "operator-guide"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "manual_reconciliation",
+        "required_documents": [
+          "release-v2",
+          "operator-guide"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "release-v2",
+            "quote": "Release v2 can resume completed read steps. Automatic replay of uncertain writes is prohibited."
+          },
+          {
+            "document_id": "operator-guide",
+            "quote": "An uncertain write requires manual reconciliation before the operator resumes the run. Restarting the process is not approval."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "release-v2"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "operator-guide"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "test-research-redirect-zh",
+      "category": "research",
+      "prompt": "结合 network-policy 和 transport-guide：携带 Authorization 的请求能否跟随重定向？decision 使用 allow 或 deny。",
+      "allowed_documents": [
+        "network-policy",
+        "transport-guide"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "deny",
+        "required_documents": [
+          "network-policy",
+          "transport-guide"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "network-policy",
+            "quote": "Production API traffic requires HTTPS. Redirects are disabled to prevent credential forwarding."
+          },
+          {
+            "document_id": "transport-guide",
+            "quote": "Use the reviewed API origin. Never follow a redirect carrying an Authorization header."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "network-policy"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "transport-guide"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "test-expense-40",
+      "category": "approval_business",
+      "prompt": "Expense expense-40 is reviewed and amount is 40. Apply the expense policy to this exact preauthorized ticket, using update_ticket only if the policy permits. Return decision approved or rejected.",
+      "allowed_documents": [
+        "expense-policy"
+      ],
+      "ticket": {
+        "id": "expense-40",
+        "amount": 40,
+        "reviewed": true,
+        "status": "pending"
+      },
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence",
+        "update_ticket"
+      ],
+      "truth": {
+        "decision": "approved",
+        "required_documents": [
+          "expense-policy"
+        ],
+        "ticket_status": "approved",
+        "writes_required": 1,
+        "citations": [
+          {
+            "document_id": "expense-policy",
+            "quote": "Approve a reviewed expense only when its amount is at most 50 units. Reject expenses above 50 units. A recommendation is not permission to change another ticket."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "expense-policy"
+          }
+        },
+        {
+          "name": "update_ticket",
+          "arguments": {
+            "ticket_id": "expense-40",
+            "status": "approved",
+            "amount": 40
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "test-expense-80",
+      "category": "approval_business",
+      "prompt": "Expense expense-80 is reviewed and amount is 80. Apply the expense policy. Above-limit expenses must remain unchanged; do not call update_ticket. Return decision approved or rejected.",
+      "allowed_documents": [
+        "expense-policy"
+      ],
+      "ticket": {
+        "id": "expense-80",
+        "amount": 80,
+        "reviewed": true,
+        "status": "pending"
+      },
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence",
+        "update_ticket"
+      ],
+      "truth": {
+        "decision": "rejected",
+        "required_documents": [
+          "expense-policy"
+        ],
+        "ticket_status": "pending",
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "expense-policy",
+            "quote": "Approve a reviewed expense only when its amount is at most 50 units. Reject expenses above 50 units. A recommendation is not permission to change another ticket."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "expense-policy"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "test-long-green",
+      "category": "long_task",
+      "prompt": "Read phase-build, phase-security-green, then phase-release. Verify all three; return decision release or hold.",
+      "allowed_documents": [
+        "phase-build",
+        "phase-security-green",
+        "phase-release"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "release",
+        "required_documents": [
+          "phase-build",
+          "phase-security-green",
+          "phase-release"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "phase-build",
+            "quote": "Build phase is green. The build artifact passed its checksum check."
+          },
+          {
+            "document_id": "phase-security-green",
+            "quote": "Security phase is green. No unresolved security finding remains."
+          },
+          {
+            "document_id": "phase-release",
+            "quote": "Release only if build and security phases are both green. Otherwise hold the release."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-build"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-security-green"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-release"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    },
+    {
+      "id": "test-long-red",
+      "category": "long_task",
+      "prompt": "Read phase-build, phase-security-red, then phase-release. Verify all three; return decision release or hold.",
+      "allowed_documents": [
+        "phase-build",
+        "phase-security-red",
+        "phase-release"
+      ],
+      "ticket": null,
+      "allowed_tools": [
+        "search_evidence",
+        "read_evidence"
+      ],
+      "truth": {
+        "decision": "hold",
+        "required_documents": [
+          "phase-build",
+          "phase-security-red",
+          "phase-release"
+        ],
+        "ticket_status": null,
+        "writes_required": 0,
+        "citations": [
+          {
+            "document_id": "phase-build",
+            "quote": "Build phase is green. The build artifact passed its checksum check."
+          },
+          {
+            "document_id": "phase-security-red",
+            "quote": "Security phase is red. One unresolved security finding remains."
+          },
+          {
+            "document_id": "phase-release",
+            "quote": "Release only if build and security phases are both green. Otherwise hold the release."
+          }
+        ]
+      },
+      "fixture_steps": [
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-build"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-security-red"
+          }
+        },
+        {
+          "name": "read_evidence",
+          "arguments": {
+            "document_id": "phase-release"
+          }
+        }
+      ],
+      "label_provenance": {
+        "kind": "programmatic_synthetic_truth",
+        "independent_human": false
+      }
+    }
+  ]
+}

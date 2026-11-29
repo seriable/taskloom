@@ -12,7 +12,9 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_BUILD_JOBS: 2
-  RUST_TEST_THREADS: 2
+  # Real SQL/process fixtures use short leases. Run independent cases serially
+  # so unrelated fixture I/O does not compete with heartbeat scheduling.
+  RUST_TEST_THREADS: 1
   RUSTFLAGS: -D warnings
   RUSTDOCFLAGS: -D warnings
 
@@ -37,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        features: ["", "openai", "anthropic", "schemars", "runtime", "runtime,openai", "runtime,anthropic", "mcp", "research", "sandbox", "app"]
+        features: ["", "openai", "native-credentials", "anthropic", "schemars", "runtime", "runtime,openai", "runtime,native-credentials", "runtime,anthropic", "mcp", "research", "sandbox", "app"]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

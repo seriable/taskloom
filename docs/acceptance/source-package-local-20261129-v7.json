@@ -1,0 +1,193 @@
+{
+  "format": "taskloom-source7-local-delivery-v1",
+  "date": "2026-11-29",
+  "status": "package_and_bounded_local_acceptance_passed_with_external_gates_open",
+  "goal_status": "active",
+  "published": false,
+  "maintainer_signature_verified": false,
+  "source_package": {
+    "commit": "c45b9baf9872f96c5905741778535ee58b138a35",
+    "tree": "718cbdc5e13b2f56cd2c5fb22db88f2eabb8f161",
+    "files": 667,
+    "manifest_sha256": "d32468270a23eb04b7b789f74860749f33f343f507dcf05543f8021978f9b89e",
+    "archive_sha256": "d43f98ce18ff83127cad84ffa8c2c5466ca7932de9dcacd0d27543f41483a02a",
+    "archive_bytes": 5563958,
+    "original_workspace_head_unchanged": "2fe8049a8d3b3471e8456e70b70f512499211a4d",
+    "original_staging_unchanged": true,
+    "declared_lf_normalization_in_private_candidate_only": [
+      "examples/skills/registry.py"
+    ],
+    "snapshot_evidence": {
+      "local_evidence": "candidate-snapshot-v7.json",
+      "sha256": "381d12bcbb4bee90859798223dca1c24c37d68d7ee9ae13d4092498c3691a5d9"
+    },
+    "manifest_evidence": {
+      "local_evidence": "source-bundle-v7/source-manifest.json",
+      "sha256": "d32468270a23eb04b7b789f74860749f33f343f507dcf05543f8021978f9b89e"
+    },
+    "scope": "Unsigned private candidate includes current public component CLI,docs and earlier receipts. This new attestation is outside its archive to avoid a self-referencing hash."
+  },
+  "source6_compilation_input_equivalence": {
+    "criteria": "All .rs files anywhere,all files under src/,root Cargo.toml and Cargo.lock",
+    "verified_files": 272,
+    "sorted_file_hash_map_sha256": "81f799517d8ca15fc118a618ab3f243e100154f9596296ffbe3e7ebd2fddfb30",
+    "differences": 0,
+    "scope": "Transitive identity evidence only. Source6 full Rust regression,soak and component receipts retain their original source/binary identities;not newly executed source7 suites."
+  },
+  "operational_change": {
+    "files": {
+      "examples/release/clean_install.py": "078d34db1d22047718eb5191e1b5415d53eeb19e6a71dc50676f394b67fd8ce9",
+      "tests/clean_install.py": "a71b05e83cce0e6057890e7eb0717f5145f9d202d324307ba825319deb797cf2"
+    },
+    "description": "Installer clears ambient build settings and explicitly enforces two build jobs. Existing environment-isolation control rejects ambient999 expansion.",
+    "inert_admission_tests": {
+      "passed": 10,
+      "failed": 0,
+      "command": "python -S tests/clean_install.py"
+    },
+    "evidence": {
+      "local_evidence": "source7-install-tool-controls-v1/receipt.json",
+      "sha256": "7c9a6216a57587e1bb16f70d4ce5e1c89b722bb5af3ecf732730575e58fda7b2"
+    },
+    "historical_lease_or_deadline_failures_not_diagnosed_by_this_change": true
+  },
+  "windows_rust_1_86_actual_installation": {
+    "status": "passed",
+    "source": {
+      "clean": true,
+      "commit": "c45b9baf9872f96c5905741778535ee58b138a35",
+      "tree": "718cbdc5e13b2f56cd2c5fb22db88f2eabb8f161"
+    },
+    "toolchain": {
+      "cargo": "cargo 1.86.0 (adf9b6ad1 2025-02-28)",
+      "rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-pc-windows-msvc\nrelease: 1.86.0\nLLVM version: 19.1.7",
+      "selected": "1.86.0"
+    },
+    "manifest_sha256": "d32468270a23eb04b7b789f74860749f33f343f507dcf05543f8021978f9b89e",
+    "artifact_sha256": "d43f98ce18ff83127cad84ffa8c2c5466ca7932de9dcacd0d27543f41483a02a",
+    "commands": 31,
+    "unexpected_command_failures": 0,
+    "cli_binary_sha256": "aeb298a02d63b8e5acca27508b98fc834fd0aa1337d83ae24f9be0c62858e234",
+    "business_binary_sha256": "4ffe6a6b3f40db98944dce56203a98d2b59a76b86c1d2c558216f9b701a0d05a",
+    "business": {
+      "cold_history_replay": true,
+      "denial_and_wrong_ticket_controls": true,
+      "evidence_report_then_exact_approval_then_one_local_write": true,
+      "lock_sha256": "47d21a89e6a796a830d56a94c70964e056f1f0e829242aa0fa369e51066a9491",
+      "offline_protocol_fixture": true,
+      "passed": true,
+      "separate_process_approval_resume": true
+    },
+    "source_unchanged_after_build_and_case": true,
+    "model_backend": "deterministic offline fixtures; no cloud model selected",
+    "inner_installer_os_network_sandbox": false,
+    "evidence": {
+      "local_evidence": "install-windows-v7/clean-install-receipt.json",
+      "sha256": "4e1f222e8baeeec5cbc889e9278f396c4c01aeb158e563ab7dbcb64dcea1df9e"
+    }
+  },
+  "linux_rust_1_86_actual_installation": {
+    "status": "passed",
+    "source": {
+      "clean": true,
+      "commit": "c45b9baf9872f96c5905741778535ee58b138a35",
+      "tree": "718cbdc5e13b2f56cd2c5fb22db88f2eabb8f161"
+    },
+    "toolchain": {
+      "cargo": "cargo 1.86.0 (adf9b6ad1 2025-02-28)",
+      "rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.86.0\nLLVM version: 19.1.7",
+      "selected": "1.86.0"
+    },
+    "manifest_sha256": "d32468270a23eb04b7b789f74860749f33f343f507dcf05543f8021978f9b89e",
+    "artifact_sha256": "d43f98ce18ff83127cad84ffa8c2c5466ca7932de9dcacd0d27543f41483a02a",
+    "commands": 31,
+    "unexpected_command_failures": 0,
+    "cli_binary_sha256": "990accb74b70d7abfda938e31f38197ae86b818346e02b64308ea834f10257b8",
+    "business_binary_sha256": "4895053161a945914f96d643d07855dcad2cf12cf44e6ea29509beb2b21017e7",
+    "business": {
+      "cold_history_replay": true,
+      "denial_and_wrong_ticket_controls": true,
+      "evidence_report_then_exact_approval_then_one_local_write": true,
+      "lock_sha256": "47d21a89e6a796a830d56a94c70964e056f1f0e829242aa0fa369e51066a9491",
+      "offline_protocol_fixture": true,
+      "passed": true,
+      "separate_process_approval_resume": true
+    },
+    "source_unchanged_after_build_and_case": true,
+    "model_backend": "deterministic offline fixtures; no cloud model selected",
+    "inner_installer_os_network_sandbox": false,
+    "evidence": {
+      "local_evidence": "clean-linux-source7-be246b703c954a21be4c5533bf24f5cf/installed/clean-install-receipt.json",
+      "sha256": "aff2a341fc5b5efe48e06e7b0ee0c6cd8ac45b258234d75c0aac5fede14f710b"
+    }
+  },
+  "linux_outer_container_acceptance": {
+    "evidence": {
+      "local_evidence": "clean-linux-source7-be246b703c954a21be4c5533bf24f5cf/receipt.json",
+      "sha256": "4aedee0e2796f80930a6e29aedfcb776ffcf218769fca9a5f7ace614093a4858"
+    },
+    "independent_validation": {
+      "local_evidence": "clean-linux-source7-be246b703c954a21be4c5533bf24f5cf/validation.json",
+      "sha256": "9e7051c88cf60c5d0f8387a7168822b4b4c5ce7d6b8d85a210b8df3381f62353"
+    },
+    "statistics": {
+      "local_evidence": "clean-linux-source7-be246b703c954a21be4c5533bf24f5cf/stats.json",
+      "sha256": "f81ae8c4c504a04e0972c19fcc4c62082bcc3b727834a8828b90fb4d88a6f041"
+    },
+    "elapsed_seconds": 100.52363999991212,
+    "image_id": "sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081",
+    "repo_digests": [
+      "docker.m.daocloud.io/library/rust@sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081"
+    ],
+    "trust_limit": "Cached Daocloud mirror of official library/rust; no independent DockerHub cross-registry digest attestation.",
+    "fresh_taskloom_compilation_in_new_source_path": true,
+    "network_none": true,
+    "pull_never": true,
+    "read_only_root": true,
+    "cloned_private_cargo_home": "/work/source7-cargo-be246b70",
+    "old_cache_not_written": true,
+    "source6_volume_not_mounted": true,
+    "wsl_image_not_mounted": true,
+    "root_pg_not_touched": true,
+    "container_removed": true,
+    "earlier_auxiliary_guard_error": {
+      "evidence": {
+        "local_evidence": "clean-linux-source7-39d438eeed9a4bd9ad7bc2cc85a2fc94/admission-guard-failure.json",
+        "sha256": "692f925a683cd366902d929bdbd3d8c34489dbaad830e3371bf337543d3f3a43"
+      },
+      "classification": "Host controller mistakenly expected262 for src+Cargo154,then used explicit path sets. No installation started in that attempt;not a library build failure or pass."
+    },
+    "scope": "Real local Docker installation uses cached pinned Rust1.86 mirror,private cache and target,new destination;wrapper records network/readonly/ownership/cleanup. Not organization cloud acceptance."
+  },
+  "sealed_profile_v2_linux": {
+    "repository_evidence": "docs/acceptance/rust-evaluation-profile-v2-linux-20261129.json",
+    "sha256": "5a60bdcbcbb33bf4983d170f580b07d19139f0f0cb5d7c2b51a45fb4036b0f14"
+  },
+  "sealed_profile_v2_linux_counts": {
+    "quality_fixture": {
+      "passed": 16,
+      "total": 16
+    },
+    "faults": {
+      "passed": 5,
+      "failed": 1,
+      "outcome_unknown": 2,
+      "total": 8
+    },
+    "scope": "Native Swiftide and same-platform Taskloom;initial24not_run retained separately;fixture evidence is not model-quality ranking."
+  },
+  "source6_followup_evidence": {
+    "repository_evidence": "docs/acceptance/four-area-followup-local-20261129.json",
+    "sha256": "48e6d4dbb925eb0ee903477091555ce70fa02eabcbae3c5dc6d5ab47d4c0f0f7"
+  },
+  "new_cloud_model_requests": 0,
+  "remaining_gates": [
+    "Real cloud account/provider-specific identity and model interoperability.",
+    "User organization IdP,production TLS,real GUI browser and cross-replica login-session acceptance.",
+    "Independent human review and broader unseen corpus.",
+    "Original600/700ms lease failures and first Linux2s deadline remain unattributed.",
+    "Multiple physical hosts,partitions,NetworkPolicy enforcement,saturation and long production SLO.",
+    "Maintainer signing and public publishing require corresponding identity/authorization;none performed."
+  ],
+  "private_evidence_policy": "No passwords,tokens,private keys,raw SQL/kubeconfig or original traces copied into this public attestation."
+}

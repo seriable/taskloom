@@ -50,6 +50,7 @@ impl Model for Fixture {
                 .any(|m| matches!(m,Message::User{content} if content.contains("write")));
             let turn = if wants && !wrote && !request.tools.is_empty() {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "effect-1".into(),

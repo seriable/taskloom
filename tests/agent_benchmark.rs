@@ -61,6 +61,7 @@ impl Model for FixtureModel {
                     _ => ("record_note", json!({"note":"approved fixture"})),
                 };
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "fixture-call".into(),

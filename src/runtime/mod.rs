@@ -24,6 +24,7 @@ pub mod observability;
 pub mod ocr;
 mod output;
 pub mod rag;
+pub mod replay;
 #[cfg(feature = "sandbox")]
 pub mod sandbox;
 mod session;
@@ -53,6 +54,6 @@ pub use state::{
 pub use store::{FileRunStore, RunLease, RunStore};
 pub use tool::{FnTool, Tool, ToolContext, ToolEffect, ToolError, ToolPolicy, ToolRegistry};
 pub use types::{
-    AssistantTurn, Message, Model, ModelOutput, ModelReply, ModelRequest, RuntimeError, ToolCall,
-    ToolDefinition, ToolResult,
+    AssistantTurn, Message, Model, ModelOutput, ModelReply, ModelRequest, ProviderContinuation,
+    RuntimeError, ToolCall, ToolDefinition, ToolResult,
 };

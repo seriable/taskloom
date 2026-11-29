@@ -68,6 +68,7 @@ impl Model for TestModel {
                     });
                 }
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: calls,
                 }
@@ -1002,6 +1003,7 @@ async fn invalid_batches_and_reused_ids_stop_with_a_valid_checkpoint() {
                 let mut output = self.inner.generate(request, budget).await?;
                 if self.reuse && output.turn.tool_calls.is_empty() {
                     output.turn = AssistantTurn {
+                        provider_state: None,
                         content: String::new(),
                         tool_calls: vec![ToolCall {
                             id: "write-a".into(),

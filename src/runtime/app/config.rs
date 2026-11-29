@@ -12,6 +12,9 @@ use crate::{Gateway, GatewayConfig, GatewayTransport};
 /// Public configuration stores environment variable names, never key values.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+// Keep existing public Native { options: NativeOptions } Rust construction
+// compatible when optional credential configuration gains explicit sources.
+#[allow(clippy::large_enum_variant)]
 pub enum AppProvider {
     Offline,
     Openai {
@@ -27,9 +30,107 @@ pub enum AppProvider {
     Native {
         protocol: crate::native_providers::NativeProtocol,
         base_url: String,
+        #[serde(default)]
         key_env: String,
         namespace: String,
+        #[serde(default, skip_serializing_if = "NativeOptions::is_default")]
+        options: NativeOptions,
     },
+}
+/// Native protocol options are explicit and participate in the frozen App
+/// identity. Defaults serialize exactly like the original provider config.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NativeOptions {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub streaming: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reasoning_state: bool,
+    #[cfg(feature = "native-credentials")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub credentials: Option<crate::native_providers::auth::NativeAuthConfig>,
+}
+impl NativeOptions {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+    pub(super) fn cloud_auth(&self) -> bool {
+        #[cfg(feature = "native-credentials")]
+        {
+            self.credentials.is_some()
+        }
+        #[cfg(not(feature = "native-credentials"))]
+        {
+            false
+        }
+    }
+    pub(super) fn validate(
+        &self,
+        protocol: crate::native_providers::NativeProtocol,
+        endpoint: &str,
+        key_env: &str,
+    ) -> Result<(), RuntimeError> {
+        if self.reasoning_state
+            && !matches!(
+                protocol,
+                crate::native_providers::NativeProtocol::Responses
+                    | crate::native_providers::NativeProtocol::Gemini
+                    | crate::native_providers::NativeProtocol::Vertex
+            )
+        {
+            return Err(config_error(
+                "reasoning continuation is supported only for Responses/Gemini/Vertex",
+            ));
+        }
+        #[cfg(feature = "native-credentials")]
+        if let Some(config) = &self.credentials {
+            if !key_env.is_empty() {
+                return Err(config_error(
+                    "select cloud credentials or key_env, never both",
+                ));
+            }
+            config
+                .build()
+                .and_then(|auth| {
+                    auth.validate_protocol_endpoint(
+                        protocol,
+                        &reqwest::Url::parse(endpoint).map_err(|_| {
+                            crate::gateway::ModelError::misconfigured("invalid native endpoint")
+                        })?,
+                    )
+                })
+                .map_err(|e| config_error(e.detail()))?;
+        }
+        let _ = (endpoint, key_env);
+        Ok(())
+    }
+    pub(super) fn build(
+        &self,
+        protocol: crate::native_providers::NativeProtocol,
+        endpoint: &str,
+        key_env: &str,
+    ) -> Result<crate::native_providers::NativeProvider, RuntimeError> {
+        self.validate(protocol, endpoint, key_env)?;
+        #[cfg(feature = "native-credentials")]
+        if let Some(config) = &self.credentials {
+            return crate::native_providers::NativeProvider::with_auth(
+                protocol,
+                endpoint,
+                config.build().map_err(|e| config_error(e.detail()))?,
+            )
+            .map(|p| {
+                p.with_reasoning_state(self.reasoning_state)
+                    .with_streaming_turns(self.streaming)
+            })
+            .map_err(|e| config_error(e.detail()));
+        }
+        crate::native_providers::NativeProvider::new(protocol, endpoint, secret(key_env)?)
+            .map(|p| {
+                p.with_reasoning_state(self.reasoning_state)
+                    .with_streaming_turns(self.streaming)
+            })
+            .map_err(|e| config_error(e.detail()))
+    }
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -154,8 +255,21 @@ impl Default for AppConfig {
 impl AppConfig {
     /// Resolve state_dir relative to this config file, not the caller's cwd.
     pub async fn load(path: &Path) -> Result<Self, RuntimeError> {
+        let config = Self::load_unvalidated(path).await?;
+        config.validate()?;
+        Ok(config)
+    }
+    // Doctor reports invalid/feature-missing proposals without activating them.
+    // All normal callers continue through load and its validation above.
+    pub(super) async fn load_unvalidated(path: &Path) -> Result<Self, RuntimeError> {
         let path = std::fs::canonicalize(path).map_err(super::super::store::storage)?;
-        let bytes = tokio::fs::read(&path)
+        use tokio::io::AsyncReadExt;
+        let file = tokio::fs::File::open(&path)
+            .await
+            .map_err(super::super::store::storage)?;
+        let mut bytes = Vec::new();
+        file.take(1024 * 1024 + 1)
+            .read_to_end(&mut bytes)
             .await
             .map_err(super::super::store::storage)?;
         if bytes.len() > 1024 * 1024 {
@@ -181,7 +295,6 @@ impl AppConfig {
                 sandbox.executable = path.parent().unwrap().join(&sandbox.executable);
             }
         }
-        config.validate()?;
         Ok(config)
     }
     pub fn validate(&self) -> Result<(), RuntimeError> {
@@ -294,6 +407,7 @@ impl AppConfig {
                 base_url,
                 key_env,
                 namespace,
+                options,
             } => {
                 crate::native_providers::NativeProvider::validate_model_endpoint(
                     *protocol,
@@ -301,7 +415,8 @@ impl AppConfig {
                     &self.model,
                 )
                 .map_err(|e| config_error(e.detail()))?;
-                if key_env.is_empty() || namespace.trim().is_empty() {
+                options.validate(*protocol, base_url, key_env)?;
+                if (key_env.is_empty() && !options.cloud_auth()) || namespace.trim().is_empty() {
                     return Err(config_error(
                         "native provider requires a credential environment name and namespace",
                     ));
@@ -361,17 +476,10 @@ impl AppConfig {
                 base_url,
                 key_env,
                 namespace,
+                options,
             } => Arc::new(
-                GatewayTransport::new(
-                    gateway,
-                    crate::native_providers::NativeProvider::new(
-                        *protocol,
-                        base_url,
-                        secret(key_env)?,
-                    )
-                    .map_err(|e| config_error(e.detail()))?,
-                )
-                .with_cache_namespace(namespace),
+                GatewayTransport::new(gateway, options.build(*protocol, base_url, key_env)?)
+                    .with_cache_namespace(namespace),
             ),
             AppProvider::Openai {
                 base_url,

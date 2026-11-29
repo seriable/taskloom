@@ -8,6 +8,10 @@ pub struct SqlObjectStore {
     namespace: DatabaseNamespace,
 }
 impl SqlObjectStore {
+    /// Inspect scoped lease metadata without acquiring or refreshing an owner.
+    pub async fn lease_diagnostics(&self, id: &str) -> Result<SqlLeaseDiagnostics, RuntimeError> {
+        Ok(self.db.lease_diagnostics(&self.key(id)?, None).await)
+    }
     pub(super) fn new(db: SqlDatabase, namespace: DatabaseNamespace) -> Self {
         Self { db, namespace }
     }
@@ -52,6 +56,14 @@ impl SqlObjectStore {
 #[derive(Clone)]
 pub struct SqlObjectLease(Arc<Lease>);
 impl SqlObjectLease {
+    /// Observe this held owner's expected identity and the current database row.
+    pub async fn diagnostics(&self) -> SqlLeaseDiagnostics {
+        self.0.diagnostics().await
+    }
+    /// In-process samples remain available even when the database is unreachable.
+    pub fn renewal_observation(&self) -> LeaseRenewalObservation {
+        self.0.observations.snapshot()
+    }
     pub async fn verify_ownership(&self) -> Result<(), RuntimeError> {
         self.0.check().await
     }
@@ -75,4 +87,52 @@ impl SqlObjectLease {
             .await?;
         self.0.commit(tx).await
     }
+
+    /// Internal aggregate transition requiring two same-scope owners. Both
+    /// fencing rows are locked in one transaction; neither owner can be
+    /// replaced between the prerequisite check and journal publication.
+    #[cfg(feature = "app")]
+    pub(crate) async fn save_with_peer<T: Serialize>(
+        &self,
+        value: &T,
+        peer: &SqlObjectLease,
+    ) -> Result<(), RuntimeError> {
+        if !Arc::ptr_eq(&self.0.db.0, &peer.0.db.0)
+            || self.0.key.namespace.0 != peer.0.key.namespace.0
+        {
+            return Err(config(
+                "paired object owners require the same pool and namespace",
+            ));
+        }
+        let body = self.0.db.serialize(&self.0.key, value)?;
+        let mut tx = self.0.db.write_transaction().await?;
+        let (first, second) =
+            if (self.0.key.family, &self.0.key.id) <= (peer.0.key.family, &peer.0.key.id) {
+                (&self.0, &peer.0)
+            } else {
+                (&peer.0, &self.0)
+            };
+        first.lock(&mut tx).await?;
+        second.lock(&mut tx).await?;
+        let revision = self
+            .0
+            .db
+            .read_tx(&mut tx, &self.0.key)
+            .await?
+            .map_or(Ok(0), |row| {
+                row.revision
+                    .checked_add(1)
+                    .ok_or_else(|| storage("SQL object revision overflow"))
+            })?;
+        self.0
+            .db
+            .replace(&mut tx, &self.0.key, revision, &body)
+            .await?;
+        first.lock(&mut tx).await?;
+        second.lock(&mut tx).await?;
+        tx.commit().await.map_err(database_error)
+    }
 }
+
+#[cfg(all(test, feature = "app"))]
+mod paired_owner_tests;

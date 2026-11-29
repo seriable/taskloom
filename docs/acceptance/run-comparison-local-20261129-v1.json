@@ -1,0 +1,73 @@
+{
+  "format": "taskloom-local-dx-followup-v1",
+  "date": "2026-11-29",
+  "candidate": "development-followup-after-v5",
+  "status": "passed_with_explicit_unverified_boundaries",
+  "published": false,
+  "overwrites_prior_receipts": false,
+  "cloud_requests": 0,
+  "source_identity_scope": "Exact affected source, integration, test and documentation bytes; not a replacement for the parent full candidate/archive freeze.",
+  "source_files": {
+    "Cargo.toml": "bc148a64164f76d88df312b1367c34cfab4c46ddf536683fe142f4ccab68c19e",
+    "Cargo.lock": "112ef13b931f34a4041dc252939c667285c6be3ddb099ac5186b26e50a0dfa02",
+    "src/runtime/observability/comparison.rs": "1d4c9efa959d15da68d7298695e295e74b4c9700b0c9ae582925ee7438eee397",
+    "src/runtime/observability/mod.rs": "d2f67b3887166454e2fa261089b254782004a3d95c7bcef0bb7a6f7d3c194121",
+    "src/runtime/app/doctor.rs": "7003f3e1cf36bb56a06570d506167565c4ff69aa216e038fb423b8888e9770c7",
+    "src/runtime/app/cli.rs": "be23ab55e5ecccffa3e799955796f627a2d2dafed8fe10b435ea11334fa451c2",
+    "src/runtime/app/config.rs": "8bebcd88c018156b71dcc728005ed9833377d32ae5e401a8cbe008936012e6e2",
+    "src/runtime/app/mod.rs": "ee842219022e9669b2e170b9809df5e1b8a530f2b0691b9eb7aec07ecef8aafb",
+    "tests/runtime_comparison.rs": "9fbe4e05b8a7771309fbcdca50b9af3a5a60884607492c053176bc17b7debd98",
+    "tests/app_doctor.rs": "eeb5542372853a42aa913c0237f5fbd517a6cbd3855da48d790f6628d5208b82",
+    "docs/run-comparison.md": "bc29f4807d0194d590919c1430dfa68e5633cdc5b5ee543f46acf254c6fcb00d",
+    "docs/local-doctor.md": "ca173a6a7bcc23182274ab8613935e5f15115e10d0250f3646450f59fb1d2056"
+  },
+  "source_stable_during_final_tests": true,
+  "validation": {
+    "new_tests": {
+      "command": "cargo test --locked --features app --test runtime_comparison --test app_doctor -- --test-threads=1",
+      "log_sha256": "130cdb006f25f092d888227707f8c8dac5fd14d576517c3a805849caa792e1b4",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0
+    },
+    "clippy": {
+      "command": "cargo clippy --locked --all-features --lib --test runtime_comparison --test app_doctor -- -D warnings",
+      "log_sha256": "ad0876339f4bde7a8995a47fc40297c20fb040e5654ba4f7232474408b6f9818",
+      "status": "passed"
+    },
+    "msrv": {
+      "command": "cargo +1.86.0 check --locked --features app --lib --bin taskloom --test runtime_comparison --test app_doctor",
+      "log_sha256": "1a1450f0f3c607dea76b1cea5f48e7466454d444e79abfc8200f32319e5aa953",
+      "status": "passed"
+    }
+  },
+  "binary": {
+    "path": "D:/taskloom-build-20261129/core/debug/taskloom.exe",
+    "sha256": "b0b9278fddc0a052f10541294ccb61e4c010007645061a6b57f34f746d7ba358"
+  },
+  "private_evidence_directory": "D:/taskloom-four-area-20261129/completion-audit-dx-v1",
+  "historical_attempts": {
+    "dx-local-tests-attempt2.log": {
+      "sha256": "d457967b11491a83f4847942b778c62c288733106ca92c0e24c65ddb9f5a9c4a",
+      "status": "failed_test_owned_windows_cmd_marker_quoting",
+      "passed": 4,
+      "failed": 1,
+      "production_doctor_dispatched_program": false,
+      "fix": "Use a fixed relative marker name in the test-owned cwd; no production behavior changed to pass."
+    }
+  },
+  "kind": "ordinary-run-comparison",
+  "controls": [
+    "ordinary_failed_checkpoint_comparison_preserves_unknown_generation_cost",
+    "no_prompt_answer_error_permission_tool_content_export",
+    "waiting_approval_argument_change_first_tool_step_index",
+    "identical_snapshots_and_invalid_checkpoint_rejection",
+    "cold_cli_without_model_secret_no_state_mutation"
+  ],
+  "limitations": [
+    "No semantic answer correctness or automatic root cause claim",
+    "Event time/audit differences count as exact record differences",
+    "Costs use each host currency; external embedding/tool charges unallocated",
+    "SDK host authorizes access; no new public HTTP route"
+  ]
+}

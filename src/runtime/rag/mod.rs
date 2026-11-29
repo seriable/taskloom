@@ -10,8 +10,14 @@ mod loaders;
 mod located;
 #[cfg(feature = "research")]
 mod pdf;
+#[cfg(feature = "database")]
+mod pgvector;
 #[cfg(feature = "qdrant")]
 mod qdrant;
+#[cfg(feature = "database")]
+pub use pgvector::{
+    PgvectorActive, PgvectorClient, PgvectorConfig, PgvectorPublishReceipt, PgvectorRetriever,
+};
 mod rerank;
 #[cfg(feature = "research")]
 pub use http_rerank::{

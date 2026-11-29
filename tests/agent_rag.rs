@@ -575,6 +575,7 @@ impl Model for ResearchModel {
                 AssistantTurn::text(serde_json::to_string(&report).unwrap())
             } else {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "lookup".into(),

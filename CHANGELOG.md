@@ -2,6 +2,57 @@
 
 ## Unreleased
 
+- Clean source installation pins build concurrency to two jobs after clearing
+  ambient compiler settings; source-package and business acceptance remain
+  separate from inert archive admission tests.
+- Explicit source-authorization replacement adds cold status, same-dataset
+  journal/revision plans, revoke-last-source with retained manual documents,
+  bounded audit and same-transaction source/index owner fencing. No unknown
+  embedding result, spending or prior authorization is silently cleared.
+- Ordinary saved-run comparisons and a zero-dispatch local doctor expose
+  actionable stages, unknown budget and prerequisite failures without echoing
+  content or secrets. Heartbeat diagnostics separately observe initial task
+  spawn latency; historic short-lease failures remain unattributed.
+- Evaluation profile v2 checks reviewed data, scoring/prompt/tool contracts,
+  adapters and locks before build and dispatch. Anonymous human-review packets
+  preserve missing ratings; preparing a packet is not independent human review.
+- Real historical schema1/2 migration controls retain latest approval rejection,
+  sessions, identity revocation, unknown tools and budgets on offline rollback.
+  Old schema1 lacks project quota; affected admission gates stay closed.
+
+- Explicit App index generations add exact chunk reuse, deletion/clear/restore,
+  durable pending embedding intents, audited abandonment and zero-model legacy
+  migration. Fixed local source grants support finite watch loops and resumable
+  corpus CAS plans; opt-in local live readers validate each generation without
+  query-time rebuilds. Corpus and index are separate objects.
+- The database feature adds pgvector generation transactions and monotonic CAS,
+  explicit bootstrap/publication/reconciliation, local evidence authority and
+  separately journaled App commit uncertainty. Cloud identity sources add STS,
+  SSO cache refresh, Google external-account exchange and Azure Entra; actual
+  cloud account compatibility remains a separate acceptance gate.
+- Boundary cassettes preserve dispatch intent, complete results and source/
+  permission bindings. Sealed replay has no real callbacks and needs fresh
+  approvals; branches use the current host. A fourth business starter connects
+  retrieval, cited reports, exact approval and a local business write in one run.
+- Frozen four-category Rust comparison inputs and matched fault boundaries,
+  privacy-safe SQL lease diagnostics and finite multi-user/replica soak controls
+  record failures and unverified conditions without claiming production parity.
+
+- Native Responses/Gemini/Vertex/Azure SSE and Bedrock CRC-checked event streams
+  retain terminal usage while keeping disconnected interim usage unknown.
+  Opt-in bounded reasoning continuations preserve Responses encrypted items and
+  Gemini signatures with protocol/model/endpoint/source and visible-turn checks.
+  Optional `native-credentials` adds explicit AWS env/shared-file SigV4 and
+  Vertex authorized-user/service-account ADC refresh, without metadata discovery.
+  Runtime struct literals need the new default fields documented in the native
+  provider guide; old default JSON and the minimal typed AgentTask API remain unchanged.
+
+- `taskloom new` generates research, knowledge and approval projects from an
+  explicit local source checkout, with cross-process approval/resume, citation
+  verification, failure traces and zero-dispatch history playback. A separate
+  pinned-source Rust comparison harness records native runtime calls, wire
+  contracts, exact tool evidence, failures and independent evaluation limits.
+
 - Opt-in `mcp-persistence` adds protected SQL session ownership, durable unknown
   admission before the original POST, observed-result storage before host adoption,
   explicit same-session GET takeover and ACK tombstones. This SDK statically

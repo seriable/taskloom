@@ -64,6 +64,10 @@ pub(super) async fn load(
         .collect::<BTreeSet<_>>();
     let mut credentials = BTreeSet::new();
     provider_names(&config.provider, &mut credentials);
+    #[cfg(feature = "database")]
+    if let Some(target) = &config.retrieval.pgvector {
+        credentials.insert(target.url_env.clone());
+    }
     if let Some(rerank) = &config.retrieval.http_rerank {
         credentials.insert(rerank.provider.key_env.clone());
     }
@@ -151,10 +155,19 @@ pub(super) async fn load(
 fn provider_names(provider: &AppProvider, names: &mut BTreeSet<String>) {
     match provider {
         AppProvider::Offline => {}
-        AppProvider::Openai { key_env, .. }
-        | AppProvider::Anthropic { key_env, .. }
-        | AppProvider::Native { key_env, .. } => {
+        AppProvider::Openai { key_env, .. } | AppProvider::Anthropic { key_env, .. } => {
             names.insert(key_env.clone());
+        }
+        AppProvider::Native {
+            key_env, options, ..
+        } => {
+            if !options.cloud_auth() {
+                names.insert(key_env.clone());
+            }
+            #[cfg(feature = "native-credentials")]
+            if let Some(config) = &options.credentials {
+                names.extend(config.environment_names());
+            }
         }
     }
 }

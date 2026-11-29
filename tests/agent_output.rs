@@ -119,6 +119,7 @@ impl Model for CitationModel {
             });
             let turn = if repair && matches!(self.mode, Mode::Escape) {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "escape".into(),
@@ -130,6 +131,7 @@ impl Model for CitationModel {
                 && (!matches!(self.mode, Mode::RetrieveDuringRepair) || repair)
             {
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "lookup".into(),
@@ -613,6 +615,7 @@ async fn a_repair_can_retrieve_fresh_evidence_but_history_without_execution_is_n
         Message::user("old"),
         Message::Assistant {
             turn: AssistantTurn {
+                provider_state: None,
                 content: String::new(),
                 tool_calls: vec![call],
             },

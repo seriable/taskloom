@@ -6,6 +6,24 @@ impl NativeProvider {
         &self,
         request: &ModelRequest,
     ) -> Result<ModelReply, ModelError> {
+        let streaming = self.stream_turns.then(Streaming::default);
+        self.turn_with_streaming(request, streaming).await
+    }
+    /// One native streamed turn, without retries or tool execution. Text
+    /// callbacks are provisional; only the returned validated turn is usable.
+    /// Applications must still reserve budget before calling a Provider.
+    pub async fn converse_stream(
+        &self,
+        request: &ModelRequest,
+        streaming: Streaming<'_>,
+    ) -> Result<ModelReply, ModelError> {
+        self.turn_with_streaming(request, Some(streaming)).await
+    }
+    async fn turn_with_streaming(
+        &self,
+        request: &ModelRequest,
+        streaming: Option<Streaming<'_>>,
+    ) -> Result<ModelReply, ModelError> {
         if request.max_output_tokens == 0 || !request.temperature.is_finite() {
             return Err(ModelError::misconfigured(
                 "native turn requires positive output bound",
@@ -15,8 +33,24 @@ impl NativeProvider {
         crate::runtime::types::validate_history(&request.messages)
             .map_err(|_| ModelError::misconfigured("invalid native conversation history"))?;
         let body = self.turn_body(request)?;
-        let value = self.post(&request.model, &body).await?;
-        let turn = self.parse_turn(&value).and_then(|turn| {
+        let mut value = if let Some(options) = streaming {
+            self.post_stream(&request.model, body, options).await?
+        } else {
+            self.post(&request.model, &body).await?
+        };
+        if matches!(
+            self.protocol,
+            NativeProtocol::Gemini | NativeProtocol::Vertex
+        ) && value.is_object()
+        {
+            // Gemini may omit provider call IDs. The same operation can be
+            // requested again in a later turn; bind synthetic IDs to history
+            // without altering the signed native functionCall part.
+            let history = serde_json::to_vec(&request.messages)
+                .map_err(|_| ModelError::misconfigured("cannot bind native call history"))?;
+            value["taskloom_call_prefix"] = json!(hex::encode(sha2::Sha256::digest(history)));
+        }
+        let turn = self.parse_turn(&value).and_then(|mut turn| {
             if turn
                 .tool_calls
                 .iter()
@@ -26,6 +60,7 @@ impl NativeProvider {
                     "native model requested an unadvertised tool",
                 ));
             }
+            turn.provider_state = self.capture_continuation(&request.model, &value)?;
             Ok(turn)
         });
         Ok(ModelReply {
@@ -33,11 +68,42 @@ impl NativeProvider {
             turn,
         })
     }
-    fn turn_body(&self, request: &ModelRequest) -> Result<Value, ModelError> {
+    pub(super) fn turn_body(&self, request: &ModelRequest) -> Result<Value, ModelError> {
         let mut systems = Vec::new();
         let mut input = Vec::new();
         let mut call_names = std::collections::BTreeMap::new();
+        let mut omit_response_ids = std::collections::BTreeSet::new();
         for message in &request.messages {
+            if let Message::Assistant { turn } = message {
+                if let Some(state) = &turn.provider_state {
+                    self.validate_continuation(&request.model, turn, state)?;
+                    match self.protocol {
+                        NativeProtocol::Responses => {
+                            input.extend(state.response["output"].as_array().unwrap().clone())
+                        }
+                        NativeProtocol::Gemini | NativeProtocol::Vertex => {
+                            let raw_calls = state.response["candidates"][0]["content"]["parts"]
+                                .as_array()
+                                .unwrap()
+                                .iter()
+                                .filter_map(|p| p.get("functionCall"));
+                            for (call, raw) in turn.tool_calls.iter().zip(raw_calls) {
+                                call_names.insert(call.id.clone(), call.name.clone());
+                                if raw.get("id").is_none() {
+                                    omit_response_ids.insert(call.id.clone());
+                                }
+                            }
+                            input.push(state.response["candidates"][0]["content"].clone());
+                        }
+                        _ => {
+                            return Err(ModelError::misconfigured(
+                                "this protocol cannot replay native continuation",
+                            ))
+                        }
+                    }
+                    continue;
+                }
+            }
             match self.protocol {
                 NativeProtocol::Responses => match message {
                     Message::System{content}=>input.push(json!({"role":"system","content":content})),
@@ -58,7 +124,8 @@ impl NativeProvider {
                     }
                     Message::Tool{result}=>{
                         let name=call_names.get(&result.call_id).ok_or_else(||ModelError::misconfigured("missing Gemini tool name"))?;
-                        let part=json!({"functionResponse":{"id":result.call_id,"name":name,"response":{"output":result.output,"is_error":result.is_error}}});
+                        let mut part=json!({"functionResponse":{"id":result.call_id,"name":name,"response":{"output":result.output,"is_error":result.is_error}}});
+                        if omit_response_ids.contains(&result.call_id) {part["functionResponse"].as_object_mut().unwrap().remove("id");}
                         // Parallel function responses must occupy one user turn.
                         if let Some(last)=input.last_mut().filter(|v|v.get("role").and_then(Value::as_str)==Some("user") && v.pointer("/parts/0/functionResponse").is_some()) {
                             last["parts"].as_array_mut().unwrap().push(part);
@@ -106,6 +173,9 @@ impl NativeProvider {
                 json!({"messages":input,"max_tokens":request.max_output_tokens,"temperature":request.temperature,"stream":false})
             }
         };
+        if self.reasoning_state && self.protocol == NativeProtocol::Responses {
+            body["include"] = json!(["reasoning.encrypted_content"]);
+        }
         if !request.tools.is_empty() {
             match self.protocol {
                 NativeProtocol::Responses=>body["tools"]=json!(request.tools.iter().map(|t|json!({"type":"function","name":t.name,"description":t.description,"parameters":t.input_schema,"strict":false})).collect::<Vec<_>>()),
@@ -116,7 +186,7 @@ impl NativeProvider {
         }
         Ok(body)
     }
-    fn parse_turn(&self, value: &Value) -> Result<AssistantTurn, ModelError> {
+    pub(super) fn parse_turn(&self, value: &Value) -> Result<AssistantTurn, ModelError> {
         let (content, finish_reason) = self.response_text(value, true)?;
         if finish_reason == "refusal" {
             return Err(ModelError::ContentRejected {
@@ -169,6 +239,7 @@ impl NativeProvider {
                             });
                         }
                         Some("message") => {}
+                        Some("reasoning") if self.reasoning_state => {}
                         _ => {
                             return Err(ModelError::schema_mismatch(
                                 "unsupported Responses output item; hosted tools are not enabled",
@@ -188,7 +259,7 @@ impl NativeProvider {
                 {
                     // Thought signatures cannot be represented in the legacy
                     // Message contract. Refuse rather than silently drop them.
-                    if part.get("thoughtSignature").is_some() {
+                    if part.get("thoughtSignature").is_some() && !self.reasoning_state {
                         return Err(ModelError::schema_mismatch(
                             "Gemini thoughtSignature requires a signature-preserving model adapter",
                         ));
@@ -210,7 +281,19 @@ impl NativeProvider {
                                 format!(
                                     "gemini-{}-{index}",
                                     hex::encode(
-                                        &sha2::Sha256::digest(value.to_string().as_bytes())[..8]
+                                        &sha2::Sha256::digest(
+                                            if let Some(prefix) = value
+                                                .get("taskloom_call_prefix")
+                                                .and_then(Value::as_str)
+                                            {
+                                                json!([prefix, value["candidates"]]).to_string()
+                                            } else if self.reasoning_state {
+                                                value["candidates"].to_string()
+                                            } else {
+                                                value.to_string()
+                                            }
+                                            .as_bytes()
+                                        )[..8]
                                     )
                                 )
                             });
@@ -293,6 +376,7 @@ impl NativeProvider {
             ));
         }
         let turn = AssistantTurn {
+            provider_state: None,
             content,
             tool_calls: calls,
         };

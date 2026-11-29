@@ -5,6 +5,16 @@ pub(super) async fn converse(
     provider: &Anthropic,
     request: &ModelRequest,
 ) -> Result<ModelReply, ModelError> {
+    if request
+        .messages
+        .iter()
+        .any(|m| matches!(m, Message::Assistant { turn } if turn.provider_state.is_some()))
+    {
+        return Err(ModelError::misconfigured(
+            "native continuation requires its original provider adapter",
+        ));
+    }
+
     if request.model.trim().is_empty() {
         return Err(ModelError::misconfigured("configure the model"));
     }
@@ -133,6 +143,7 @@ mod tests {
             Message::user("question"),
             Message::Assistant {
                 turn: AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![
                         ToolCall {

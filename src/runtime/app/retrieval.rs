@@ -24,6 +24,26 @@ use crate::runtime::{
 
 const INDEX_LIMIT: u64 = 128 * 1024 * 1024;
 
+mod generation;
+mod sources;
+pub use sources::{
+    migrate_source_authorization, source_sync_status, sync_sources, LocalSourceGrant,
+    SourceAuthorizationPlan, SourceSyncManifest,
+};
+#[cfg(feature = "database")]
+mod pgvector_app;
+pub(super) use generation::abandon_with_stores as generation_abandon_with_stores;
+pub(super) use generation::update_with_stores as generation_update_with_stores;
+use generation::StoredIndex;
+pub use generation::{
+    abandon_update, migrate_generation, update_index, IndexGeneration, IndexUpdateIntent,
+};
+#[cfg(feature = "database")]
+pub use pgvector_app::{
+    pgvector_bootstrap, pgvector_status, publish_pgvector, reconcile_pgvector,
+    PgvectorPublicationPlan,
+};
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RetrievalMode {
@@ -38,6 +58,17 @@ pub struct AppRetrieval {
     pub mode: RetrievalMode,
     pub lexical: LexicalConfig,
     pub embedding: Option<AppEmbedding>,
+    /// Explicit versioned corpus/index generations. False retains the legacy
+    /// on-disk index shape and configuration fingerprint.
+    #[serde(skip_serializing_if = "is_false")]
+    pub incremental_index: bool,
+    /// Explicitly admit the latest validated local generation for each query.
+    /// No query builds an index or synchronizes a source.
+    #[serde(skip_serializing_if = "is_false")]
+    pub live_index: bool,
+    #[cfg(feature = "database")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pgvector: Option<rag::PgvectorConfig>,
     /// Host-fixed external vector target. None preserves legacy identity.
     #[cfg(feature = "qdrant")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -96,6 +127,10 @@ impl Default for AppRetrieval {
             mode: RetrievalMode::Lexical,
             lexical: LexicalConfig::default(),
             embedding: None,
+            incremental_index: false,
+            live_index: false,
+            #[cfg(feature = "database")]
+            pgvector: None,
             #[cfg(feature = "qdrant")]
             qdrant: None,
             lexical_weight: 1.0,
@@ -138,6 +173,30 @@ pub struct AppEmbedding {
 }
 impl AppRetrieval {
     pub fn validate(&self) -> Result<(), RuntimeError> {
+        #[cfg(feature = "database")]
+        if let Some(target) = &self.pgvector {
+            target.validate()?;
+            if self.embedding.is_none()
+                || self.live_index
+                || !self.query_prefix.is_empty()
+                || self.semantic_min_lexical_terms != 0
+            {
+                return Err(config_error("pgvector requires explicit embedding and frozen publication; live_index/query_prefix/semantic lexical gate are unsupported"));
+            }
+            #[cfg(feature = "qdrant")]
+            if self.qdrant.is_some() {
+                return Err(config_error("select one explicit remote vector backend"));
+            }
+        }
+        if self.live_index && (!self.incremental_index || self.mode != RetrievalMode::Hybrid) {
+            return Err(config_error(
+                "live_index requires explicit incremental_index and hybrid mode",
+            ));
+        }
+        #[cfg(feature = "qdrant")]
+        if self.live_index && self.qdrant.is_some() {
+            return Err(config_error("live_index currently requires the local generation reader; Qdrant publication is explicit"));
+        }
         if self.max_chunks_per_document != 0 {
             rag::PerDocumentRetriever::new(
                 Arc::new(rag::LexicalRetriever),
@@ -453,6 +512,14 @@ impl Resources {
         }
     }
     async fn index(&self) -> Result<Option<EmbeddingIndex>, RuntimeError> {
+        Ok(self
+            .stored_index()
+            .await?
+            .map(StoredIndex::into_index)
+            .transpose()?
+            .flatten())
+    }
+    async fn stored_index(&self) -> Result<Option<StoredIndex>, RuntimeError> {
         match self {
             Self::File(root) => {
                 let path = root.join("index.json");
@@ -476,14 +543,38 @@ impl Resources {
             }
         }
     }
-    async fn save(&self, index: EmbeddingIndex, guard: &BuildGuard) -> Result<(), RuntimeError> {
+    async fn save_generation(
+        &self,
+        generation: IndexGeneration,
+        guard: &BuildGuard,
+    ) -> Result<(), RuntimeError> {
+        let mut generation = generation;
+        if let Some(StoredIndex::Generation(old)) = self.stored_index().await? {
+            old.validate()?;
+            if generation.abandoned.is_empty() {
+                generation.abandoned = old.abandoned;
+            } else if !generation.abandoned.starts_with(&old.abandoned) {
+                return Err(config_error(
+                    "incremental abandonment audit cannot be rewritten",
+                ));
+            }
+        }
+        generation.validate()?;
+        self.save_stored(StoredIndex::Generation(Box::new(generation)), guard)
+            .await
+    }
+    async fn save_stored(
+        &self,
+        value: StoredIndex,
+        guard: &BuildGuard,
+    ) -> Result<(), RuntimeError> {
         match (self, guard) {
             (Self::File(root), BuildGuard::File { .. }) => {
                 let path = root.join("index.json");
-                blocking(move || atomic_write(&path, &index, INDEX_LIMIT)).await
+                blocking(move || atomic_write(&path, &value, INDEX_LIMIT)).await
             }
             #[cfg(feature = "database")]
-            (Self::Sql { .. }, BuildGuard::Sql(lease)) => lease.save(&index).await,
+            (Self::Sql { .. }, BuildGuard::Sql(lease)) => lease.save(&value).await,
             #[cfg(feature = "database")]
             _ => Err(config_error(
                 "index build guard differs from storage backend",
@@ -524,11 +615,28 @@ impl MeteredEmbedding {
                 protocol,
                 base_url,
                 key_env,
+                options,
                 ..
-            } => Arc::new(
-                crate::native_providers::NativeProvider::new(*protocol, base_url, secret(key_env)?)
-                    .map_err(|error| config_error(error.detail()))?,
-            ),
+            } => {
+                let provider = options.build(*protocol, base_url, key_env)?;
+                #[cfg(feature = "database")]
+                let provider = if let Some(BuildGuard::Sql(lease)) = guard {
+                    let lease = lease.clone();
+                    provider.with_embedding_dispatch_guard(Arc::new(move || {
+                        let lease = lease.clone();
+                        Box::pin(async move {
+                            lease.verify_ownership().await.map_err(|_| {
+                                crate::gateway::ModelError::misconfigured(
+                                    "embedding build ownership lost after authentication; dispatch refused, reservation retained",
+                                )
+                            })
+                        })
+                    }))
+                } else {
+                    provider
+                };
+                Arc::new(provider)
+            }
             _ => return Err(config_error("unsupported embedding provider")),
         };
         Ok(Self {
@@ -861,6 +969,13 @@ pub(super) async fn configured_with_stores(
         return constrain_identifiers(config, lexical);
     }
     let resources = Resources::new(config, stores)?;
+    if config.retrieval.live_index {
+        return generation::live_retriever(config, resources, stores.identity());
+    }
+    #[cfg(feature = "database")]
+    if config.retrieval.pgvector.is_some() {
+        return pgvector_app::configured(config, stores, resources, lexical).await;
+    }
     let index = resources.index().await?.ok_or_else(|| {
         config_error("embedding index missing; explicitly build it in lexical mode first")
     })?;
@@ -1008,6 +1123,17 @@ pub(super) async fn build_index_with_stores(
         .ok_or_else(|| config_error("embedding service not configured"))?;
     let resources = Resources::new(config, stores)?;
     let guard = resources.acquire().await?;
+    if let Some(StoredIndex::Generation(generation)) = resources.stored_index().await? {
+        generation.validate()?;
+        if generation.pending.is_some() {
+            return Err(config_error(
+                "pending incremental attempt must be explicitly reconciled before a full rebuild",
+            ));
+        }
+        if !config.retrieval.incremental_index {
+            return Err(config_error("versioned index generation requires incremental_index; explicit migration needed before legacy writes"));
+        }
+    }
     let snapshot = stores.corpus.snapshot().await?;
     if snapshot.revision != expected_revision {
         return Err(RuntimeError::Conflict(
@@ -1044,7 +1170,15 @@ pub(super) async fn build_index_with_stores(
     }
     let count = index.vectors.len();
     let binding = fingerprint(&index)?;
-    resources.save(index, &guard).await?;
+    if config.retrieval.incremental_index {
+        resources
+            .save_generation(IndexGeneration::full(snapshot, Some(index))?, &guard)
+            .await?;
+    } else {
+        resources
+            .save_stored(StoredIndex::Legacy(index), &guard)
+            .await?;
+    }
     Ok(
         json!({"corpus_revision":expected_revision,"chunks":count,"index_binding":binding,"restart_required":true}),
     )
@@ -1063,6 +1197,10 @@ pub(super) async fn index_status_with_stores(
     config.validate()?;
     let resources = Resources::new(config, stores)?;
     let index = resources.index().await?;
+    let pending = match resources.stored_index().await? {
+        Some(StoredIndex::Generation(g)) => g.pending,
+        _ => None,
+    };
     let snapshot = stores.corpus.snapshot().await?;
     let validity = match (&index, &config.retrieval.embedding) {
         (Some(index), Some(cfg))
@@ -1092,6 +1230,7 @@ pub(super) async fn index_status_with_stores(
     };
     let output = json!({"configuration":config.retrieval,"configuration_binding":fingerprint(&config.retrieval)?,
         "corpus_revision":snapshot.revision,"index_present":index.is_some(),"index_valid":validity.is_ok(),
+        "incremental_index":config.retrieval.incremental_index,"pending_update_binding":pending.as_ref().map(fingerprint).transpose()?,"pending_update":pending,
         "index_error":validity.err().map(|e| e.to_string()),"index_binding":index.as_ref().map(fingerprint).transpose()?,
         "embedding_spend":ledger,"rerank_spend":rerank_spend,"billing_boundary":"embedding and reranking have separate ledgers; generation and tool-service costs excluded"});
     #[cfg(feature = "qdrant")]

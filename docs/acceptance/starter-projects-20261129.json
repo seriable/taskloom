@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "scope": "Windows local generated starter projects; deterministic offline model fixture",
+  "model_network_requests": 0,
+  "results": {
+    "scaffold_unit_test": "passed",
+    "all_three_generated_projects_built_offline_then_locked": "passed",
+    "separate_process_import_search_start_inspect_trace_replay": "passed",
+    "research_and_knowledge_exact_quote_verification": "passed",
+    "missing_evidence_failure_exit_and_diagnostics": "passed",
+    "wrong_approval_ticket_rejected": "passed",
+    "approval_does_not_dispatch_effect": "passed",
+    "explicit_resume_creates_one_local_request": "passed",
+    "repeated_resume_does_not_repeat_effect": "passed",
+    "rejection_prevents_write": "passed",
+    "cold_trace_and_replay_without_provider_config": "passed",
+    "shared_template_strict_clippy_research_project": "passed",
+    "shared_template_rust_1_86_locked_check_research_project": "passed"
+  },
+  "artifacts": [
+    {
+      "template": "research",
+      "matches_current_template": true,
+      "main_sha256": "969f6c557973dd714507cdd9f9d7d65d3109cfc27ffd311e51158e778e405b87",
+      "lock_sha256": "01138c14901d0dcc11b91717534863474a28ee017f922f5d5813ac6401c9cb2e"
+    },
+    {
+      "template": "knowledge",
+      "matches_current_template": true,
+      "main_sha256": "a9c17232a482a2dedb0ab118e4c23822ac8bac37b4e9b20a1ec186050b71456d",
+      "lock_sha256": "e97c0a056302626ec82c82afe5c97d4f141c47d0e3026330f754b9c8d1bd0b4e"
+    },
+    {
+      "template": "approval",
+      "matches_current_template": true,
+      "main_sha256": "09165bac81fa0f1c4a8ce85d5b15f41be526c5a582509d66fe8300a30559e93e",
+      "lock_sha256": "4979cf79ac1b1fd53325bd45d88e5c61d1c51b6e353d3040747816c018023e35"
+    }
+  ],
+  "replay_contract": "Read-only playback of archived messages and events; zero model/tool dispatch. Not deterministic program re-execution.",
+  "not_verified": [
+    "Live cloud-model quality, charges or subscription compatibility",
+    "External payments or messaging",
+    "General semantic correctness of cited answers",
+    "Production deployments or third-party user onboarding"
+  ],
+  "initial_attempt": "An isolated E-drive compilation failed with no space on device. The complete acceptance rerun on D passed; the failed attempt is not counted as a pass."
+}

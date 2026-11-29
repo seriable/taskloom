@@ -2,7 +2,12 @@
 //! renewable, database-clock leases and explicit project queues. This SDK does
 //! not authenticate an HTTP caller. The optional app selects these stores and
 //! separate workers through explicit host configuration and migration.
+mod diagnostics;
 mod identity;
+pub use diagnostics::{
+    LeaseDatabaseObservation, LeaseFailureClass, LeaseObservedState, LeaseRenewalObservation,
+    SqlLeaseDiagnostics,
+};
 mod knowledge;
 mod objects;
 mod private;
@@ -129,6 +134,7 @@ struct DatabaseInner {
     options: DatabaseOptions,
     pending_releases: AtomicUsize,
     release_notify: tokio::sync::Notify,
+    diagnostics: diagnostics::Registry,
 }
 impl SqlDatabase {
     /// A frozen, escaped SQLite URL suitable for another explicit SQL client.
@@ -218,6 +224,7 @@ impl SqlDatabase {
             options,
             pending_releases: AtomicUsize::new(0),
             release_notify: tokio::sync::Notify::new(),
+            diagnostics: diagnostics::Registry::default(),
         })))
     }
     /// Stop active invocations first. Drain already-dropped lease releases
@@ -541,30 +548,41 @@ impl SqlDatabase {
             epoch,
             lost: AtomicBool::new(false),
             heartbeat: Mutex::new(None),
+            observations: Arc::new(diagnostics::Observations::default()),
         }))
     }
     fn start_heartbeat(&self, lease: &Arc<Lease>) -> Result<(), RuntimeError> {
+        self.0.diagnostics.insert(lease);
         let weak = Arc::downgrade(lease);
         let period = self.0.options.lease_duration / 3;
+        let spawned_at = std::time::Instant::now();
+        let initial_observations = Arc::clone(&lease.observations);
         let task = tokio::spawn(async move {
+            initial_observations.task_started(spawned_at.elapsed());
+            drop(initial_observations); // An observer must never retain its owner.
             let mut timer = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
             timer.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
-                timer.tick().await;
+                let scheduled = timer.tick().await;
+                let lateness = tokio::time::Instant::now().saturating_duration_since(scheduled);
                 let Some(lease) = weak.upgrade() else { return };
                 if lease.known_owned().is_err() {
                     return;
                 }
-                let (db, key, owner, epoch) = (
+                let (db, key, owner, epoch, observations) = (
                     lease.db.clone(),
                     lease.key.clone(),
                     lease.owner.clone(),
                     lease.epoch,
+                    Arc::clone(&lease.observations),
                 );
                 // No owner Arc is retained across renewal I/O: the caller's
                 // final drop can queue its conditional release before close.
                 drop(lease);
-                if Lease::renew_owned(db, key, owner, epoch).await.is_err() {
+                if diagnostics::renew(db, key, owner, epoch, observations, lateness)
+                    .await
+                    .is_err()
+                {
                     if let Some(lease) = weak.upgrade() {
                         lease.lost.store(true, Ordering::SeqCst);
                     }
@@ -658,10 +676,12 @@ struct Lease {
     epoch: i64,
     lost: AtomicBool,
     heartbeat: Mutex<Option<tokio::task::JoinHandle<()>>>,
+    observations: Arc<diagnostics::Observations>,
 }
 impl Lease {
     fn known_owned(&self) -> Result<(), RuntimeError> {
         if self.lost.load(Ordering::SeqCst) {
+            self.observations.refused();
             return Err(conflict("database lease ownership was lost"));
         }
         Ok(())
@@ -703,6 +723,7 @@ impl Lease {
     }
     fn checked(&self, value: Option<i64>) -> Result<(), RuntimeError> {
         if value != Some(self.epoch) {
+            self.observations.refused();
             self.lost.store(true, Ordering::SeqCst);
             return Err(conflict("database lease expired or fencing token changed"));
         }
@@ -724,27 +745,6 @@ impl Lease {
             queue.lock_runtime(&mut tx, &self.key).await?;
         }
         self.commit(tx).await
-    }
-    async fn renew_owned(
-        db: SqlDatabase,
-        key: RecordKey,
-        owner: String,
-        epoch: i64,
-    ) -> Result<(), RuntimeError> {
-        let result = sqlx::query(&renewal_query(&db))
-            .bind(&key.namespace.0)
-            .bind(key.family)
-            .bind(&key.id)
-            .bind(&owner)
-            .bind(epoch)
-            .bind(db.0.options.lease_duration.as_millis() as i64)
-            .execute(&db.0.pool)
-            .await
-            .map_err(database_error)?;
-        if result.rows_affected() != 1 {
-            return Err(conflict("database lease renewal refused"));
-        }
-        Ok(())
     }
 }
 impl Drop for Lease {

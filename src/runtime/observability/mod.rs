@@ -2,12 +2,16 @@
 //! No subscriber, uploader, environment discovery or background task is started
 //! by constructing a snapshot. OTLP network export is separately opt-in.
 mod binding;
+mod comparison;
 #[cfg(feature = "telemetry")]
 mod export;
 mod projection;
 mod wire;
 
 pub use binding::TraceBinding;
+pub use comparison::{
+    compare_runs, RunComparison, RunComparisonCost, RunComparisonIssue, RunComparisonSide,
+};
 #[cfg(feature = "telemetry")]
 pub use export::{ExportAttempt, ExportReceipt, OtlpHttpConfig, OtlpHttpExporter};
 pub use projection::*;

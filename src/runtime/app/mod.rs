@@ -1,7 +1,9 @@
 //! Optional local application host: shared durable control, HTTP API and CLI.
+mod cassette;
 pub mod cli;
 mod config;
 mod diagnostics;
+mod doctor;
 #[cfg(feature = "database")]
 pub mod host;
 #[cfg(feature = "oidc")]
@@ -20,6 +22,7 @@ pub mod private_sessions;
 #[cfg(feature = "database")]
 pub mod queue;
 pub mod retrieval;
+mod scaffold;
 mod service;
 mod skills;
 mod storage;
@@ -39,8 +42,11 @@ use super::rag::{
 };
 use super::*;
 use crate::CancelToken;
-pub use config::{AppConfig, AppMcpEndpoint, AppMcpStdio, AppProvider, AppResearch, AppRole};
+pub use config::{
+    AppConfig, AppMcpEndpoint, AppMcpStdio, AppProvider, AppResearch, AppRole, NativeOptions,
+};
 pub use diagnostics::{diagnostic_snapshot, AppObservability, DiagnosticTarget};
+pub use doctor::{local_doctor, DoctorCheck, DoctorReport, DoctorScope, DoctorStatus};
 pub use memory::{AppMemory, MemoryEdit, MemoryExtract, MemoryForget, MemoryReview};
 pub use orchestration::{AppWorkflowLaunch, AppWorkflowPreview, AppWorkflowRequest};
 pub use planning::{preview_configuration, AppConfigPreview, DeclaredToolGrant};
@@ -693,6 +699,7 @@ impl Model for OfflineModel {
                     })
                     .unwrap_or("knowledge");
                 AssistantTurn {
+                    provider_state: None,
                     content: String::new(),
                     tool_calls: vec![ToolCall {
                         id: "knowledge".into(),
