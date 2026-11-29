@@ -1,0 +1,209 @@
+{
+  "format": "taskloom-source8-tcp-capacity-local-v1",
+  "date": "2026-11-29",
+  "status": "passed_bounded_controls_not_production_slo",
+  "goal_complete": false,
+  "source": {
+    "equivalent_candidate_commit": "d52acc83df9822db4529395f01419957513c97c9",
+    "production_inputs": 159,
+    "production_reference": "framework-local-followup-20261129.json#/source/production_file_sha256",
+    "production_bytes_unchanged": true,
+    "current_cli_sha256": "c620822fb3b0db578e692f7f901e4310ce6a917a905228343c5848037d42e41e",
+    "runtime_toolchain": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "operational_helpers_sha256": {
+      "examples/database/postgres_fixture.py": "969bfd648a2f4921d0045ed019e0c87d97117dda834f4498cd54a964226c85d9",
+      "examples/operations/rolling_rehearsal.py": "fbd708a812623fa22775c1caef48425b13e8d07b1a889fee5db8c508f87d9dbd",
+      "examples/operations/network_capacity_drill.py": "c28c811ca1e4999e0c2693fdbfc5d925805af39eedb00b73ece29db524f0b0c7",
+      "examples/operations/owned_tcp_proxy.py": "f18c216b92a0651444f99f0527e3f9b4aacc4c1c9324e201a194cc37fd22af68",
+      "examples/operations/binary_witness.py": "cf96f5ee79a425aecf9cb7b12e4571aa39d1d5cbc67a5f876d55fb63eb660b58",
+      "examples/operations/archive_binary.py": "9fb9e66ad55166c36b703a28c7ddb1303df563d96ce5570b38720dfb0e53eaaf"
+    },
+    "helper_revision_is_separate_from_source8_archive": true
+  },
+  "fixture_helper_fix": {
+    "lookup_reference": "docker.io/library/postgres@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139",
+    "required_repo_digest": "postgres@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139",
+    "execution_uses_verified_immutable_image_id": true,
+    "original_digest_guard_preserved": true,
+    "negative_admission_controls": 4,
+    "test_source_sha256": "ced7551378b7be9e22bee95da8f2b7c1d5df0bf0dff7b85aa2343a0fcc864ffe",
+    "stdlib_test_exit_code": 0,
+    "stdlib_test_log_sha256": "19fb1277e806965433f37d1e1695fa8140a3bd96ce5bfc7ce965ba51f3e4e98d",
+    "no_mutable_tag_fallback": true
+  },
+  "paired_prerequisite": {
+    "status": "passed",
+    "global_checks": {
+      "source_binary_schema_and_compiler_witnesses_match": true,
+      "all_backend_phases_passed": true,
+      "all_fixture_calls_received_known_success_without_hidden_retry": true
+    },
+    "backend_checks": {
+      "sqlite": {
+        "separate_current_sdk_fault_fixture_passed": true,
+        "actual_schema_dataset_frozen_binding_and_active_capabilities_match": true,
+        "two_actual_old_and_one_distinct_new_worker_overlap": true,
+        "old_known_work_finishes_then_sigint_exits_zero_without_new_claim": true,
+        "old_reads_new_runs_children_sessions_workflows_and_budget_exactly": true,
+        "old_rollback_serves_new_submissions_and_continues_session_after_new_sigterm_drain": true,
+        "all_logical_jobs_once_no_lost_terminal_run_or_budget_records": true,
+        "every_healthy_job_has_one_attributed_generation_without_retry": true,
+        "actual_config_and_capability_mismatch_refuse_before_claim_or_dispatch": true,
+        "unknown_attempt_quota_effect_and_all_scoped_tables_preserved_without_resume": true,
+        "actual_incompatible_schema_clone_refused_without_migration": true,
+        "actual_dataset_identity_mismatch_refused_before_claim": true,
+        "schema_and_original_dataset_unchanged_after_all_phases": true
+      },
+      "postgres": {
+        "separate_current_sdk_fault_fixture_passed": true,
+        "actual_schema_dataset_frozen_binding_and_active_capabilities_match": true,
+        "two_actual_old_and_one_distinct_new_worker_overlap": true,
+        "old_known_work_finishes_then_sigint_exits_zero_without_new_claim": true,
+        "old_reads_new_runs_children_sessions_workflows_and_budget_exactly": true,
+        "old_rollback_serves_new_submissions_and_continues_session_after_new_sigterm_drain": true,
+        "all_logical_jobs_once_no_lost_terminal_run_or_budget_records": true,
+        "every_healthy_job_has_one_attributed_generation_without_retry": true,
+        "actual_config_and_capability_mismatch_refuse_before_claim_or_dispatch": true,
+        "unknown_attempt_quota_effect_and_all_scoped_tables_preserved_without_resume": true,
+        "actual_incompatible_schema_clone_refused_without_migration": true,
+        "actual_dataset_identity_mismatch_refused_before_claim": true,
+        "schema_and_original_dataset_unchanged_after_all_phases": true
+      }
+    },
+    "raw_report_sha256": "7147858ac0d885c40f48267229966d81b710b1d5d24c46341ed819ddb438f6d8",
+    "same_live_postgres_fixture_reused": true,
+    "first_separate_source8_rolling_receipt_retained": true
+  },
+  "checks": {
+    "actual_workers_one_to_two_to_one_with_graceful_replacement": true,
+    "all_capacity_jobs_once_and_full_latency_denominator_retained": true,
+    "real_tcp_disconnect_stops_existing_owner_and_refuses_new_dispatch": true,
+    "actual_expired_owner_and_higher_epoch_required_on_network_recovery": true,
+    "recovery_preserves_unknown_attempt_and_blocks_zero_price_replay": true,
+    "unknown_effect_namespace_and_schema_dataset_unchanged": true,
+    "every_fixture_http_request_observed_durable_budget_and_quota_reservation": true
+  },
+  "capacity": {
+    "expected_jobs": 16,
+    "completed": 16,
+    "failed": 0,
+    "fixture_http_requests": 16,
+    "queue_wait": {
+      "samples": 16,
+      "min_ms": 41,
+      "p50_ms": 3018,
+      "p95_ms": 7720,
+      "max_ms": 7720
+    },
+    "execution_including_fixture_and_sql": {
+      "samples": 16,
+      "min_ms": 515,
+      "p50_ms": 605,
+      "p95_ms": 2958,
+      "max_ms": 2958
+    },
+    "enqueue_to_finish": {
+      "samples": 16,
+      "min_ms": 613,
+      "p50_ms": 3706,
+      "p95_ms": 8418,
+      "max_ms": 8418
+    }
+  },
+  "capacity_graceful_drain_exit": 0,
+  "recovery": {
+    "samples": 1,
+    "expected_successful_task_completions": 0,
+    "safe_retained_budget_stops": 1,
+    "fail_closed_original_exit": 1,
+    "network_cut_to_safe_stop_ms": 11473,
+    "network_restored_to_safe_stop_ms": 1063,
+    "model_dispatches_before_cut": 1,
+    "additional_dispatches_during_or_after_cut": 0,
+    "backlog_attempts": 0,
+    "proxy": {
+      "accepted": 15,
+      "refused": 6,
+      "closed_on_isolation": 4,
+      "client_bytes": 96630,
+      "server_bytes": 98536,
+      "switches": [
+        {
+          "enabled": false,
+          "monotonic_ns": 401521228150,
+          "unix_ns": 1795960614266579778
+        },
+        {
+          "enabled": true,
+          "monotonic_ns": 411931581611,
+          "unix_ns": 1795960624676932837
+        }
+      ],
+      "active_connections": 0,
+      "enabled": true
+    }
+  },
+  "observed_queue_owner_epochs": [
+    1,
+    2
+  ],
+  "tooling": {
+    "linux_cli": {
+      "status": "passed",
+      "source": "installed Docker Desktop WSL CLI image, read-only mounted",
+      "iso_sha256": "874a20c2cc675eb1924dd665e1eae2bda7e0c6859cb2a13d234793cb855a0af5",
+      "checksum_scope": "matches checksum supplied in same installed distribution; not independent publisher verification",
+      "relative_member": "usr/bin/docker",
+      "cli_sha256": "6f7a95d27f98fc8c5f6b220898988bf8f61dd9b040936797917cbdc72c6cabe6",
+      "version": "Docker version 29.8.2, build 7fc2dff",
+      "system_cli_or_daemon_configuration_changed": false
+    },
+    "windows_stdio_docker_exe_sha256": "f71e5a9fe6a8db10c7296ad6fdf0c1d7d79634e644d7ec1e8a2c18d7dcb52d21",
+    "private_transport_proxy_sha256": "e27b44b7fd22c43c94856918942ba7415d8510787f08b68558241e41ffb76751",
+    "transport": "private root-only Unix socket via installed Windows Docker dial-stdio to reviewed local named pipe; no daemon configuration changes",
+    "socket_mode": "0o600",
+    "private_parent_mode": "0o700",
+    "payload_logging": false,
+    "system_docker_configuration_changed": false
+  },
+  "retained_preflight_failures": {
+    "original_wsl_socket_setup_failed_before_dispatch": true,
+    "original_setup_receipt_sha256": "cae0722b8aae7792adf0665f737553979fde530bd36b1213b151ecdc13bd054c",
+    "legacy_and_bundled_cli_bare_reference_readonly_probe_failures_retained": true,
+    "no_fixture_or_model_dispatched_by_those_probes": true,
+    "subsequent_canonical_reference_exact_digest_and_engine_checks_passed": true
+  },
+  "cleanup": {
+    "fixture_removed": true,
+    "all_owned_children_stopped": true,
+    "extra_cleanup_signals": 0,
+    "unix_proxy_stopped_and_socket_removed": true,
+    "stdio_children_remaining": 0,
+    "cache_image_unmounted": true,
+    "cli_iso_unmounted": true,
+    "prior_shared_postgres_unchanged_stopped": true,
+    "wrapper_receipt_sha256": "033ceed7c1cdfc2b3516069978bbe1cab1bd0a3c20c34e28f3a007143109a734",
+    "proxy_cleanup_receipt_sha256": "e584f6785163938f5a98eb934b18341c2dce1289f2b18f20a77c349788da7c6a"
+  },
+  "evidence": {
+    "raw_network_report_sha256": "a7cfe9d8f0085d860e3a3cc0ad17a83d4a09584a7a9ae48010c76ffb152018f3",
+    "fixture_request_observations_sha256": "eb468ba49cfef27646407675b40a2a391fc55187b85fce46d7b770b21fecf7e1",
+    "private_archive_sha256": "c0c9ee6a2989158ae5124fe2fd58c98c60edafa493dcbab9663371fa061c4717",
+    "raw_archive_contains_private_credentials_and_sql_do_not_publish": true,
+    "admission_sha256": "ad0db868ffb95326dba9e1c9859da1ab50ef14d255315d76a2290f9b67a65080"
+  },
+  "real_cloud_model_requests": 0,
+  "published": false,
+  "limits": [
+    "One physical host, owned PostgreSQL and real loopback TCP proxy; not a multihost partition or database HA test.",
+    "1->2->1 is explicit process scaling/replacement, not Kubernetes HPA or automatic production scaling.",
+    "Per-job finite fixture latencies include real SQL, process startup and explicit response gates; not a production SLO.",
+    "Partition recovery denominator1 ends at retained-unknown budget refusal, not successful task completion.",
+    "Short SQL FOR UPDATE lock is observation only; real TCP closure causes the actual ownership loss.",
+    "Unknown tool effect fixture from rolling is cold-read only; no unknown tool is resumed.",
+    "Docker transport/tooling and controlled response gates affect these measured latencies; no cross-version performance claim",
+    "Fixture helper code is a later operational sidecar and not implicitly in the captured source8 archive",
+    "Historical lease/deadline/session failures remain unattributed; this induced TCP failure does not establish their past causes",
+    "No independent human/unseen-data quality, real cloud/organization IdP or production multihost SLO acceptance"
+  ]
+}

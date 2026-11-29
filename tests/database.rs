@@ -165,8 +165,22 @@ async fn roundtrip(db: &SqlDatabase) {
     let durable = DurableAgent::new(&agent, &runs);
     let turn = manager
         .run_turn(&durable, "conversation", "first", "precise input")
-        .await
-        .unwrap();
+        .await;
+    if turn.is_err() {
+        eprintln!(
+            "TASKLOOM_DIAGNOSTIC {}",
+            json!({"kind":"lease", "branch":"database_session_first_600ms", "snapshot":sessions.lease_diagnostics("conversation").await.ok()})
+        );
+        if let Ok(Some(session)) = sessions.load("conversation").await {
+            if let Some(active) = session.active {
+                eprintln!(
+                    "TASKLOOM_DIAGNOSTIC {}",
+                    json!({"kind":"lease", "branch":"database_active_run_600ms", "snapshot":runs.lease_diagnostics(&active.run_id).await.ok()})
+                );
+            }
+        }
+    }
+    let turn = turn.unwrap();
     assert_eq!(turn.session.turns.len(), 1);
     assert!(turn.session.active.is_none());
     let turn2 = manager
@@ -239,6 +253,12 @@ async fn ledger_and_lease(db: &SqlDatabase) {
     assert!(lease.save_budget(&collision).await.is_err());
     tokio::time::sleep(Duration::from_millis(1400)).await;
     let competing = runs.acquire("ledger").await;
+    if !matches!(&competing, Err(RuntimeError::Conflict(_))) {
+        eprintln!(
+            "TASKLOOM_DIAGNOSTIC {}",
+            serde_json::json!({"kind": "lease", "branch": "database_600ms", "snapshot": runs.lease_diagnostics("ledger").await.ok()})
+        );
+    }
     assert!(
         matches!(&competing, Err(RuntimeError::Conflict(_))),
         "heartbeat must retain ownership beyond two TTLs; unexpected_acquire={}; lease_observation={:?}",

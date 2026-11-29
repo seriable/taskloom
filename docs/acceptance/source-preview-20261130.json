@@ -1,0 +1,81 @@
+{
+  "format": "taskloom-source-preview-preflight-v1",
+  "date": "2026-11-30",
+  "status": "prepublication_checks_passed",
+  "scope": "Source-only main update; this receipt precedes Git commit/publication and does not assert remote publication success.",
+  "baseline_commit": "ea408203962bbde15101adc386697deb99928cbe",
+  "package_version": "0.2.0-alpha.1",
+  "default_features": [],
+  "rust_msrv": "1.86",
+  "human_review": "deferred_by_owner_on_2026-11-30; not passed",
+  "goal_complete": false,
+  "new_real_model_requests": 0,
+  "existing_tests_reexecuted": false,
+  "production_inputs_compared": 159,
+  "production_input_drift": [],
+  "source9_nonmarkdown_drift": [],
+  "sealed_evaluation_inputs_compared": 18,
+  "sealed_input_drift": [],
+  "scanned_source_files_before_this_receipt": 732,
+  "credential_scan": {
+    "github_credential_exact_hits": 0,
+    "high_confidence_secret_pattern_hits": [],
+    "scope": "Current public source bytes; finite pattern/exact checks, not a comprehensive secret or security audit."
+  },
+  "private_generated_paths": [],
+  "markdown_pages_checked": 143,
+  "local_link_targets_checked": 638,
+  "missing_local_links": [],
+  "evidence_receipts": [
+    {
+      "path": "docs/acceptance/framework-local-followup-20261129.json",
+      "sha256": "891222ef4471b16cb372924be3aadcfd4fc70cd6b1526948e55303532b36bebd"
+    },
+    {
+      "path": "docs/acceptance/source-package-local-20261129-v9.json",
+      "sha256": "6a195feed1bb09f0e316ffa9ab0f0494f28b6c180e6c9482246cec8726c41267"
+    },
+    {
+      "path": "docs/acceptance/source8-public-cli-local-20261129-v2.json",
+      "sha256": "57d71f6f4064024f064eb34004dda8aef10f48125e7ac386171ca829064b08aa"
+    },
+    {
+      "path": "docs/acceptance/source8-rolling-local-20261129-v1.json",
+      "sha256": "c6fdea0974c0ff9e00332cd20972ad0d72a3db52e86b0bd023b1d9dec9766dcf"
+    },
+    {
+      "path": "docs/acceptance/source8-history-local-20261129-v1.json",
+      "sha256": "0e8fb4ce2d0c2c70661d8d26fee31370a5206a22e4443f908c87ccc3de95f689"
+    },
+    {
+      "path": "docs/acceptance/source8-network-local-20261129-v1.json",
+      "sha256": "bd0378c2bdc25163b395ca7e9221d7d95e68f64fbe4521a7fac3ddf1a4edbda6"
+    },
+    {
+      "path": "docs/acceptance/rust-known-regression-20261129.json",
+      "sha256": "c4a9ab0ce25eea45c3521850778cfb6cc0a07f2416833d4735649adb0fb13c18"
+    },
+    {
+      "path": "docs/acceptance/four-area-completion-audit-20261129.json",
+      "sha256": "8cee093e766954c74576e9cef94e31ecf8c148abc7b54e6db229c48d05c8f5b3"
+    }
+  ],
+  "source9_private_candidate": "eff26b652c7bbc8378b34a4fcc44a8aa937483fc",
+  "identity_boundary": "Source9 and the later public main update have different Git identities; production159 were compared byte-for-byte. Historical receipts retain actual features, compilers, binaries and failures.",
+  "publication_plan": {
+    "target": "https://github.com/seriable/taskloom",
+    "branch": "main",
+    "fast_forward_only": true,
+    "modify_existing_tag": false,
+    "new_registry_publication": false,
+    "new_maintainer_signature": false
+  },
+  "not_accepted": [
+    "independent human and unseen-material evaluation",
+    "selected real cloud/organization identity, production TLS and target Kubernetes",
+    "physical multi-host and long-term production SLO",
+    "historical failure causal attribution",
+    "arbitrary API/SSO or optional-state rolling/rollback",
+    "high-dimensional or million-point ANN"
+  ]
+}

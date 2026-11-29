@@ -1,0 +1,119 @@
+{
+  "version": 2,
+  "date": "2026-11-29",
+  "scope": "test-only MCP failure/clock/SQL evidence; no production change or historical attribution",
+  "original_linux_failure": {
+    "source_manifest_sha256": "2c8b6e910995ea7ae2d29b37d240716b2a9625dac6fd6bb73acac6d9bd4520d3",
+    "log_sha256": "99eb79699bb08a7e9a09e81e6dccb971e4c0dea93d2b765c2f6077f08a16e779",
+    "retained_test_elf_sha256": "2dbf97affb95199c7f60a3b660e3b6494129fee48e35dabb9384520054ca975e",
+    "toolchain": "Linux Rust 1.95, host preserved metadata",
+    "cases": [
+      {
+        "case": "sqlite_durable_post_cursor_observed_ack_and_scope_guards",
+        "source_line": "tests/agent_mcp_persistent.rs:288",
+        "operation": "pending"
+      },
+      {
+        "case": "sqlite_failed_unknown_reservation_poison_requires_new_epoch_and_sends_no_post",
+        "source_line": "tests/agent_mcp_persistent.rs:484",
+        "operation": "create"
+      }
+    ],
+    "error_class": "Protocol: durable SQL owner unavailable/stale; no network dispatch",
+    "root_cause": "unknown; no contemporaneous mode/SQL/scheduler/clock evidence"
+  },
+  "implementation": {
+    "production_rust_changed_from_failed_snapshot": [],
+    "ttl_ms": 700,
+    "http_timeout_and_existing_retries_changed": false,
+    "assertions_weakened": false,
+    "panic_behavior": "catch original panic only to emit safe bounded evidence, then resume original panic",
+    "coverage": [
+      "guard_controls all modes",
+      "capacity_controls",
+      "sql_failure_controls including restricted pool",
+      "process_controls both modes"
+    ],
+    "sampler_tasks_per_case": 1,
+    "sampling_period_ms": 20,
+    "clock_capacity": 32,
+    "step_capacity": 32,
+    "evicted_counts_explicit": true,
+    "diagnostic_query_budget_ms": 100,
+    "failure_queries": "session, registry and optional restricted pool concurrently; sampler aborted before queries",
+    "clock_evidence": "mono elapsed and SystemTime adjacent samples; DB reads bracketed by before/after mono/wall",
+    "probe_can_perturb_timing": true,
+    "scheduler_or_vm_stall_can_overshoot_query_budget": true,
+    "captures_payload_token_url_path_namespace_owner_uuid_or_raw_errors": false
+  },
+  "new_inputs": {
+    "tests/agent_mcp_persistent.rs": "34ae8a0bb95fd1983196eb55960581243d2dd6242e578c8212b4d1602d7b6f86",
+    "tests/support/mcp_failure_probe.rs": "72e958658037b3127b6d73db395d54b5fd169e2388392a1bee2f02f27e90b6d5",
+    "examples/diagnostics/capture_test.py": "acd9bdaae589d11184ee8eb31f8a64fe445f01d685440a18012a43bd97e3eb07"
+  },
+  "windows_validation": {
+    "source_manifest_sha256": "b99b5c70001b36c6785bb0380b870a1580f3089a7810c27369edd53e89863dec",
+    "artifact_json_sha256": "bd09e07cdb42caf4ec0da8e0f68e5cb5701aae3cda82362a765bea800bf593c6",
+    "artifact_fresh": false,
+    "test_binary_sha256": "5d86ef291f4d25e2dcc6168b8435189b830b4b1d7a0f3ba4f7d9355360bca127",
+    "log_sha256": "c5450a56fdab38065189fb8b48a01d044887376a67fce57babe11d0130037952",
+    "passed": 5,
+    "failed": 0,
+    "ignored": 2,
+    "paid_model_calls": 0,
+    "includes_original_cases_passed": 4,
+    "injected_control": {
+      "kind": "current-thread runtime held 850ms with unchanged 700ms lease",
+      "maximum_schedule_lateness_ms": 849,
+      "database_state": "expired",
+      "steps": 32,
+      "evicted_steps": 33,
+      "clock_samples": 2,
+      "original_panic_preserved": true,
+      "safe_record_sha256": "469477afd89fd32db2aed40377332f6836e4eab0f10e6e805ae1fb82ef18b829",
+      "sensitive_sentinels_absent": true
+    },
+    "collector": {
+      "control": {
+        "exit_code": 0,
+        "records": 1,
+        "selected_test_observed": true,
+        "source_unchanged": true,
+        "binary_unchanged": true,
+        "rejected_records": 0,
+        "oversized_lines": 0,
+        "receipt_sha256": "d422c2f9c752cb36b66d5ae6c724af40f0c97485b547e542e517c19f65172444"
+      },
+      "guard": {
+        "exit_code": 0,
+        "records": 0,
+        "selected_test_observed": true,
+        "source_unchanged": true,
+        "binary_unchanged": true,
+        "rejected_records": 0,
+        "oversized_lines": 0,
+        "receipt_sha256": "c2a3809ff729aa72e38c20aa388ef005cadf96039bea8ad00c8c9476bb5c1583"
+      },
+      "sql-failure": {
+        "exit_code": 0,
+        "records": 0,
+        "selected_test_observed": true,
+        "source_unchanged": true,
+        "binary_unchanged": true,
+        "rejected_records": 0,
+        "oversized_lines": 0,
+        "receipt_sha256": "93af523b315d4ee8351a523e58b90e43d4fbd881b4937f96ae9961b8d7a7b1db"
+      }
+    }
+  },
+  "limitations": [
+    "No historical root cause established.",
+    "No product fix inferred from unknown Linux failures.",
+    "Controlled runtime block is an injection, not historical attribution.",
+    "Clock samples are adjacent, not atomic; unobserved or reverted steps remain unknown.",
+    "Windows passing with added probes cannot prove original Linux behavior.",
+    "New Linux fixture validation belongs to separate host-managed immutable evidence.",
+    "No Windows Clippy compiler launched concurrently with host Linux revalidation."
+  ],
+  "local_evidence_id": "taskloom-stability-mcp-20261129-v2"
+}

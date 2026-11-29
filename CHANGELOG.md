@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Shared encrypted SQL browser sessions add explicit generation-bound refresh,
+  live revocation, cross-instance logout and host-reviewed JWKS updates.
+  Authenticated project catalogs and queue/quota overviews preserve project
+  authorization and clear stale content when switching identities.
+- Opt-in pgvector HNSW/IVFFlat management binds generation, revision, physical
+  index identity and unknown-commit reconciliation. The recorded 12,001-point
+  synthetic 2D controls do not establish high-dimensional production recall.
+- Fix initial heartbeat scheduling so the first poll does not start a second
+  full waiting interval. Bounded SQL/task diagnostics preserve historical
+  failures as unattributed rather than inferring causes from passing reruns.
+- Current local acceptance retains Windows 623/Linux 626 passing full-suite
+  results, their ignored cases and first-pass Linux failures. Source9 installs
+  rebuild with Rust 1.86 on both platforms; a separate one-hour public CLI
+  control completes 720/720 tasks. Qwen v4 passes 8/8 known cases, with prior
+  failures retained. Independent human review is deferred by the owner;
+  selected real cloud/IdP, physical multi-host and production SLO gates remain.
+
 - Clean source installation pins build concurrency to two jobs after clearing
   ambient compiler settings; source-package and business acceptance remain
   separate from inert archive admission tests.

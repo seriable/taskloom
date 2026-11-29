@@ -1,0 +1,671 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "status": "passed_local_ann_protocol_capacity_and_recovery_controls",
+  "scope": "Explicit opt-in HNSW/IVFFlat with real owned PG16/vector0.8.7; SDK and App/HTTP/CLI integration. Synthetic 2D fixture, no real embedding model, cloud request, recall guarantee or production SLO claim.",
+  "source": {
+    "kind": "Immutable captured public working source, not a synthetic clean Git commit",
+    "manifest_sha256": "239b53b2efb31947e113cf91024b2ba5670722dad167892dc190bcf14c720d24",
+    "source_after_unchanged": true,
+    "current_component_files_match_snapshot": true,
+    "component_file_sha256": {
+      "src/runtime/rag/pgvector.rs": "7058903191e9857f17b26981b5154a0aaf966471546e50ecc50c442f2b4fff89",
+      "src/runtime/rag/pgvector/ann.rs": "2845fdda9030aa1a491a310b9d70dde752a83cf1ad7bdf2ee723f425cf857b9c",
+      "src/runtime/rag/hybrid.rs": "ca203ccad5380e152d46ba42b0d4abb8d010c9c01ef31b491fff96ea9e717865",
+      "src/runtime/rag/hybrid/incremental.rs": "6ac04db67e851ea42b61f635cbeeb678cdc72ea8b8d2c0eaf5b6d38081b2140e",
+      "src/runtime/rag/mod.rs": "2d98d0808f84f399a79980e1a3ce28529b47b7e143bad8a047cf055e3fb50a98",
+      "src/runtime/app/retrieval.rs": "cdd057e3c9778b3edf117ada7e0ce18ecbcc60ac3fee15011da9d3e2304290c4",
+      "src/runtime/app/retrieval/generation.rs": "aa158c433ec3c724b8747995eda1cc9ce2a3bb7dbeab18961fdde4b60b697141",
+      "src/runtime/app/retrieval/pgvector_app.rs": "f733957b73db1c55d9fb570aa55b1a27f0cfcc0e54ecd2167ad75a1a06232bc7",
+      "src/runtime/app/retrieval/pgvector_app/ann_management.rs": "db31d64841880b8d7522beb01ff93a634d9d5f3441ea2132769c7df2a81a15d2",
+      "src/runtime/app/cli.rs": "be15cb7e81c6afb9241b75e72c13bb80477303c35117b2be02664193126d767e",
+      "tests/agent_pgvector.rs": "cbbd350f473fe0ec50a2b18f842fb1b418812463db5372a6981305c3277b836f",
+      "tests/app_pgvector.rs": "d6b1015fda23d83b1fd6c7d0927413844f6803ce7e721946ead1acdd1831d8f5",
+      "tests/support/pgvector_ann.rs": "6c21d3768d9de83ef3d32e776ddc6f7b067df630a379d6f800b5aecce847e033",
+      "tests/support/ann_uniform_fixture.rs": "0e07a4f5adc38369c0a71a358ec31be36271b285bf90724bfb8b044cac36de71"
+    },
+    "changed_vs_r4": [
+      "tests/agent_pgvector.rs: OID replacement fixture now explicitly uses transaction-local serial maintenance; product/App sources unchanged"
+    ]
+  },
+  "primary_campaign": {
+    "run": "frozen-r5",
+    "source_manifest_sha256": "239b53b2efb31947e113cf91024b2ba5670722dad167892dc190bcf14c720d24",
+    "summary_sha256": "fc2017a31531b4e23817c153145a2828693ac76d3fff0de9f34df21ba976ad2e",
+    "log_sha256": "8e9b2a2d4694af41ac8a3e9c3550ccc8141d11efa3a955bd387c6c9aa146d3fb",
+    "totals": {
+      "passed": 52,
+      "failed": 0,
+      "ignored": 0,
+      "not_run": 0,
+      "denominator": 52
+    },
+    "suites": {
+      "agent_hybrid": {
+        "denominator": 15,
+        "cases": {
+          "corrupt_vectors_and_unknown_index_versions_are_rejected": "passed",
+          "explicit_document_context_versions_index_but_preserves_exact_citable_bodies": "passed",
+          "explicit_query_prefix_is_versioned_without_touching_document_vectors": "passed",
+          "fusion_uses_ranks_and_rejects_invalid_backend_entries_before_truncation": "passed",
+          "hybrid_can_return_vector_only_evidence_and_verify_unchanged_sources": "passed",
+          "identifier_constraints_apply_to_any_ranking_and_preserve_hidden_metadata_and_errors": "passed",
+          "lexical_support_binds_aliases_and_only_uses_selected_metadata": "passed",
+          "lexical_support_is_applied_before_top_k_and_still_validates_the_entire_index": "passed",
+          "lexical_support_requires_distinct_non_stop_terms_and_preserves_legacy_identity": "passed",
+          "provider_adapter_binds_tenant_and_rejects_oversize_before_one_attempt": "passed",
+          "semantic_admission_needs_a_live_lane_and_cannot_invent_backend_identity": "passed",
+          "semantic_admission_prevents_lexical_resurrection_without_changing_sources": "passed",
+          "semantic_errors_surface_and_zero_weight_performs_no_service_call": "passed",
+          "stale_or_wrong_model_index_fails_before_query_service_dispatch": "passed",
+          "vector_cutoff_is_explicit_bound_and_does_not_turn_similarity_into_citation_support": "passed"
+        }
+      },
+      "agent_pgvector": {
+        "denominator": 7,
+        "cases": {
+          "pgvector_ann_crosses_legacy_point_limit_with_real_local_evidence": "passed",
+          "pgvector_ann_is_explicit_bounded_and_legacy_json_identity_is_exact": "passed",
+          "pgvector_ann_native_search_management_cas_oid_and_stale_before_embedding": "passed",
+          "pgvector_static_config_and_local_input_checks_do_not_connect_or_embed": "passed",
+          "postgres_bootstrap_requires_preinstalled_extension_and_connect_runs_no_ddl": "passed",
+          "postgres_cancelled_generation_rolls_back_staged_vectors_and_pointer": "passed",
+          "postgres_generation_cas_isolation_local_truth_delete_clear_and_reconciliation": "passed"
+        }
+      },
+      "app_pgvector": {
+        "denominator": 11,
+        "cases": {
+          "ann_tests::ann_configuration_is_identity_bound_and_index_status_remains_cold": "passed",
+          "ann_tests::app_ann_12001_same_source_build_reuse_publish_and_http_retrieval": "passed",
+          "ann_tests::app_ann_hnsw_ivfflat_http_and_sql_intents_are_real": "passed",
+          "ann_tests::app_ann_lost_commit_ack_reconciles_create_and_drop_exactly": "passed",
+          "ann_tests::app_ann_precommit_disconnect_absence_never_grants_retry": "passed",
+          "ann_tests::app_ann_sql_lost_commit_ack_keeps_sql_intent_and_reconciles": "passed",
+          "app_durable_intent_unknown_commit_exact_reconcile_scope_and_aba": "passed",
+          "app_pgvector_tcp_commit_ack_loss_keeps_pending_and_exact_reconcile": "passed",
+          "app_pgvector_tcp_precommit_disconnect_keeps_pending_without_publication": "passed",
+          "app_publication_http_local_truth_known_cas_refusal_and_empty_clear": "passed",
+          "pgvector_configuration_preview_is_cold_and_rejects_unsupported_combinations": "passed"
+        }
+      },
+      "app_retrieval": {
+        "denominator": 19,
+        "cases": {
+          "atomic_incremental_generation_reuses_exact_chunks_and_clears_deleted_vectors": "passed",
+          "automatic_source_update_retains_unknown_and_stops_before_repeated_paid_attempt": "passed",
+          "changed_document_context_refuses_old_index_before_provider_dispatch_and_rebuilds_explicitly": "passed",
+          "cleared_known_4096_dimension_restore_rejects_1000_chunks_before_credentials_or_payment": "passed",
+          "explicit_index_then_hybrid_operator_and_model_share_frozen_binding": "passed",
+          "explicit_legacy_generation_migration_is_zero_model_and_refuses_stale_or_downgrade": "passed",
+          "fixed_source_sync_updates_deletes_and_refuses_unowned_or_manually_changed_ids": "passed",
+          "incremental_legacy_without_snapshot_refuses_before_embedding_dispatch": "passed",
+          "interrupted_incremental_update_blocks_automatic_repayment_and_abandonment_does_not_refund": "passed",
+          "live_generation_updates_without_restart_and_stale_query_never_spends": "passed",
+          "missing_usage_and_restart_keep_reservations_until_cap_blocks_dispatch": "passed",
+          "native_embedding_index_reserves_before_dispatch_and_retains_unknown_usage": "passed",
+          "reported_cost_overrun_blocks_future_requests_including_after_restart": "passed",
+          "semantic_lexical_admission_is_explicit_bounded_and_identity_bound": "passed",
+          "semantic_lexical_admission_uses_enabled_fields_and_reserves_only_dispatched_queries": "passed",
+          "separate_cli_processes_cannot_spend_the_same_remaining_reservation": "passed",
+          "separate_process_generation_migration_and_complete_backup_rollback_preserve_unknown_spend_and_source_audit": "passed",
+          "timeout_is_not_retried_and_reservation_survives_failed_build": "passed",
+          "validation_explanation_and_index_auth_do_not_load_credentials_or_dispatch": "passed"
+        }
+      }
+    },
+    "exit_code": 0,
+    "elapsed_seconds": 295.98,
+    "maximum_seconds": 900,
+    "stop_reason": null,
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-pc-windows-msvc\nrelease: 1.99.0\nLLVM version: 23.1.1\n",
+    "cargo_arguments": [
+      "test",
+      "--locked",
+      "--offline",
+      "--features",
+      "app,database",
+      "--test",
+      "agent_pgvector",
+      "--test",
+      "app_pgvector",
+      "--test",
+      "agent_hybrid",
+      "--test",
+      "app_retrieval",
+      "--",
+      "--include-ignored",
+      "--test-threads=1"
+    ],
+    "flags": {
+      "dev_debug": 0,
+      "test_debug": 0,
+      "incremental": false,
+      "jobs": 2
+    },
+    "cloud_model_requests": 0
+  },
+  "test_executables": {
+    "app_retrieval": {
+      "src_path": "tests\\app_retrieval.rs",
+      "sha256": "eaa77b06c50c0b2d0a831a0da90f47e9775a9e3eb420dfc95a274ce5c82082a7",
+      "bytes": 36147200,
+      "compiled_features": [
+        "anthropic",
+        "app",
+        "database",
+        "default",
+        "mcp",
+        "openai",
+        "research",
+        "runtime",
+        "sandbox",
+        "telemetry"
+      ]
+    },
+    "app_pgvector": {
+      "src_path": "tests\\app_pgvector.rs",
+      "sha256": "b551d235ad1d0f96270ff27ef730419d8ee6ef2b97d289eaaabeaf5b7314853b",
+      "bytes": 36422656,
+      "compiled_features": [
+        "anthropic",
+        "app",
+        "database",
+        "default",
+        "mcp",
+        "openai",
+        "research",
+        "runtime",
+        "sandbox",
+        "telemetry"
+      ]
+    },
+    "agent_pgvector": {
+      "src_path": "tests\\agent_pgvector.rs",
+      "sha256": "f6178a4919571b630b31f44931ec9890b1d646a1cd62b4e88479135ed9fad226",
+      "bytes": 10300416,
+      "compiled_features": [
+        "anthropic",
+        "app",
+        "database",
+        "default",
+        "mcp",
+        "openai",
+        "research",
+        "runtime",
+        "sandbox",
+        "telemetry"
+      ]
+    },
+    "agent_hybrid": {
+      "src_path": "tests\\agent_hybrid.rs",
+      "sha256": "317feb17c9a92c23865e5882ba296f941d9a39eded8715942032dd2b831eaeae",
+      "bytes": 5286400,
+      "compiled_features": [
+        "anthropic",
+        "app",
+        "database",
+        "default",
+        "mcp",
+        "openai",
+        "research",
+        "runtime",
+        "sandbox",
+        "telemetry"
+      ]
+    }
+  },
+  "actual_cli_interoperation": {
+    "sha256": "ff64d475a6dc6d8ea446194efab915e4572db0518f80841a6b7e5fb6cd2b80ae",
+    "bytes": 44348928,
+    "observed_pre_post_unchanged": true,
+    "actual_profile": "root cargo test --locked --offline --all-features --all-targets compilation, actual source E:/projects/taskloom",
+    "root_source_manifest_sha256": "2c8b6e910995ea7ae2d29b37d240716b2a9625dac6fd6bb73acac6d9bd4520d3",
+    "root_evidence_run": "global-followup-6d90297db05442e1b951446f4110f866",
+    "commands_actually_executed": [
+      "pgvector-ann-status",
+      "pgvector-ann-manage create",
+      "pgvector-ann-inspect",
+      "pgvector-ann-reconcile",
+      "pgvector-ann-manage drop"
+    ],
+    "shared_target_policy": "Recorded real bytes before/after CLI controls. r5 cargo-artifact feature declarations are not used to assert the actual overwritten shared CLI profile. Root records normal-profile recompilation separately.",
+    "pre_record_sha256": "548a76af9afda2979d45f969e89ec5f8a8f7fe4aad3180a28783cdf0ac90ce4d",
+    "post_record_sha256": "2000b30ae08b3b911f3a903646baa1b174925a56044eef800aa7defea27f8e78"
+  },
+  "capacity": {
+    "fixed_before_run_generator": "tests/support/ann_uniform_fixture.rs",
+    "generator_sha256": "0e07a4f5adc38369c0a71a358ec31be36271b285bf90724bfb8b044cac36de71",
+    "document_utf8_sha256": "108717c945a09cc16d81a62192ab8bfaa9841a265e92e80b99b8cb8aded26bf6",
+    "input": "12001 equal-length same-document chunks; [cos(2*pi*i/12001),sin(2*pi*i/12001)] cast to f32",
+    "dimensions": 2,
+    "points_per_generation": 12001,
+    "sdk_methods": [
+      "hnsw",
+      "ivfflat"
+    ],
+    "sdk_hnsw": {
+      "m": 16,
+      "ef_construction": 64,
+      "ef_search": 100
+    },
+    "sdk_ivfflat": {
+      "lists": 2,
+      "probes": 1
+    },
+    "app_hnsw": {
+      "m": 16,
+      "ef_construction": 64,
+      "ef_search": 40
+    },
+    "app_semantic_isolation": {
+      "lexical_weight": 0,
+      "require_semantic_match": true
+    },
+    "app_fixture_embedding_requests": {
+      "document_build": 376,
+      "unchanged_incremental_update": 0,
+      "query": 1,
+      "ddl_or_inspection": 0
+    },
+    "local_text_authority": true,
+    "independent_sql_witness": {
+      "source": "Shared fixed uniform generator; independent read-only SQL witness",
+      "document_utf8_sha256": "108717c945a09cc16d81a62192ab8bfaa9841a265e92e80b99b8cb8aded26bf6",
+      "sdk_corpus_binding": "c7db88ede2814170b5140af77f4b30645e9541117cada83457a6095970abf2db",
+      "app_corpus_binding": "8952a683770f93eabfed792762a447eb24982f5f9945733d18e957381dddb88f",
+      "app_committed_generations": [
+        {
+          "corpus_binding": "8952a683770f93eabfed792762a447eb24982f5f9945733d18e957381dddb88f",
+          "points": 12001,
+          "dimensions": 2,
+          "actual_points": 12001,
+          "ann_present": false,
+          "method": "hnsw"
+        }
+      ],
+      "read_only": true,
+      "cloud_model_requests": 0
+    },
+    "independent_sql_witness_sha256": "93a6de3ff0eeb3db48306bfef4fbc7811a0c3051d728d6cd8f67dd4f7345e00f",
+    "local_formats": {
+      "legacy_default": [
+        1,
+        2
+      ],
+      "explicit_ann": [
+        3,
+        4
+      ],
+      "ann_capacity_test_format": 3,
+      "no_implicit_migration": true
+    },
+    "additional_independent_r4_app_execution": {
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "not_run": 0,
+      "denominator": 1,
+      "summary_sha256": "9b6d4cf87d95d386cdd4628fb374bd5d78f2319d189eb4f09fac6c5e6e1e183c",
+      "log_sha256": "56ec9ee58fb75974a875b99aa7f021846f98752f3a534bf8c42762186362ccc8",
+      "source_manifest_sha256": "e5940c7f045612affc924172539e755e053985179d841567973ed5c922b6c789",
+      "not_merged_into_r4_original_failed_campaign": true
+    }
+  },
+  "compatibility": {
+    "legacy_pgvector_target_golden_sha256": "acef0eac7e84c3bc76f0bcc7cc8f9d62e97462e2150dbbce9ca2abeb0d358658",
+    "ann_none_omitted_serialization_and_old_target_identity_unchanged": true,
+    "default_exact_max_points": 10000,
+    "ann_config_max_points": 100000,
+    "local_total_vector_values_cap": 4000000,
+    "ann_max_dimensions": 2000,
+    "local_format_1_2_max_dimensions": 4096,
+    "example_768_dimension_point_value_cap": 5208,
+    "file_limits_retained": true,
+    "old_binary_rejects_new_format_3_4": true,
+    "rust_struct_literal_change": "PgvectorConfig callers add ann:None or an explicit policy"
+  },
+  "management_and_query_controls": [
+    "No CREATE/DROP or extension installation in cold read/query. Explicit operator installs extension; explicit bootstrap adds tables.",
+    "Generated hash-only SQL identifiers and hex generation predicates; user names/IDs/vectors remain parameterized.",
+    "ANN query uses typed expression and bounded transaction-local ef/probes; exact path cannot silently adopt ANN ordering.",
+    "Index plan freezes target, active revision, corpus/index/model/dimensions and complete policy.",
+    "Physical OID/definition/method/readiness and exact management revision protect same-name replacement/ABA.",
+    "DDL and operation-binding witness commit together; DROP retains tombstone.",
+    "SQL App intents use protected dataset SQL object leases with ownership checks, never file fallback.",
+    "Unknown requests admit exact original-operation reconciliation only; physical absence without committed operation witness remains pending.",
+    "Confirmed identical App management intent reuses historical receipt without dispatch; current presence still independently checked.",
+    "Stale corpus/generation or missing/replaced ANN index refused before query embedding, then checked again in query transaction."
+  ],
+  "historical_campaigns_retained": [
+    {
+      "run": "frozen-r2",
+      "source_manifest_sha256": "9956f49756ccba714f84c3b05d9a524ae4366946bb0beb5f3bc3e3cd7f8fd757",
+      "summary_sha256": "2dc03227b488ca7d9166e162af694740ad8ed6c209a3bc052de4a5eaa4137842",
+      "log_sha256": "172991d49f2fc11453f4c66fb2341ff84edf8aba8f8035357e7e1d61091839f5",
+      "totals": {
+        "passed": 21,
+        "failed": 1,
+        "ignored": 0,
+        "not_run": 30,
+        "denominator": 52
+      },
+      "suites": {
+        "agent_hybrid": {
+          "denominator": 15,
+          "cases": {
+            "corrupt_vectors_and_unknown_index_versions_are_rejected": "passed",
+            "explicit_document_context_versions_index_but_preserves_exact_citable_bodies": "passed",
+            "explicit_query_prefix_is_versioned_without_touching_document_vectors": "passed",
+            "fusion_uses_ranks_and_rejects_invalid_backend_entries_before_truncation": "passed",
+            "hybrid_can_return_vector_only_evidence_and_verify_unchanged_sources": "passed",
+            "identifier_constraints_apply_to_any_ranking_and_preserve_hidden_metadata_and_errors": "passed",
+            "lexical_support_binds_aliases_and_only_uses_selected_metadata": "passed",
+            "lexical_support_is_applied_before_top_k_and_still_validates_the_entire_index": "passed",
+            "lexical_support_requires_distinct_non_stop_terms_and_preserves_legacy_identity": "passed",
+            "provider_adapter_binds_tenant_and_rejects_oversize_before_one_attempt": "passed",
+            "semantic_admission_needs_a_live_lane_and_cannot_invent_backend_identity": "passed",
+            "semantic_admission_prevents_lexical_resurrection_without_changing_sources": "passed",
+            "semantic_errors_surface_and_zero_weight_performs_no_service_call": "passed",
+            "stale_or_wrong_model_index_fails_before_query_service_dispatch": "passed",
+            "vector_cutoff_is_explicit_bound_and_does_not_turn_similarity_into_citation_support": "passed"
+          }
+        },
+        "agent_pgvector": {
+          "denominator": 7,
+          "cases": {
+            "pgvector_ann_crosses_legacy_point_limit_with_real_local_evidence": "failed",
+            "pgvector_ann_is_explicit_bounded_and_legacy_json_identity_is_exact": "passed",
+            "pgvector_ann_native_search_management_cas_oid_and_stale_before_embedding": "passed",
+            "pgvector_static_config_and_local_input_checks_do_not_connect_or_embed": "passed",
+            "postgres_bootstrap_requires_preinstalled_extension_and_connect_runs_no_ddl": "passed",
+            "postgres_cancelled_generation_rolls_back_staged_vectors_and_pointer": "passed",
+            "postgres_generation_cas_isolation_local_truth_delete_clear_and_reconciliation": "passed"
+          }
+        },
+        "app_pgvector": {
+          "denominator": 11,
+          "cases": {
+            "ann_tests::ann_configuration_is_identity_bound_and_index_status_remains_cold": "not_run",
+            "ann_tests::app_ann_12001_same_source_build_reuse_publish_and_http_retrieval": "not_run",
+            "ann_tests::app_ann_hnsw_ivfflat_http_and_sql_intents_are_real": "not_run",
+            "ann_tests::app_ann_lost_commit_ack_reconciles_create_and_drop_exactly": "not_run",
+            "ann_tests::app_ann_precommit_disconnect_absence_never_grants_retry": "not_run",
+            "ann_tests::app_ann_sql_lost_commit_ack_keeps_sql_intent_and_reconciles": "not_run",
+            "app_durable_intent_unknown_commit_exact_reconcile_scope_and_aba": "not_run",
+            "app_pgvector_tcp_commit_ack_loss_keeps_pending_and_exact_reconcile": "not_run",
+            "app_pgvector_tcp_precommit_disconnect_keeps_pending_without_publication": "not_run",
+            "app_publication_http_local_truth_known_cas_refusal_and_empty_clear": "not_run",
+            "pgvector_configuration_preview_is_cold_and_rejects_unsupported_combinations": "not_run"
+          }
+        },
+        "app_retrieval": {
+          "denominator": 19,
+          "cases": {
+            "atomic_incremental_generation_reuses_exact_chunks_and_clears_deleted_vectors": "not_run",
+            "automatic_source_update_retains_unknown_and_stops_before_repeated_paid_attempt": "not_run",
+            "changed_document_context_refuses_old_index_before_provider_dispatch_and_rebuilds_explicitly": "not_run",
+            "cleared_known_4096_dimension_restore_rejects_1000_chunks_before_credentials_or_payment": "not_run",
+            "explicit_index_then_hybrid_operator_and_model_share_frozen_binding": "not_run",
+            "explicit_legacy_generation_migration_is_zero_model_and_refuses_stale_or_downgrade": "not_run",
+            "fixed_source_sync_updates_deletes_and_refuses_unowned_or_manually_changed_ids": "not_run",
+            "incremental_legacy_without_snapshot_refuses_before_embedding_dispatch": "not_run",
+            "interrupted_incremental_update_blocks_automatic_repayment_and_abandonment_does_not_refund": "not_run",
+            "live_generation_updates_without_restart_and_stale_query_never_spends": "not_run",
+            "missing_usage_and_restart_keep_reservations_until_cap_blocks_dispatch": "not_run",
+            "native_embedding_index_reserves_before_dispatch_and_retains_unknown_usage": "not_run",
+            "reported_cost_overrun_blocks_future_requests_including_after_restart": "not_run",
+            "semantic_lexical_admission_is_explicit_bounded_and_identity_bound": "not_run",
+            "semantic_lexical_admission_uses_enabled_fields_and_reserves_only_dispatched_queries": "not_run",
+            "separate_cli_processes_cannot_spend_the_same_remaining_reservation": "not_run",
+            "separate_process_generation_migration_and_complete_backup_rollback_preserve_unknown_spend_and_source_audit": "not_run",
+            "timeout_is_not_retried_and_reservation_survives_failed_build": "not_run",
+            "validation_explanation_and_index_auth_do_not_load_credentials_or_dispatch": "not_run"
+          }
+        }
+      }
+    },
+    {
+      "run": "frozen-r3",
+      "source_manifest_sha256": "307eee12e0fe7487e86f7e33089a0a6ce26c7a11daec02455653634656eb5fe0",
+      "summary_sha256": "4c832392e5be6b46d45061879f6e9aa90afa8566078affaf9e3c56ce16c5c310",
+      "log_sha256": "361416445658c21b8238907b162e7df95950f193270969e980b6319fd5dbc9f4",
+      "totals": {
+        "passed": 19,
+        "failed": 3,
+        "ignored": 0,
+        "not_run": 30,
+        "denominator": 52
+      },
+      "suites": {
+        "agent_hybrid": {
+          "denominator": 15,
+          "cases": {
+            "corrupt_vectors_and_unknown_index_versions_are_rejected": "passed",
+            "explicit_document_context_versions_index_but_preserves_exact_citable_bodies": "passed",
+            "explicit_query_prefix_is_versioned_without_touching_document_vectors": "passed",
+            "fusion_uses_ranks_and_rejects_invalid_backend_entries_before_truncation": "passed",
+            "hybrid_can_return_vector_only_evidence_and_verify_unchanged_sources": "passed",
+            "identifier_constraints_apply_to_any_ranking_and_preserve_hidden_metadata_and_errors": "passed",
+            "lexical_support_binds_aliases_and_only_uses_selected_metadata": "passed",
+            "lexical_support_is_applied_before_top_k_and_still_validates_the_entire_index": "passed",
+            "lexical_support_requires_distinct_non_stop_terms_and_preserves_legacy_identity": "passed",
+            "provider_adapter_binds_tenant_and_rejects_oversize_before_one_attempt": "passed",
+            "semantic_admission_needs_a_live_lane_and_cannot_invent_backend_identity": "passed",
+            "semantic_admission_prevents_lexical_resurrection_without_changing_sources": "passed",
+            "semantic_errors_surface_and_zero_weight_performs_no_service_call": "passed",
+            "stale_or_wrong_model_index_fails_before_query_service_dispatch": "passed",
+            "vector_cutoff_is_explicit_bound_and_does_not_turn_similarity_into_citation_support": "passed"
+          }
+        },
+        "agent_pgvector": {
+          "denominator": 7,
+          "cases": {
+            "pgvector_ann_crosses_legacy_point_limit_with_real_local_evidence": "failed",
+            "pgvector_ann_is_explicit_bounded_and_legacy_json_identity_is_exact": "passed",
+            "pgvector_ann_native_search_management_cas_oid_and_stale_before_embedding": "failed",
+            "pgvector_static_config_and_local_input_checks_do_not_connect_or_embed": "passed",
+            "postgres_bootstrap_requires_preinstalled_extension_and_connect_runs_no_ddl": "passed",
+            "postgres_cancelled_generation_rolls_back_staged_vectors_and_pointer": "passed",
+            "postgres_generation_cas_isolation_local_truth_delete_clear_and_reconciliation": "failed"
+          }
+        },
+        "app_pgvector": {
+          "denominator": 11,
+          "cases": {
+            "ann_tests::ann_configuration_is_identity_bound_and_index_status_remains_cold": "not_run",
+            "ann_tests::app_ann_12001_same_source_build_reuse_publish_and_http_retrieval": "not_run",
+            "ann_tests::app_ann_hnsw_ivfflat_http_and_sql_intents_are_real": "not_run",
+            "ann_tests::app_ann_lost_commit_ack_reconciles_create_and_drop_exactly": "not_run",
+            "ann_tests::app_ann_precommit_disconnect_absence_never_grants_retry": "not_run",
+            "ann_tests::app_ann_sql_lost_commit_ack_keeps_sql_intent_and_reconciles": "not_run",
+            "app_durable_intent_unknown_commit_exact_reconcile_scope_and_aba": "not_run",
+            "app_pgvector_tcp_commit_ack_loss_keeps_pending_and_exact_reconcile": "not_run",
+            "app_pgvector_tcp_precommit_disconnect_keeps_pending_without_publication": "not_run",
+            "app_publication_http_local_truth_known_cas_refusal_and_empty_clear": "not_run",
+            "pgvector_configuration_preview_is_cold_and_rejects_unsupported_combinations": "not_run"
+          }
+        },
+        "app_retrieval": {
+          "denominator": 19,
+          "cases": {
+            "atomic_incremental_generation_reuses_exact_chunks_and_clears_deleted_vectors": "not_run",
+            "automatic_source_update_retains_unknown_and_stops_before_repeated_paid_attempt": "not_run",
+            "changed_document_context_refuses_old_index_before_provider_dispatch_and_rebuilds_explicitly": "not_run",
+            "cleared_known_4096_dimension_restore_rejects_1000_chunks_before_credentials_or_payment": "not_run",
+            "explicit_index_then_hybrid_operator_and_model_share_frozen_binding": "not_run",
+            "explicit_legacy_generation_migration_is_zero_model_and_refuses_stale_or_downgrade": "not_run",
+            "fixed_source_sync_updates_deletes_and_refuses_unowned_or_manually_changed_ids": "not_run",
+            "incremental_legacy_without_snapshot_refuses_before_embedding_dispatch": "not_run",
+            "interrupted_incremental_update_blocks_automatic_repayment_and_abandonment_does_not_refund": "not_run",
+            "live_generation_updates_without_restart_and_stale_query_never_spends": "not_run",
+            "missing_usage_and_restart_keep_reservations_until_cap_blocks_dispatch": "not_run",
+            "native_embedding_index_reserves_before_dispatch_and_retains_unknown_usage": "not_run",
+            "reported_cost_overrun_blocks_future_requests_including_after_restart": "not_run",
+            "semantic_lexical_admission_is_explicit_bounded_and_identity_bound": "not_run",
+            "semantic_lexical_admission_uses_enabled_fields_and_reserves_only_dispatched_queries": "not_run",
+            "separate_cli_processes_cannot_spend_the_same_remaining_reservation": "not_run",
+            "separate_process_generation_migration_and_complete_backup_rollback_preserve_unknown_spend_and_source_audit": "not_run",
+            "timeout_is_not_retried_and_reservation_survives_failed_build": "not_run",
+            "validation_explanation_and_index_auth_do_not_load_credentials_or_dispatch": "not_run"
+          }
+        }
+      }
+    },
+    {
+      "run": "frozen-r4",
+      "source_manifest_sha256": "e5940c7f045612affc924172539e755e053985179d841567973ed5c922b6c789",
+      "summary_sha256": "49c674586a694cdb1871f80f06a8beb6d8fa63d80c8e3c2da5e078b427a060f8",
+      "log_sha256": "6d5730c3614bcde92db1ce208a7dd326cc6ad3848e1cda8f447f79e805e1b70b",
+      "totals": {
+        "passed": 21,
+        "failed": 1,
+        "ignored": 0,
+        "not_run": 30,
+        "denominator": 52
+      },
+      "suites": {
+        "agent_hybrid": {
+          "denominator": 15,
+          "cases": {
+            "corrupt_vectors_and_unknown_index_versions_are_rejected": "passed",
+            "explicit_document_context_versions_index_but_preserves_exact_citable_bodies": "passed",
+            "explicit_query_prefix_is_versioned_without_touching_document_vectors": "passed",
+            "fusion_uses_ranks_and_rejects_invalid_backend_entries_before_truncation": "passed",
+            "hybrid_can_return_vector_only_evidence_and_verify_unchanged_sources": "passed",
+            "identifier_constraints_apply_to_any_ranking_and_preserve_hidden_metadata_and_errors": "passed",
+            "lexical_support_binds_aliases_and_only_uses_selected_metadata": "passed",
+            "lexical_support_is_applied_before_top_k_and_still_validates_the_entire_index": "passed",
+            "lexical_support_requires_distinct_non_stop_terms_and_preserves_legacy_identity": "passed",
+            "provider_adapter_binds_tenant_and_rejects_oversize_before_one_attempt": "passed",
+            "semantic_admission_needs_a_live_lane_and_cannot_invent_backend_identity": "passed",
+            "semantic_admission_prevents_lexical_resurrection_without_changing_sources": "passed",
+            "semantic_errors_surface_and_zero_weight_performs_no_service_call": "passed",
+            "stale_or_wrong_model_index_fails_before_query_service_dispatch": "passed",
+            "vector_cutoff_is_explicit_bound_and_does_not_turn_similarity_into_citation_support": "passed"
+          }
+        },
+        "agent_pgvector": {
+          "denominator": 7,
+          "cases": {
+            "pgvector_ann_crosses_legacy_point_limit_with_real_local_evidence": "passed",
+            "pgvector_ann_is_explicit_bounded_and_legacy_json_identity_is_exact": "passed",
+            "pgvector_ann_native_search_management_cas_oid_and_stale_before_embedding": "failed",
+            "pgvector_static_config_and_local_input_checks_do_not_connect_or_embed": "passed",
+            "postgres_bootstrap_requires_preinstalled_extension_and_connect_runs_no_ddl": "passed",
+            "postgres_cancelled_generation_rolls_back_staged_vectors_and_pointer": "passed",
+            "postgres_generation_cas_isolation_local_truth_delete_clear_and_reconciliation": "passed"
+          }
+        },
+        "app_pgvector": {
+          "denominator": 11,
+          "cases": {
+            "ann_tests::ann_configuration_is_identity_bound_and_index_status_remains_cold": "not_run",
+            "ann_tests::app_ann_12001_same_source_build_reuse_publish_and_http_retrieval": "not_run",
+            "ann_tests::app_ann_hnsw_ivfflat_http_and_sql_intents_are_real": "not_run",
+            "ann_tests::app_ann_lost_commit_ack_reconciles_create_and_drop_exactly": "not_run",
+            "ann_tests::app_ann_precommit_disconnect_absence_never_grants_retry": "not_run",
+            "ann_tests::app_ann_sql_lost_commit_ack_keeps_sql_intent_and_reconciles": "not_run",
+            "app_durable_intent_unknown_commit_exact_reconcile_scope_and_aba": "not_run",
+            "app_pgvector_tcp_commit_ack_loss_keeps_pending_and_exact_reconcile": "not_run",
+            "app_pgvector_tcp_precommit_disconnect_keeps_pending_without_publication": "not_run",
+            "app_publication_http_local_truth_known_cas_refusal_and_empty_clear": "not_run",
+            "pgvector_configuration_preview_is_cold_and_rejects_unsupported_combinations": "not_run"
+          }
+        },
+        "app_retrieval": {
+          "denominator": 19,
+          "cases": {
+            "atomic_incremental_generation_reuses_exact_chunks_and_clears_deleted_vectors": "not_run",
+            "automatic_source_update_retains_unknown_and_stops_before_repeated_paid_attempt": "not_run",
+            "changed_document_context_refuses_old_index_before_provider_dispatch_and_rebuilds_explicitly": "not_run",
+            "cleared_known_4096_dimension_restore_rejects_1000_chunks_before_credentials_or_payment": "not_run",
+            "explicit_index_then_hybrid_operator_and_model_share_frozen_binding": "not_run",
+            "explicit_legacy_generation_migration_is_zero_model_and_refuses_stale_or_downgrade": "not_run",
+            "fixed_source_sync_updates_deletes_and_refuses_unowned_or_manually_changed_ids": "not_run",
+            "incremental_legacy_without_snapshot_refuses_before_embedding_dispatch": "not_run",
+            "interrupted_incremental_update_blocks_automatic_repayment_and_abandonment_does_not_refund": "not_run",
+            "live_generation_updates_without_restart_and_stale_query_never_spends": "not_run",
+            "missing_usage_and_restart_keep_reservations_until_cap_blocks_dispatch": "not_run",
+            "native_embedding_index_reserves_before_dispatch_and_retains_unknown_usage": "not_run",
+            "reported_cost_overrun_blocks_future_requests_including_after_restart": "not_run",
+            "semantic_lexical_admission_is_explicit_bounded_and_identity_bound": "not_run",
+            "semantic_lexical_admission_uses_enabled_fields_and_reserves_only_dispatched_queries": "not_run",
+            "separate_cli_processes_cannot_spend_the_same_remaining_reservation": "not_run",
+            "separate_process_generation_migration_and_complete_backup_rollback_preserve_unknown_spend_and_source_audit": "not_run",
+            "timeout_is_not_retried_and_reservation_survives_failed_build": "not_run",
+            "validation_explanation_and_index_auth_do_not_load_credentials_or_dispatch": "not_run"
+          }
+        }
+      }
+    }
+  ],
+  "historical_sparse_recall_probe": {
+    "run": "frozen-r2",
+    "status": "failed_not_rewritten",
+    "points": 12001,
+    "distribution": "one alpha [1,0], 12000 identical orthogonal beta [0,1]",
+    "exact_positive_count": 1,
+    "observed_ann_candidates": 5,
+    "all_ann_candidates_matched_namespace_and_index": true,
+    "all_ann_candidate_scores": 0,
+    "expected_ann_index_selected_by_explain_analyze": true,
+    "sdk_positive_only_result": "empty; local ID validation passed",
+    "diagnosis": "Actual approximate sparse-neighbor miss, not generation/scope/SQL-plan mismatch. New uniform input passing does not repair or certify the old sparse case.",
+    "hidden_exact_fallback": false,
+    "ef_changed_to_hide_failure": false,
+    "private_plan_sha256": "dec60431f5dc3fbdd26fa7ee1aaa162ae343d3a225a1b1feaef71b9d040fd4e4",
+    "private_counts_sha256": "9ff1a490a69b0ac3094d7b47ed35fcaa5b23a67a25b4082a1d547b9c6ecc80d0"
+  },
+  "historical_resource_and_fixture_failures": {
+    "frozen_r3": [
+      "parallel index maintenance exceeded default64MiB Docker shared memory",
+      "two legacy alpha queries accidentally changed by test-only broad replacement; restored verbatim"
+    ],
+    "frozen_r4": [
+      "product CREATE transaction-local serial maintenance fixed resource use; raw malicious OID replacement fixture still hit shared-memory resource error"
+    ],
+    "frozen_r5_fix": "Only the OID-replacement fixture now also uses its own SET LOCAL max_parallel_maintenance_workers=0 transaction; OID/refusal assertions unchanged",
+    "product_create_resource_contract": "CREATE fixes max_parallel_maintenance_workers=0 only inside that transaction; no daemon/database global setting or shm enlargement",
+    "postgres_private_error_log_sha256": "485aa300f30e300667f8a372b3041458b74cf2c7f7ad54a4551285fbd5d32e3c",
+    "development_r1": {
+      "observed_sdk_passed": 5,
+      "observed_sdk_failed": 1,
+      "observed_sdk_denominator": 6,
+      "app_phase": "not_run_after_sdk_failure; remaining count not inferred from unfrozen partial log",
+      "cause": "Small query planner chose PK+sort; ANN candidate subquery and outer scoped filter were made explicit",
+      "log_sha256": "727e98826284744053f0aa765d2a0604dd05e15c0ac14d257921cb7dd22ab15a"
+    },
+    "development_r2": {
+      "observed_sdk_passed": 6,
+      "observed_sdk_failed": 0,
+      "observed_app_passed": 7,
+      "observed_app_failed": 2,
+      "observed_app_denominator": 9,
+      "cause": "Existing TCP tests required private WIRE_RECEIPTS directory; failures kept, required input provided in new frozen runs",
+      "log_sha256": "665c46bab298914c0e9ec509c826070cd057317c7cc226fbf99ede5ce3f09e78"
+    }
+  },
+  "fixture": {
+    "postgres_version": "16.15",
+    "pgvector_version": "0.8.7",
+    "container_id": "96476c2eb1245062fd752c190c3e798a3c14d887909995b41c4d2981edd1ab0c",
+    "owner_label": "taskloom.acceptance=four-area-20261129",
+    "actual_bind": "127.0.0.1:49197",
+    "new_owned_database": "taskloom_ann_aac7a069ed6f486397bc524c18ab0f5f",
+    "old_databases_modified": false,
+    "extension_installed_explicitly_in_new_database": true,
+    "shared_container_left_running_for_other_authorized_agents": true,
+    "private_credentials_published": false,
+    "cloud_model_requests": 0
+  },
+  "limitations": [
+    "Two-dimensional synthetic native coordinates; no real model/retrieval-quality or blind benchmark.",
+    "100k is an explicit configuration maximum, not tested high-dimensional capacity;4M values and file bounds still dominate.",
+    "ANN may miss neighbors or return fewer positive hits; historical sparse miss remains visible.",
+    "Same-host local PG integration, not production throughput/latency/SLO, cloud PG/TLS or HA certification.",
+    "Only cosine metric currently accepted; no inner-product/L2 equivalence claim.",
+    "Trusted database/filesystem and host-only management; target binding does not replace database ACL/RLS or publisher signatures.",
+    "Private output includes credentials, raw wire/logs and local state; only this reviewed status/hash receipt is public."
+  ]
+}

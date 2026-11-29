@@ -1,6 +1,10 @@
 //! Trusted host publication with durable intent before remote SQL commit.
 use super::*;
 use rag::{PgvectorActive, PgvectorClient, PgvectorConfig, PgvectorPublishReceipt};
+mod ann_management;
+pub use ann_management::{
+    manage_pgvector_ann, pgvector_ann_inspect, pgvector_ann_status, reconcile_pgvector_ann,
+};
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

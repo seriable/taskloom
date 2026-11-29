@@ -6,7 +6,7 @@ mod diagnostics;
 mod identity;
 pub use diagnostics::{
     LeaseDatabaseObservation, LeaseFailureClass, LeaseObservedState, LeaseRenewalObservation,
-    SqlLeaseDiagnostics,
+    RenewalSample, RenewalStep, SqlLeaseDiagnostics,
 };
 mod knowledge;
 mod objects;
@@ -556,11 +556,15 @@ impl SqlDatabase {
         let weak = Arc::downgrade(lease);
         let period = self.0.options.lease_duration / 3;
         let spawned_at = std::time::Instant::now();
+        // Anchor the first tick before spawning. A delayed first poll must
+        // catch up while the existing lease is still live, rather than add
+        // another full period to that already elapsed scheduling delay.
+        let first_tick = tokio::time::Instant::now() + period;
         let initial_observations = Arc::clone(&lease.observations);
         let task = tokio::spawn(async move {
             initial_observations.task_started(spawned_at.elapsed());
             drop(initial_observations); // An observer must never retain its owner.
-            let mut timer = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
+            let mut timer = tokio::time::interval_at(first_tick, period);
             timer.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
                 let scheduled = timer.tick().await;

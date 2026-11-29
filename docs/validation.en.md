@@ -5,6 +5,36 @@
 Each result belongs to the source candidate, tools, inputs and environment named
 in its receipt. Later documentation changes do not relabel earlier executions.
 
+The [current increment](framework-local-followup.en.md) passed 623 Windows tests
+and a complete unchanged-binary Linux retest passed 626, with 56 ignored on each.
+The initial Linux command's two lease failures remain unattributed. New test-only
+diagnostics passed separately on both platforms; Rust 1.86 checks passed too.
+The [new receipt](acceptance/framework-local-followup-20261129.json) keeps all scopes
+separate. The table below retains the earlier candidates' results.
+
+The latest [source9 package receipt](acceptance/source-package-local-20261129-v9.json)
+also records actual Rust 1.86 rebuilds on Windows/Linux, 31 installation/offline
+business steps per platform and verification of all 726 source files, including
+the later fixture-helper fix and tests. The source8 receipt remains historical.
+The same 159 production inputs also passed [strict public API rustdoc](acceptance/source8-rustdoc-local-20261129-v1.json)
+with all features and `-D warnings`; that command did not execute doctests.
+An independent [source8 public CLI campaign](acceptance/source8-public-cli-local-20261129-v2.json)
+completed 3600.002 seconds with 720/720 jobs once, zero failures, scoped project
+catalogs/overviews and all six processes within prior resource bounds. Observed
+running/open peaks were one per project; this local offline load is not a production SLO.
+Current production inputs also passed a separate same-schema common-profile
+worker rolling/rollback run: global 3/3, SQLite/PostgreSQL 13/13 each, actual
+old/new Rust1.95 ELFs and unchanged unknown-state/refusal gates. See its
+[independent receipt](acceptance/source8-rolling-local-20261129-v1.json).
+Current-source historical SQL migration and complete-backup rollback also passed
+four critical scenarios after actual Windows Rust1.99 schema1/2/3 rebuilds.
+Schema1 quota remains unsupported on both backends and all targets remain closed;
+see the [independent receipt](acceptance/source8-history-local-20261129-v1.json).
+The current CLI also passed 7/7 TCP/capacity controls after a fresh paired rolling
+prerequisite: 16 healthy jobs once and one separate safe stop after actual epoch1→2,
+with zero business completions or redispatch for that fault sample. See the
+[independent receipt](acceptance/source8-network-local-20261129-v1.json).
+
 | Scope | Recorded result | Reproduction and details |
 | --- | --- | --- |
 | Windows full Rust regression | 601 passed, 0 failed, 42 ignored | [Follow-up (Chinese)](four-area-followup.md) |
@@ -54,7 +84,9 @@ or model requests. Independent ratings follow the [human-review process (Chinese
 
 These JSON links are intended for download and programmatic inspection:
 
-- [Source-package acceptance JSON](acceptance/source-package-local-20261129-v7.json?raw=1).
+- [Latest source9 package acceptance JSON](acceptance/source-package-local-20261129-v9.json?raw=1).
+- [Earlier source8 package acceptance JSON](acceptance/source-package-local-20261129-v8.json?raw=1).
+- [Earlier source7 package acceptance JSON](acceptance/source-package-local-20261129-v7.json?raw=1).
 - [Local follow-up JSON](acceptance/four-area-followup-local-20261129.json?raw=1).
 - [Linux native comparison JSON](acceptance/rust-evaluation-profile-v2-linux-20261129.json?raw=1).
 - [Kubernetes acceptance JSON](acceptance/kubernetes-local-cli-20261129-v1.json?raw=1).

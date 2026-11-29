@@ -7,7 +7,18 @@ tool permissions, approvals, durable recovery and source citations.
 
 **[中文](README.md) | English**
 
+`main` contains ongoing early source-preview development. See the
+[current update notes](docs/source-preview-20261130.en.md) for validation and
+upgrade limits. Independent human review is deferred; real cloud/organization
+identity, physical multi-host and long-term production acceptance remain open.
+
 Browse the [documentation index](docs/README.en.md) for English guides and clearly marked Chinese-only references.
+
+The [current local follow-up](docs/framework-local-followup.en.md) adds encrypted shared
+browser sessions, explicit refresh, HNSW/IVFFlat and a project console. Windows passed
+623 tests and a complete identical-binary Linux retest passed 626, with 56 ignored
+on each. Initial Linux lease failures remain unattributed. The known-case Qwen
+regression passed 8/8; this is not an unseen or cross-framework ranking.
 
 Start with the [runnable templates (Chinese)](docs/starter-projects.md) for ingestion, retrieval,
 cited reports, exact approval and a business write. Optional capabilities include
@@ -426,6 +437,16 @@ The [validation summary](docs/validation.en.md)
 also records Linux Rust 1.86 core-library tests (64 passed), the all-feature/all-target
 compiler check, and the source6 one-hour offline run: 720/720 jobs completed once,
 zero failures. The single-host workload does not establish production SLOs.
+
+The latest source9 package was rebuilt with Rust 1.86 on Windows and Linux,
+with 31 installation/offline business commands per platform and all 726 source
+files verified. See the [source-bound installation receipt](docs/acceptance/source-package-local-20261129-v9.json).
+This private candidate has not been published; older operational results retain
+their original source identity.
+The same production inputs also completed a separate public CLI one-hour run:
+720/720 jobs once, zero failures, scoped project catalogs and six processes within
+prior resource bounds. See the [operational receipt](docs/acceptance/source8-public-cli-local-20261129-v2.json).
+The local offline workload does not establish saturation capacity or production SLOs.
 
 ## License
 

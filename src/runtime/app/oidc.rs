@@ -8,7 +8,10 @@ use base64::Engine;
 use jsonwebtoken::{decode, decode_header, Algorithm, DecodingKey, Validation};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::{Arc, RwLock},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum OidcAlgorithm {
@@ -59,6 +62,11 @@ impl std::fmt::Debug for OidcPolicy {
 #[derive(Clone)]
 pub struct OidcVerifier {
     policy: OidcPolicy,
+    keys: Arc<RwLock<ApprovedKeys>>,
+}
+struct ApprovedKeys {
+    revision: u64,
+    jwks: Value,
     keys: BTreeMap<String, DecodingKey>,
 }
 impl std::fmt::Debug for OidcVerifier {
@@ -198,7 +206,49 @@ impl OidcVerifier {
                 return Err(invalid());
             }
         }
-        Ok(Self { policy, keys })
+        Ok(Self {
+            keys: Arc::new(RwLock::new(ApprovedKeys {
+                revision: 0,
+                jwks: policy.jwks.clone(),
+                keys,
+            })),
+            policy,
+        })
+    }
+    /// Trusted host action only. A token or metadata URL cannot supply keys.
+    /// Issuer, audience, algorithm, bindings and revocations remain fixed.
+    pub fn approve_jwks(&self, expected_revision: u64, jwks: Value) -> Result<u64, RuntimeError> {
+        let candidate = self.with_jwks(jwks.clone())?;
+        let mut approved = self.keys.write().map_err(|_| invalid())?;
+        if approved.revision != expected_revision {
+            return Err(RuntimeError::Conflict(
+                "OIDC approved-key revision changed".into(),
+            ));
+        }
+        let candidate = candidate.keys.read().map_err(|_| invalid())?;
+        approved.revision = approved.revision.checked_add(1).ok_or_else(invalid)?;
+        approved.jwks = jwks;
+        approved.keys = candidate.keys.clone();
+        Ok(approved.revision)
+    }
+    pub fn approved_jwks(&self) -> Result<(u64, Value), RuntimeError> {
+        let approved = self.keys.read().map_err(|_| invalid())?;
+        Ok((approved.revision, approved.jwks.clone()))
+    }
+    pub(crate) fn with_jwks(&self, jwks: Value) -> Result<Self, RuntimeError> {
+        let mut policy = self.policy.clone();
+        policy.jwks = jwks;
+        Self::new(policy)
+    }
+    pub(crate) fn trust_binding(&self) -> Result<String, RuntimeError> {
+        crate::runtime::state::fingerprint(&(
+            &self.policy.issuer,
+            &self.policy.audience,
+            self.policy.algorithm,
+            &self.policy.bindings,
+            &self.policy.revoked_jti,
+            self.policy.max_token_lifetime_seconds,
+        ))
     }
     /// Signature, issuer, audience, timing and key selection are checked on
     /// every call. The signed token can never choose a URL or a local role.
@@ -236,7 +286,8 @@ impl OidcVerifier {
             .as_deref()
             .filter(|kid| bounded(kid, 128))
             .ok_or_else(denied)?;
-        let key = self.keys.get(kid).ok_or_else(denied)?;
+        let approved = self.keys.read().map_err(|_| denied())?;
+        let key = approved.keys.get(kid).ok_or_else(denied)?;
         let mut validation = Validation::new(self.policy.algorithm.algorithm());
         validation.leeway = 0;
         validation.validate_nbf = true;
@@ -347,6 +398,58 @@ impl OidcVerifier {
             .user;
         let actor = store.authenticate_oidc_subject(&subject, user).await?;
         Ok((actor, subject.expires_ms))
+    }
+    /// Refresh is a separate explicit browser operation. It may omit nonce,
+    /// but a present nonce must match and the verified subject cannot change.
+    pub(crate) async fn authenticate_refresh(
+        &self,
+        store: &SqlIdentityStore,
+        bearer: &str,
+        expected_subject: &str,
+        expected_nonce: &str,
+    ) -> Result<(AuthenticatedActor, i64), RuntimeError> {
+        use sha2::Digest;
+        let subject = self.verify(bearer)?;
+        if subject.subject != expected_subject
+            || decode_header(bearer)
+                .map_err(|_| denied())?
+                .typ
+                .as_deref()
+                .is_some_and(|typ| typ != "JWT")
+            || subject.multiple_audiences
+                && subject.authorized_party.as_deref() != Some(self.audience())
+            || subject
+                .authorized_party
+                .as_deref()
+                .is_some_and(|party| party != self.audience())
+        {
+            return Err(denied());
+        }
+        if let Some(nonce) = &subject.nonce {
+            let actual = sha2::Sha256::digest(nonce.as_bytes());
+            let expected = sha2::Sha256::digest(expected_nonce.as_bytes());
+            if nonce.len() > 512
+                || expected_nonce.is_empty()
+                || actual
+                    .iter()
+                    .zip(expected)
+                    .fold(0u8, |n, (a, b)| n | (*a ^ b))
+                    != 0
+            {
+                return Err(denied());
+            }
+        }
+        let user = &self
+            .policy
+            .bindings
+            .iter()
+            .find(|binding| binding.subject == subject.subject && binding.issuer == subject.issuer)
+            .ok_or_else(denied)?
+            .user;
+        Ok((
+            store.authenticate_oidc_subject(&subject, user).await?,
+            subject.expires_ms,
+        ))
     }
 }
 fn bounded(value: &str, max: usize) -> bool {

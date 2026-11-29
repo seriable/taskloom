@@ -3,7 +3,7 @@
 本文保留第一包 API bearer 验证的实现和验收边界。后续已加入独立、显式配置的
 [浏览器 authorization-code / PKCE 登录](login-service.md)，包括 callback、
 nonce、session cookie 与 CSRF；下文“本包未提供”指第一包本身。真实外部
-IdP、TLS、多节点会话及自动 key rotation 仍不能从本地夹具推导完成。
+IdP、TLS 及自动 key rotation 仍不能从本地夹具推导完成；共享 SQL 会话及人工审核 CAS 已有独立本地验收。
 
 `oidc` 是可选 feature，默认最小库不启用。验证使用
 `jsonwebtoken = 9.3.1` 的签名实现，关闭 PEM/simple_asn1 默认依赖，不手写
@@ -63,10 +63,21 @@ JWT 里的旧 role 声明覆盖它。
 
 ## 轮换与撤销
 
-公钥和撤销列表是冻结的宿主配置，轮换需要构造并显式替换 verifier；不从
-未知 `kid` 自动刷新。先加载经过审阅的新旧公钥快照、随后撤下旧 key 的
-部署策略由宿主决定。自动 watcher、跨节点原子更新和远程 IdP key rotation
-时效尚未提供验收。
+issuer、audience、算法、subject bindings 和 jti 撤销策略保持固定。
+宿主通过 `approved_jwks()` 获取 `(revision,snapshot)`，人工审阅新 JWKS 后
+调用 `approve_jwks(expected_revision,snapshot)`。只有预期 revision 匹配才
+发布；同一 verifier 的 Arc/Clone 共享新 map。错误 revision、不符合固定
+算法或含 URL/私钥字段的 JWKS 均拒绝。此操作仅更换公钥，不能改变 issuer、
+audience 或扩大 subject bindings；未知 `kid` 不触发网络请求。
+
+API bearer 的跨进程发布由宿主协调，没有公开 HTTP 管理端点。浏览器共享模式
+使用 `BrowserLogin::shared_sessions()` 提供的宿主 handle，经
+`SqlBrowserSessionStore::approve_jwks(base_verifier,expected_revision,snapshot)`
+在 SQL aggregate 中 CAS 发布 AEAD 保护的审核快照。其他副本/重建 store 在
+下一次 code exchange/refresh 使用它；不会自动更新独立 API bearer verifier，
+也不撤销已经签发的本地 token。固定信任策略改变会绑定不同 catalog，不能
+通过 key approval 扩大原授权。新旧 key 交叠和撤下旧 key 的时序由宿主控制；
+没有 discovery、metadata、后台 watcher 或自动网络轮换。
 
 本地 `tlm_` token 的 revoke API 管理本地 token；**不会声称撤销外部 JWT**。
 外部 JWT 可通过显式 jti denylist/撤下公钥、或立即 SQL disabled user/移除
@@ -89,6 +100,8 @@ header URL、恶意/私钥 JWKS、显式公钥轮换、jti 撤销；真实 SQLit
 cargo test --locked --all-features --test app_oidc --test app_multiuser --test app_private_memory
 ```
 
-本包不接受为完整企业 SSO、IdP 互操作、RS256 全厂商兼容、滚动 key 更新、
-PKCE callback 或生产审计认证。后续需要真实 IdP 与浏览器闭环，以及多节点
-配置轮换/撤销验收；这些不能从本地签名 fixture 推导通过。
+`tests/app_oidc.rs` 另验证宿主审核 CAS、新 key 生效/旧 key 拒绝、过时 revision
+不覆盖快照和 issuer 固定。跨副本浏览器 callback/refresh/撤销与 SQL key
+publication 的验收见 [登录服务](login-service.md)。这些不能推导全部企业 SSO、
+IdP/RS256 全厂商兼容或生产审计认证；目标 IdP、TLS、真实浏览器和外部轮换时效
+须部署方单独验收。

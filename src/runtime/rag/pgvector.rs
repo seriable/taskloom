@@ -12,6 +12,12 @@ use sqlx::{
 };
 use std::{collections::BTreeSet, str::FromStr, sync::Arc, time::Duration};
 
+mod ann;
+pub use ann::{
+    PgvectorAnnChange, PgvectorAnnConfig, PgvectorAnnInspection, PgvectorAnnMetric,
+    PgvectorAnnOperation, PgvectorAnnPlan,
+};
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct PgvectorConfig {
@@ -22,6 +28,9 @@ pub struct PgvectorConfig {
     pub max_connections: u32,
     pub max_points: usize,
     pub max_dimensions: usize,
+    /// Explicit approximate search. Omitted preserves the exact v1 identity.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ann: Option<PgvectorAnnConfig>,
 }
 impl PgvectorConfig {
     pub fn validate(&self) -> Result<(), RuntimeError> {
@@ -40,12 +49,15 @@ impl PgvectorConfig {
             || self.index_name.chars().any(char::is_control)
             || !(100..=120000).contains(&self.timeout_ms)
             || !(1..=16).contains(&self.max_connections)
-            || !(1..=10000).contains(&self.max_points)
+            || !(1..=if self.ann.is_some() { 100_000 } else { 10_000 }).contains(&self.max_points)
             || !(1..=4096).contains(&self.max_dimensions)
         {
             return Err(invalid(
                 "invalid fixed pgvector source, scope or resource bounds",
             ));
+        }
+        if let Some(ann) = &self.ann {
+            ann.validate()?;
         }
         Ok(())
     }
@@ -172,6 +184,7 @@ impl PgvectorClient {
                 "CREATE TABLE IF NOT EXISTS public.taskloom_pgvector_generations(namespace TEXT NOT NULL,index_name TEXT NOT NULL,binding TEXT NOT NULL,version INTEGER NOT NULL,target_binding TEXT NOT NULL,corpus_binding TEXT NOT NULL,index_binding TEXT,model_identity TEXT NOT NULL,dimensions INTEGER NOT NULL,points INTEGER NOT NULL,PRIMARY KEY(namespace,index_name,binding))",
                 "CREATE TABLE IF NOT EXISTS public.taskloom_pgvector_points(namespace TEXT NOT NULL,index_name TEXT NOT NULL,generation_binding TEXT NOT NULL,chunk_id TEXT NOT NULL,embedding public.vector NOT NULL,PRIMARY KEY(namespace,index_name,generation_binding,chunk_id),FOREIGN KEY(namespace,index_name,generation_binding) REFERENCES public.taskloom_pgvector_generations(namespace,index_name,binding) ON DELETE CASCADE)",
                 "CREATE TABLE IF NOT EXISTS public.taskloom_pgvector_active(namespace TEXT NOT NULL,index_name TEXT NOT NULL,version INTEGER NOT NULL,target_binding TEXT NOT NULL,revision BIGINT NOT NULL,generation_binding TEXT,PRIMARY KEY(namespace,index_name),FOREIGN KEY(namespace,index_name,generation_binding) REFERENCES public.taskloom_pgvector_generations(namespace,index_name,binding))",
+                ann::SCHEMA,
             ] { sqlx::query(statement).execute(&mut *tx).await.map_err(database_error)?; }
             tx.commit().await.map_err(database_error)
         };
@@ -202,8 +215,16 @@ impl PgvectorClient {
         let (index_binding, dimensions) = match index {
             Some(index) => {
                 index.validate(snapshot, model)?;
+                if index.version >= 3 && self.config.ann.is_none() {
+                    return Err(invalid("explicit ANN local index format cannot be adopted by an exact pgvector target"));
+                }
                 if index.dimensions > self.config.max_dimensions {
                     return Err(invalid("pgvector index dimensions exceed configured limit"));
+                }
+                if self.config.ann.is_some() && index.dimensions > 2000 {
+                    return Err(invalid(
+                        "pgvector ANN vector dimensions must not exceed 2000",
+                    ));
                 }
                 (Some(fingerprint(index)?), index.dimensions)
             }
@@ -414,6 +435,14 @@ impl PgvectorClient {
                 "pgvector active generation changed; stale reader refused".into(),
             ));
         }
+        if self.config.ann.is_some() && expected.points != 0 {
+            let plan = self.ann_plan(expected)?;
+            if !self.inspect_ann(&plan).await?.present {
+                return Err(invalid(
+                    "pgvector ANN index must be explicitly created before embedding",
+                ));
+            }
+        }
         Ok(())
     }
     /// Resolve a lost commit ACK by exact read-back. This never publishes,
@@ -473,7 +502,13 @@ impl PgvectorClient {
                     "pgvector active generation changed before query".into(),
                 ));
             }
-            let rows=sqlx::query("SELECT chunk_id,1.0-(embedding OPERATOR(public.<=>) $1::public.vector) AS score FROM public.taskloom_pgvector_points WHERE namespace=$2 AND index_name=$3 AND generation_binding=$4 ORDER BY embedding OPERATOR(public.<=>) $1::public.vector,chunk_id LIMIT $5").bind(vector).bind(&self.config.namespace).bind(&self.config.index_name).bind(&expected.generation_binding).bind(top_k as i64).fetch_all(&mut *tx).await.map_err(database_error)?;
+            let rows = if self.config.ann.is_some() {
+                self.ann_search(&mut tx, expected, vector, top_k).await?
+            } else {
+                // An opt-in ANN index for another reader must never silently
+                // turn the default exact contract into approximate search.
+                sqlx::query("SELECT chunk_id,1.0-(embedding OPERATOR(public.<=>) $1::public.vector) AS score FROM public.taskloom_pgvector_points WHERE namespace=$2 AND index_name=$3 AND generation_binding=$4 ORDER BY (embedding OPERATOR(public.<=>) $1::public.vector)+0.0,chunk_id LIMIT $5").bind(vector).bind(&self.config.namespace).bind(&self.config.index_name).bind(&expected.generation_binding).bind(top_k as i64).fetch_all(&mut *tx).await.map_err(database_error)?
+            };
             let ids = snapshot
                 .chunks
                 .iter()

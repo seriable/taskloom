@@ -309,6 +309,69 @@ impl SqlIdentityStore {
         })
         .await
     }
+    /// Internal browser rotation: recheck the old local grant and enabled user
+    /// in the same catalog transaction as revocation/issuance. This does not
+    /// claim atomicity with the separate encrypted browser-session record.
+    #[cfg(all(feature = "oidc", feature = "app"))]
+    pub(crate) async fn issue_browser_token(
+        &self,
+        user: &str,
+        expires_ms: i64,
+        previous: Option<(&str, &str)>,
+    ) -> Result<IssuedToken, RuntimeError> {
+        identity(user)?;
+        let id = uuid::Uuid::new_v4().to_string();
+        let bearer = ApiToken(format!(
+            "tlm_{}{}",
+            uuid::Uuid::new_v4().simple(),
+            uuid::Uuid::new_v4().simple()
+        ));
+        let digest = hex::encode(Sha256::digest(bearer.as_str().as_bytes()));
+        let prior = previous.map(|(id, digest)| (id.to_owned(), digest.to_owned()));
+        self.update("oidc-browser-login", "issue_token", &id, |catalog, now| {
+            if expires_ms <= now
+                || expires_ms.saturating_sub(now) > 86_400_000
+                || !catalog.users.get(user).is_some_and(|u| u.enabled)
+            {
+                return Err(denied());
+            }
+            if let Some((old_id, old_digest)) = &prior {
+                let old = catalog
+                    .tokens
+                    .get_mut(old_id)
+                    .filter(|t| t.user == user && !t.revoked)
+                    .ok_or_else(denied)?;
+                if old.digest.len() != old_digest.len()
+                    || old
+                        .digest
+                        .bytes()
+                        .zip(old_digest.bytes())
+                        .fold(0u8, |n, (a, b)| n | (a ^ b))
+                        != 0
+                {
+                    return Err(denied());
+                }
+                old.revoked = true;
+            }
+            catalog.tokens.insert(
+                id.clone(),
+                ServiceTokenRecord {
+                    id: id.clone(),
+                    user: user.into(),
+                    digest,
+                    expires_ms,
+                    revoked: false,
+                },
+            );
+            Ok(())
+        })
+        .await?;
+        Ok(IssuedToken {
+            id,
+            bearer,
+            expires_ms,
+        })
+    }
     async fn checked_snapshot(&self) -> Result<(IdentitySnapshot, i64), RuntimeError> {
         // Read catalog first, then database time. Expiry cannot be extended by
         // a slow read or a worker's incorrect local clock.

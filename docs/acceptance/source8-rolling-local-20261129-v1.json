@@ -1,0 +1,161 @@
+{
+  "format": "taskloom-source8-same-schema-rolling-v1",
+  "date": "2026-11-29",
+  "status": "passed",
+  "goal_complete": false,
+  "scope": "Current production input bytes, Linux same-schema common-profile worker rolling and rollback; not production or control-plane certification",
+  "source": {
+    "equivalent_package_candidate_commit": "d52acc83df9822db4529395f01419957513c97c9",
+    "equivalence": "All 159 production file bytes match source8 and the full regression snapshot; actual build uses the captured regression source directory, not the whole candidate Git checkout",
+    "production_input_count": 159,
+    "production_reference": "framework-local-followup-20261129.json#/source/production_file_sha256",
+    "operational_fault_test_source_sha256": "b073c7f43d9595c59c20d8481893dcfb6d2bb8934b1b5d48bef2b3f460f33834",
+    "operational_scripts_sha256": {
+      "rolling_rehearsal.py": "fbd708a812623fa22775c1caef48425b13e8d07b1a889fee5db8c508f87d9dbd",
+      "binary_witness.py": "cf96f5ee79a425aecf9cb7b12e4571aa39d1d5cbc67a5f876d55fb63eb660b58",
+      "archive_binary.py": "9fb9e66ad55166c36b703a28c7ddb1303df563d96ce5570b38720dfb0e53eaaf"
+    }
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+  },
+  "old": {
+    "commit": "0ae4bca0b5e85ca052f419a8fe0de0560c23fac3",
+    "tree": "74550fb42b32b500bb7fb42a95fe81ef7f61b18b",
+    "archive_sha256": "4ab7ce33c4ac96eb8c415555bb6a06e3ed941fa50db1870fe825025eaaad0c4d",
+    "lock_sha256": "2efee6e165876bd651002fe1d7c7ae4037f7fbc4ed89a3f37356c0c03f8f2be4",
+    "witness_sha256": "dfb79bc2fb57e1df3822b99db647ec48437cd4aa934edbbdee993476e40d5d89",
+    "binary_sha256": "e7570eacc3eb2ba27a697d5051a2f12acf3aedb1fb19cfa79ee0ba88b55acd1e",
+    "features": [
+      "app",
+      "database"
+    ]
+  },
+  "current": {
+    "witness_sha256": "6b752e33c49cdba07e26842f82a0030b4dd73653685554b0c4cfbea32c1584e6",
+    "cli_sha256": "c620822fb3b0db578e692f7f901e4310ce6a917a905228343c5848037d42e41e",
+    "fault_test_elf_sha256": "ca1b5e17219c04578556ae36767f7ccbc5829e8452be0bf9d7b682947ac23942",
+    "features": "all-features",
+    "cargo_cli_fresh": false,
+    "cargo_fault_fresh": false,
+    "cli_build_log_sha256": "0eb3e6224d10e2177913cbb24331446dc7a92ceac1b5ef9e6926300ea22888a8",
+    "fault_build_log_sha256": "2e54fbd4f18396b03f6d3ecc6cdcbde2f06c9520d72b06c0d7815daea31369be"
+  },
+  "shared_schema": 3,
+  "same_preview_version": "taskloom 0.2.0-alpha.1",
+  "global_checks": {
+    "source_binary_schema_and_compiler_witnesses_match": true,
+    "all_backend_phases_passed": true,
+    "all_fixture_calls_received_known_success_without_hidden_retry": true
+  },
+  "cases": [
+    {
+      "backend": "sqlite",
+      "status": "passed",
+      "checks": {
+        "separate_current_sdk_fault_fixture_passed": true,
+        "actual_schema_dataset_frozen_binding_and_active_capabilities_match": true,
+        "two_actual_old_and_one_distinct_new_worker_overlap": true,
+        "old_known_work_finishes_then_sigint_exits_zero_without_new_claim": true,
+        "old_reads_new_runs_children_sessions_workflows_and_budget_exactly": true,
+        "old_rollback_serves_new_submissions_and_continues_session_after_new_sigterm_drain": true,
+        "all_logical_jobs_once_no_lost_terminal_run_or_budget_records": true,
+        "every_healthy_job_has_one_attributed_generation_without_retry": true,
+        "actual_config_and_capability_mismatch_refuse_before_claim_or_dispatch": true,
+        "unknown_attempt_quota_effect_and_all_scoped_tables_preserved_without_resume": true,
+        "actual_incompatible_schema_clone_refused_without_migration": true,
+        "actual_dataset_identity_mismatch_refused_before_claim": true,
+        "schema_and_original_dataset_unchanged_after_all_phases": true
+      },
+      "healthy_jobs": 13,
+      "loopback_generation": {
+        "expected_requests": 13,
+        "actual_requests": 13,
+        "unique_markers": 13,
+        "failures": 0
+      },
+      "frozen_queue_binding": "5eab7a5a5023f8d4a7fd6e9b47be51368af133a0f6ae2edc5bb19edf95469612",
+      "final_table_snapshot_sha256": "0332aeb5a9539159f4938d97979e081358e882bd7ee47fab3ee8ae1b83b525be"
+    },
+    {
+      "backend": "postgres",
+      "status": "passed",
+      "checks": {
+        "separate_current_sdk_fault_fixture_passed": true,
+        "actual_schema_dataset_frozen_binding_and_active_capabilities_match": true,
+        "two_actual_old_and_one_distinct_new_worker_overlap": true,
+        "old_known_work_finishes_then_sigint_exits_zero_without_new_claim": true,
+        "old_reads_new_runs_children_sessions_workflows_and_budget_exactly": true,
+        "old_rollback_serves_new_submissions_and_continues_session_after_new_sigterm_drain": true,
+        "all_logical_jobs_once_no_lost_terminal_run_or_budget_records": true,
+        "every_healthy_job_has_one_attributed_generation_without_retry": true,
+        "actual_config_and_capability_mismatch_refuse_before_claim_or_dispatch": true,
+        "unknown_attempt_quota_effect_and_all_scoped_tables_preserved_without_resume": true,
+        "actual_incompatible_schema_clone_refused_without_migration": true,
+        "actual_dataset_identity_mismatch_refused_before_claim": true,
+        "schema_and_original_dataset_unchanged_after_all_phases": true
+      },
+      "healthy_jobs": 13,
+      "loopback_generation": {
+        "expected_requests": 13,
+        "actual_requests": 13,
+        "unique_markers": 13,
+        "failures": 0
+      },
+      "frozen_queue_binding": "be7316de9621322d746a15480ce9550141531df28e0dfaa9a0e203ba0fc711df",
+      "final_table_snapshot_sha256": "da2813c5f5ce4101158b4408804c8c09f1557db838a30b86cc1976e41d552b7b"
+    }
+  ],
+  "loopback_provider_requests": 26,
+  "real_cloud_requests": 0,
+  "wrapper_seconds": 38.005,
+  "preflight": {
+    "first_reference_lookup_failed": true,
+    "original_lookup_failure_receipt_sha256": "12e581ef8940a7780fb679298dafd9ff1203a283fd6446e588649b058cf1ec51",
+    "does_not_prove_global_cache_absence": true,
+    "later_exact_reference_and_content_pin_admission_passed": true,
+    "admission_receipt_sha256": "dfded2d6504eb88316e8cde4bc3996b481b5a325b085c531341f8778b80a0393",
+    "lookup_failure_cause": "unknown",
+    "network_pull_failed": true,
+    "network_pull_receipt_sha256": "193002cbed7af2d78f19244a4ec92c9167e3af085d45e775fddfae8d52d91acd",
+    "no_helper_or_image_pin_relaxed": true,
+    "drill_dispatched_before_valid_admission": false
+  },
+  "fixture": {
+    "image": "postgres@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139",
+    "image_id": "sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139",
+    "settings": {
+      "server_version": "16.15",
+      "fsync": "on",
+      "full_page_writes": "on",
+      "default_transaction_isolation": "read committed"
+    },
+    "owned_container_removed": true,
+    "prior_shared_fixture_unchanged_stopped": true
+  },
+  "cleanup": {
+    "all_owned_children_stopped": true,
+    "extra_cleanup_signals": 0,
+    "owned_fixture_removed": true,
+    "cache_image_unmounted": true,
+    "wrapper_receipt_sha256": "07000eb6222e4f9f5ac8bc45a4eb68ca137f8793d37dd07fdae4b8f56b73c839"
+  },
+  "evidence": {
+    "private_archive_sha256": "37e69045e1f4caef377c9590eeb05c6d2372fb5f33723a58aa9d13b35ef0309a",
+    "private_archive_contains_credentials_or_sql_and_must_not_be_published": true,
+    "original_report_sha256": "ef5753e9154dba291b4aa23d09977fd96249620a94dd52537fae122f2eb44604",
+    "original_report_hash_encoding": "canonical JSON UTF-8 with sorted keys, compact separators and ensure_ascii=False; not raw file bytes",
+    "provider_calls_sha256": "75534d1157a19aa3cdc1ef6f3082c2e8389e8351b5dededcf759cae1363d2a31"
+  },
+  "published": false,
+  "limits": [
+    "Same-schema3, same computed execution profile only; old/new optional features are not generally interoperable",
+    "Explicit loopback zero-price text model and no active tools; no cloud model quality or inference capacity claim",
+    "Worker replacement/drain only; not public API/browser/SSO control-plane rolling or cross-schema hot upgrade",
+    "Unknown model budget/effect namespaces remain cold and are never resumed, refunded or replayed",
+    "Single physical host; no WAN partition, multi-region, production TLS or long-term SLO acceptance",
+    "Historical short-lease/deadline/session failures remain unattributed; healthy rolling does not identify their causes",
+    "Existing historical migration/DR receipts retain their original source identity; this receipt does not relabel them"
+  ]
+}

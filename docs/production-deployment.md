@@ -21,6 +21,10 @@ taskloom health-check http://127.0.0.1:8080/health/ready
 显式 `console:true` 可开放 `/console` 中文项目工作台。单操作员 API 和身份管理
 API 不挂载；Bearer、成员关系与角色每次仍由 SQL 检查。
 
+开启 console 时还挂载[只读项目目录和运行概览](project-console.md)：只返回当前用户
+可读的已注册项目，操作仍按项目授权；不是全局身份管理 API。共享 SQL 浏览器
+登录、显式刷新与宿主审核公钥更新见[登录服务](login-service.md)。
+
 `/health/live` 只返回进程存活布尔值；`/health/ready` 在三秒边界内检查实际身份库、
 项目 schema/dataset 和队列宿主绑定。SQL 不可用、schema 不匹配、队列被禁用或
 服务正在退出时，ready 返回 503。健康响应不披露 SQL URL、配置、用户或密钥。

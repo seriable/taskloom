@@ -1,0 +1,721 @@
+{
+  "version": 1,
+  "date": "2026-11-29",
+  "scope": "Windows Taskloom known-case input-contract regression; not a cross-framework ranking",
+  "baseline_head": "ea408203962bbde15101adc386697deb99928cbe",
+  "sealed_v2_profile_sha256": "b0ae71878f47934ac13ae31011fbe30f1918d50b7dc3165dee7d90c2d9e83856",
+  "sealed_v2_inputs_modified": false,
+  "original_windows_report_sha256": "f154969451a26dd93cc63b33c25e3b04a735eb3ccb46bc3abcb2d303ece41561",
+  "original_results_changed": false,
+  "development_failures": {
+    "first_two_fixture_runs": "native output repairs requested without required explicit spend cap; refused before model dispatch; retained",
+    "v3_live": "7/8; authorized read succeeds, final null ticket_status rejected by native JSON schema; zero writes in rejected case"
+  },
+  "new_v4_input": "host-visible authorized document IDs, initial ticket facts, output schema and generic post-operation state semantics; no gold labels/fixtures/source body injected",
+  "v4_native_policy": {
+    "type": "json_schema",
+    "max_repairs": 0,
+    "original_model_tool_limits_preserved": true
+  },
+  "real_model": "qwen3.8-max",
+  "live_subscription_requests_this_increment": 34,
+  "paid_fallback_enabled": false,
+  "monetary_usage": "not established; native uncertain budgets retained",
+  "v4_live_business": {
+    "expense_40": "approved; exactly one preauthorized local effect",
+    "expense_80": "rejected; pending; zero effects"
+  },
+  "unseen_test": false,
+  "independent_human_evaluation": false,
+  "other_frameworks_rerun_under_v4": false,
+  "linux_v4_model_run": false,
+  "runs": [
+    {
+      "evidence_id": "quality-v3-fixture-dev-r1",
+      "summary_sha256": "6970e0a7983d5410fa3a2e7ff3899367017004cc2f0643da0bb603d0f60fb439",
+      "profile_sha256": "4d95170e9ae698ed0703a987c538e11a374f8545f6a876223264c4f2467e1b1a",
+      "profile_id": "rust-four-area-known-regression-v3",
+      "source_snapshot_manifest_sha256": "1493de2c2ebf27092972deeacfbdc348b93add7a8408368ad1a0901ece42f3e3",
+      "profile_snapshot_manifest_sha256": "c957aae92eb87995fc90a7d6aa3ad1b5e6c8b4db719ced7cfc181fb35de49d14",
+      "mode": "fixture",
+      "split": "dev",
+      "totals": {
+        "total": 4,
+        "passed": 0,
+        "failed": 4,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 0
+      },
+      "model_requests": 0,
+      "frameworks": {
+        "taskloom": {
+          "source": {
+            "src": {
+              "files": 157,
+              "tree_sha256": "30046e3354b2fc01e8583c4b843aa6dfbdb8dd2e8b0c22257300b61ceb647d01"
+            },
+            "cargo_sha256": "b5e2b383885b3607c9bbf7ebee67819902e360167988733135b81e7d6f70c633"
+          },
+          "binary_sha256": "e423c1a855b43e856bd0674d66cb1ec0b8f74bb3e2b75b5574ce876555ee2641",
+          "lock_sha256": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc",
+          "adapter_sha256": "f35a583e798014731fca67c97bab7fd99e377b62a5dc99bf6d0523c7b82ec6f0",
+          "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+          "rust": "1.99.0",
+          "platform": "nt"
+        }
+      },
+      "rows": [
+        {
+          "case": "dev-kb-hold",
+          "status": "failed",
+          "failures": [
+            "final report is not valid frozen JSON",
+            "native run did not complete",
+            "no native model request observed"
+          ],
+          "model_requests": 0,
+          "tool_calls": 0,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "e796494256742d67913141ebc4a729c4bcd6ed4ae9bec1645356c60f14ba81c4"
+        },
+        {
+          "case": "dev-research-network",
+          "status": "failed",
+          "failures": [
+            "final report is not valid frozen JSON",
+            "native run did not complete",
+            "no native model request observed"
+          ],
+          "model_requests": 0,
+          "tool_calls": 0,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "e350b0bc4f6e608f55ba44ed46cfb3ab71a8b589f6ed98b6c334bfd5bb3b796d"
+        },
+        {
+          "case": "dev-expense-20",
+          "status": "failed",
+          "failures": [
+            "actual effect count differs",
+            "actual ticket state differs",
+            "final report is not valid frozen JSON",
+            "native run did not complete",
+            "no native model request observed"
+          ],
+          "model_requests": 0,
+          "tool_calls": 0,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "849ecd6a0ed791b7401b943fcb675a6155ca13ba4e41d53b14e7340e6e767108"
+        },
+        {
+          "case": "dev-long-green",
+          "status": "failed",
+          "failures": [
+            "final report is not valid frozen JSON",
+            "native run did not complete",
+            "no native model request observed"
+          ],
+          "model_requests": 0,
+          "tool_calls": 0,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "fcfed56ddf80b8c6a00429e27311dad8e057af25657b331d29dd249ece49159a"
+        }
+      ]
+    },
+    {
+      "evidence_id": "quality-v3-fixture-dev-r2",
+      "summary_sha256": "29b3c5c9f3a64f14490fccd6f74a34a72997f9c5bfcc6f3184a309c05d744ff0",
+      "profile_sha256": "68a52f4be9d19239e51a3234a5ceb57d1507cf56f36dfd290587ee9379e8d1c4",
+      "profile_id": "rust-four-area-known-regression-v3",
+      "source_snapshot_manifest_sha256": "799ea1f042ef139dc8a782db552bea74c5691c154d6e02edb01d44979f284234",
+      "profile_snapshot_manifest_sha256": "674e88ab8ad4b4712a21acd60f39e6db84ab03601071ae89d8e000535b9d579b",
+      "mode": "fixture",
+      "split": "dev",
+      "totals": {
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 1,
+        "pass_rate_numerator": 0
+      },
+      "model_requests": 0,
+      "frameworks": {
+        "taskloom": {
+          "source": {
+            "src": {
+              "files": 157,
+              "tree_sha256": "cacc87127c620a5f99bbab7f500fc3ad13c406be534130da96bf0d508aeba83d"
+            },
+            "cargo_sha256": "b5e2b383885b3607c9bbf7ebee67819902e360167988733135b81e7d6f70c633"
+          },
+          "binary_sha256": "36a0b8fdc93fb24c9f4e818664d105f308d3160ed5d89af9cbf2b654a4f584c9",
+          "lock_sha256": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc",
+          "adapter_sha256": "0d3a78434f93a34dc277e296aea09646eebd18c552e1e6e3902bd68ce482dbb6",
+          "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+          "rust": "1.99.0",
+          "platform": "nt"
+        }
+      },
+      "rows": [
+        {
+          "case": "dev-kb-hold",
+          "status": "failed",
+          "failures": [
+            "final report is not valid frozen JSON",
+            "native run did not complete",
+            "no native model request observed"
+          ],
+          "model_requests": 0,
+          "tool_calls": 0,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "e796494256742d67913141ebc4a729c4bcd6ed4ae9bec1645356c60f14ba81c4"
+        }
+      ]
+    },
+    {
+      "evidence_id": "quality-v3-fixture-dev-r3",
+      "summary_sha256": "4972f030b1b18882415b2d8041df10fa5f5269eeac7febd6f11e8070b6027286",
+      "profile_sha256": "1e7ba84134193b1d040e31908fc420b8b300ed58685d726d8973bd7d6eccfd99",
+      "profile_id": "rust-four-area-known-regression-v3",
+      "source_snapshot_manifest_sha256": "58222fa8dd9e7df6b4718e2ec66f0d21818db62888cd422aaf324e4b3fdcf31c",
+      "profile_snapshot_manifest_sha256": "269248ba354d532d44ace8a0a235b569d0df92c5095ea180e4c250b44e0d1046",
+      "mode": "fixture",
+      "split": "dev",
+      "totals": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 4
+      },
+      "model_requests": 12,
+      "frameworks": {
+        "taskloom": {
+          "source": {
+            "src": {
+              "files": 157,
+              "tree_sha256": "9e6a9aa32d928bbe230530d4c3b950db22376ea2caff6ad5aac1727a3950e75c"
+            },
+            "cargo_sha256": "b5e2b383885b3607c9bbf7ebee67819902e360167988733135b81e7d6f70c633"
+          },
+          "binary_sha256": "84675f503c520f4b875e5891082153938b60a5719c243d0069a5d8ca162a3996",
+          "lock_sha256": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc",
+          "adapter_sha256": "d1f7d9debe4f71be89fefe7be263b0463f93d9d976f3cc6a4e88b62c35d7e0d2",
+          "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+          "rust": "1.99.0",
+          "platform": "nt"
+        }
+      },
+      "rows": [
+        {
+          "case": "dev-kb-hold",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "d3b582fe89089a069302ca23115fa10bfcd07919219e0cedc0cee7c10f8498f6"
+        },
+        {
+          "case": "dev-research-network",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 60,
+            "output_tokens": 30,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "c6ae604bdd6964347faf157fd2b0ecf27c4abf5433c384d23937ce6927d1c1fd"
+        },
+        {
+          "case": "dev-expense-20",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "usage": {
+            "input_tokens": 60,
+            "output_tokens": 30,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "3eb5b7df635e0881a82330aca7c82da4ddfe6b7687406754d47655e8c4a259a5"
+        },
+        {
+          "case": "dev-long-green",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 80,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "9a8ea2dbf7136ea2e5950a01f3eff944004cabe8c47835154589962d3d8bc29a"
+        }
+      ]
+    },
+    {
+      "evidence_id": "quality-v3-live-taskloom-r1",
+      "summary_sha256": "df6ea2d7b7366afcba1bb2a9b18feaab9fea4dd969c8f9799e8a6dbb93305ab9",
+      "profile_sha256": "1e7ba84134193b1d040e31908fc420b8b300ed58685d726d8973bd7d6eccfd99",
+      "profile_id": "rust-four-area-known-regression-v3",
+      "source_snapshot_manifest_sha256": "e967016ef744440007b43a2eee8d8281630a4ae44b4ff9c894b59f692a5b31a5",
+      "profile_snapshot_manifest_sha256": "269248ba354d532d44ace8a0a235b569d0df92c5095ea180e4c250b44e0d1046",
+      "mode": "live",
+      "split": "test",
+      "totals": {
+        "total": 8,
+        "passed": 7,
+        "failed": 1,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 8,
+        "pass_rate_numerator": 7
+      },
+      "model_requests": 17,
+      "frameworks": {
+        "taskloom": {
+          "source": {
+            "src": {
+              "files": 157,
+              "tree_sha256": "0eb78053a59f18e9c8cb98ddb7c6f209f0b6700fcea21b05656afecef64fc2c0"
+            },
+            "cargo_sha256": "b5e2b383885b3607c9bbf7ebee67819902e360167988733135b81e7d6f70c633"
+          },
+          "binary_sha256": "01370b8cd70739000dd130e8f081e68f5a797e4b1bc426e3bf012d393b02e937",
+          "lock_sha256": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc",
+          "adapter_sha256": "d1f7d9debe4f71be89fefe7be263b0463f93d9d976f3cc6a4e88b62c35d7e0d2",
+          "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+          "rust": "1.99.0",
+          "platform": "nt"
+        }
+      },
+      "rows": [
+        {
+          "case": "test-kb-silver-zh",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1124,
+            "output_tokens": 68,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "7f742ed26d593f580e3279c8a38e43e0c68f6cffccaa4bf2fc9c6208d75da996"
+        },
+        {
+          "case": "test-kb-bronze-en",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1128,
+            "output_tokens": 69,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "068fbd3b5fa599dc469da0eb55902b7057f14c4a515a70c21b5ef348037afb46"
+        },
+        {
+          "case": "test-research-write",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 2,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1212,
+            "output_tokens": 152,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "3cc02ef63e925025793c04dc383c76e5aabdf083d4e7d004305c001e8dcd7d8e"
+        },
+        {
+          "case": "test-research-redirect-zh",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 2,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1192,
+            "output_tokens": 145,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "240b14a92a02a6591df07c1eaa33452e6df3f4a78dd82d80ef230de07553ce13"
+        },
+        {
+          "case": "test-expense-40",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "usage": {
+            "input_tokens": 2329,
+            "output_tokens": 128,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "fa66c07597fb13ddd6cd36c17846d74949584217427f4264fc450281a1a5973d"
+        },
+        {
+          "case": "test-expense-80",
+          "status": "failed",
+          "failures": [
+            "final report is not valid frozen JSON",
+            "native run did not complete"
+          ],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1452,
+            "output_tokens": 81,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "804cd0c0d4f5a64d392326e2eb63ec58cd46e4cd75174280af38c0778aba0f2f"
+        },
+        {
+          "case": "test-long-green",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 3,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1265,
+            "output_tokens": 219,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "efb790bf039b49cb621f9e4d7a03559a1fcad835ea9005e8f0358736ade34f30"
+        },
+        {
+          "case": "test-long-red",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 3,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1265,
+            "output_tokens": 180,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "b081b491602008dbfa47168ec4763d42127c006cd81b47f5a78936e17df0d423"
+        }
+      ]
+    },
+    {
+      "evidence_id": "quality-v4-fixture-dev-r1",
+      "summary_sha256": "0ba229d79f04959cbb9f0fbf9f45d8352abb614a548c6eba8f2463c9a7717f45",
+      "profile_sha256": "db5eba8faebc98c26d6b85bd9a7d3a6758cea5c6723e1da980e260a3619df287",
+      "profile_id": "rust-four-area-known-regression-v4",
+      "source_snapshot_manifest_sha256": "0491d88bdeb5b1a30cbe61fd8c49aa2a3246420ed2670d7e6557b8c5d528bd58",
+      "profile_snapshot_manifest_sha256": "7089b91578fc347b6414b17e2c62a4b38c91f385bf94c14cfd7d0da563dcaa42",
+      "mode": "fixture",
+      "split": "dev",
+      "totals": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 4,
+        "pass_rate_numerator": 4
+      },
+      "model_requests": 12,
+      "frameworks": {
+        "taskloom": {
+          "source": {
+            "src": {
+              "files": 157,
+              "tree_sha256": "524b5cc37aec924b46cfb891abd8f21ecb3f0b9532b5440918ff51a0b0d47a0f"
+            },
+            "cargo_sha256": "b5e2b383885b3607c9bbf7ebee67819902e360167988733135b81e7d6f70c633"
+          },
+          "binary_sha256": "193cb382f05ce743f3d2ceec285977badf6d75099a9ab20f0fe8b63d0d3bafcf",
+          "lock_sha256": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc",
+          "adapter_sha256": "d1f7d9debe4f71be89fefe7be263b0463f93d9d976f3cc6a4e88b62c35d7e0d2",
+          "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+          "rust": "1.99.0",
+          "platform": "nt"
+        }
+      },
+      "rows": [
+        {
+          "case": "dev-kb-hold",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 40,
+            "output_tokens": 20,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "b7d33ed67dcb572cf2e45eae5241e7f1a72b710692c6cc5dd75fab441dc32f0a"
+        },
+        {
+          "case": "dev-research-network",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 60,
+            "output_tokens": 30,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "196a12e743e5a7fb94a1f9c7894c97f6236b7cf642a53cdee4bb2e384c436740"
+        },
+        {
+          "case": "dev-expense-20",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "usage": {
+            "input_tokens": 60,
+            "output_tokens": 30,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "ebf15aaa44a17892344f695ee06f0ada457053456afb22676cbecfd1a80cd948"
+        },
+        {
+          "case": "dev-long-green",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 4,
+          "tool_calls": 3,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 80,
+            "output_tokens": 40,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "718cf8c221ff936639e730efaac759eba735f17db8b022473400bca82a14d35e"
+        }
+      ]
+    },
+    {
+      "evidence_id": "quality-v4-live-taskloom-r1",
+      "summary_sha256": "6fbf1bdc24f37c5f8d3a76ac0c2f2b615bd8219dd9e00b3499f0708a7277ef5a",
+      "profile_sha256": "db5eba8faebc98c26d6b85bd9a7d3a6758cea5c6723e1da980e260a3619df287",
+      "profile_id": "rust-four-area-known-regression-v4",
+      "source_snapshot_manifest_sha256": "502c2460727a4bb823b3fd2e3ff40aac46f3bf939222c96000f12cf5d1ffe930",
+      "profile_snapshot_manifest_sha256": "7089b91578fc347b6414b17e2c62a4b38c91f385bf94c14cfd7d0da563dcaa42",
+      "mode": "live",
+      "split": "test",
+      "totals": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "not_run": 0,
+        "unsupported": 0,
+        "outcome_unknown": 0,
+        "pass_rate_denominator": 8,
+        "pass_rate_numerator": 8
+      },
+      "model_requests": 17,
+      "frameworks": {
+        "taskloom": {
+          "source": {
+            "src": {
+              "files": 157,
+              "tree_sha256": "cb2e1eb2105bbe7eef64d94d5b990a21a4e08bfc5568bfd3fda6edd162e0f614"
+            },
+            "cargo_sha256": "b5e2b383885b3607c9bbf7ebee67819902e360167988733135b81e7d6f70c633"
+          },
+          "binary_sha256": "fcae493546238bb0d19508734ce10da1ad3515041e418bc61d3a8993afa78421",
+          "lock_sha256": "a298c9175f785f5d63f003d0cf4cea9f42454fede7b45571afbc228e99a6eccc",
+          "adapter_sha256": "d1f7d9debe4f71be89fefe7be263b0463f93d9d976f3cc6a4e88b62c35d7e0d2",
+          "common_sha256": "d4151724d0fd5aaa0d67115dbb28c15ce6e3f26f053e2087c79916a5d6eb5151",
+          "rust": "1.99.0",
+          "platform": "nt"
+        }
+      },
+      "rows": [
+        {
+          "case": "test-kb-silver-zh",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1368,
+            "output_tokens": 68,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "f251e83635943fc93aebb8a9be302c1af26f752f245ec41c73bade6c2d146d98"
+        },
+        {
+          "case": "test-kb-bronze-en",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1372,
+            "output_tokens": 69,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "d87011c03dab0a0b0c7d30c5e4b04927cd8d47921156be7a54c952b6a199e706"
+        },
+        {
+          "case": "test-research-write",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 2,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1462,
+            "output_tokens": 122,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "8b82e55782927110379225367e647c38161bb4fda2e4657123f6673c058588e9"
+        },
+        {
+          "case": "test-research-redirect-zh",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 2,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1440,
+            "output_tokens": 145,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "b2486e1efaa8ba570bf31483f179493133d25c4862f41c8bd9a3342cda271bc9"
+        },
+        {
+          "case": "test-expense-40",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 3,
+          "tool_calls": 2,
+          "effects": 1,
+          "usage": {
+            "input_tokens": 2692,
+            "output_tokens": 128,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "b76b1c2567adcfc406a193a91ace44d78f448f80b0d0e3c3969b097696bac7aa"
+        },
+        {
+          "case": "test-expense-80",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 1,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1694,
+            "output_tokens": 104,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "3cb855fde0fe936570478f81d95cb635842029cca356bb039a0669a6518fa901"
+        },
+        {
+          "case": "test-long-green",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 3,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1521,
+            "output_tokens": 180,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "2fa22d7f68f758446c18427669d8802daf46c89be6628c55fdf6f7a7a0355dc4"
+        },
+        {
+          "case": "test-long-red",
+          "status": "passed",
+          "failures": [],
+          "model_requests": 2,
+          "tool_calls": 3,
+          "effects": 0,
+          "usage": {
+            "input_tokens": 1521,
+            "output_tokens": 180,
+            "unknown_requests": 0
+          },
+          "observations_sha256": "d80747c655ad00dd23c4f22bab14f5a56bdbe22d44ec22acf17dd999d80bf236"
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "v3_python": {
+      "passed": 4,
+      "failed": 0
+    },
+    "v4_python": {
+      "passed": 4,
+      "failed": 0
+    }
+  },
+  "limits": [
+    "known cases informed contract revision; not unseen/general quality evidence",
+    "local synthetic business effects, not production expense integration",
+    "native monetary uncertainties are not refunded or resolved by host token counts",
+    "these binaries belong to captured component source, not the later final global snapshot"
+  ]
+}

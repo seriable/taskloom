@@ -161,16 +161,52 @@ impl EmbeddingIndex {
         model: &dyn EmbeddingModel,
         document_context: bool,
     ) -> Result<Self, RuntimeError> {
+        Self::build_bounded(snapshot, model, document_context, 10_000, false).await
+    }
+    /// Explicit ANN source format (3 body-only / 4 title context). Legacy
+    /// builders keep formats 1/2 and their 10k cap. The 4M value cap is shared.
+    pub async fn build_for_ann(
+        snapshot: &CorpusSnapshot,
+        model: &dyn EmbeddingModel,
+        document_context: bool,
+        max_points: usize,
+    ) -> Result<Self, RuntimeError> {
+        if !(1..=100_000).contains(&max_points) {
+            return Err(invalid(
+                "ANN local index requires an explicit 1..=100000 point bound",
+            ));
+        }
+        Self::build_bounded(snapshot, model, document_context, max_points, true).await
+    }
+    async fn build_bounded(
+        snapshot: &CorpusSnapshot,
+        model: &dyn EmbeddingModel,
+        document_context: bool,
+        max_points: usize,
+        ann_format: bool,
+    ) -> Result<Self, RuntimeError> {
         snapshot.validate()?;
-        if snapshot.chunks.is_empty() || snapshot.chunks.len() > 10_000 {
-            return Err(invalid("vector index requires 1..=10000 chunks"));
+        if snapshot.chunks.is_empty() || snapshot.chunks.len() > max_points {
+            return Err(invalid(
+                "vector index exceeds its explicit nonempty point limit",
+            ));
         }
         let identity = model.identity();
         if identity.trim().is_empty() || identity.len() > 4096 {
             return Err(invalid("invalid embedding model identity"));
         }
         let mut index = Self {
-            version: if document_context { 2 } else { 1 },
+            version: if ann_format {
+                if document_context {
+                    4
+                } else {
+                    3
+                }
+            } else if document_context {
+                2
+            } else {
+                1
+            },
             corpus_fingerprint: fingerprint(snapshot)?,
             model_identity: identity,
             dimensions: 0,
@@ -192,7 +228,7 @@ impl EmbeddingIndex {
             if index.dimensions == 0 {
                 index.dimensions = batch.vectors.first().map_or(0, Vec::len);
             }
-            check_size(index.dimensions, snapshot.chunks.len())?;
+            check_size_for_version(index.dimensions, snapshot.chunks.len(), index.version)?;
             for (chunk, vector) in chunks.iter().zip(batch.vectors) {
                 check_vector(&vector, index.dimensions)?;
                 index.vectors.insert(chunk.id.clone(), vector);
@@ -203,8 +239,25 @@ impl EmbeddingIndex {
     }
     pub fn validate(&self, snapshot: &CorpusSnapshot, identity: &str) -> Result<(), RuntimeError> {
         snapshot.validate()?;
-        check_size(self.dimensions, self.vectors.len())?;
-        if self.version != if self.document_context { 2 } else { 1 }
+        check_size_for_version(self.dimensions, self.vectors.len(), self.version)?;
+        let expected_version = match self.version {
+            1 | 2 => {
+                if self.document_context {
+                    2
+                } else {
+                    1
+                }
+            }
+            3 | 4 => {
+                if self.document_context {
+                    4
+                } else {
+                    3
+                }
+            }
+            _ => return Err(invalid("unsupported vector index format")),
+        };
+        if self.version != expected_version
             || identity.trim().is_empty()
             || identity.len() > 4096
             || self.model_identity != identity
@@ -225,11 +278,20 @@ impl EmbeddingIndex {
         Ok(())
     }
 }
-fn check_size(dimensions: usize, count: usize) -> Result<(), RuntimeError> {
+fn check_size_for_version(
+    dimensions: usize,
+    count: usize,
+    version: u32,
+) -> Result<(), RuntimeError> {
     if dimensions == 0
-        || dimensions > 4096
+        || dimensions > if matches!(version, 3 | 4) { 2000 } else { 4096 }
         || count == 0
-        || count > 10_000
+        || count
+            > if matches!(version, 3 | 4) {
+                100_000
+            } else {
+                10_000
+            }
         || dimensions.saturating_mul(count) > 4_000_000
     {
         return Err(invalid("vector index exceeds dimension/chunk/value limits"));

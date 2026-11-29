@@ -8,6 +8,10 @@
 
 从[入门模板](docs/starter-projects.md)开始，可运行资料入库、检索回答、带来源的报告、精确审批和业务写入的完整案例。框架提供[资料增量同步](docs/app-source-sync.md)、[pgvector](docs/pgvector.md)、[显式云身份](docs/native-identity-exchanges.md)和[受控边界回放](docs/runtime-cassettes.md)，按需启用。
 
+本轮增加加密共享登录与显式刷新、HNSW/IVFFlat、跨项目工作台，并补齐已知业务场景的真实模型回归。实现、验收及仍未完成的部分见[本轮交付清单](docs/framework-local-followup.md)。
+
+当前 `main` 持续更新早期开源预览源码；[本次更新说明](docs/source-preview-20261130.md)列出验证范围与升级边界。人工评审暂缓，真实云/组织登录、多机与生产长期运行仍待验收。
+
 ## 快速开始
 
 ```toml
@@ -110,7 +114,9 @@ Taskloom 的重点是精确审批、宿主权限、预算预留、未知副作�
 
 ## 验证与贡献
 
-完整 Rust 回归记录为 Windows **601通过/0失败/42忽略**、Linux **604通过/0失败/42忽略**。源码候选已在两平台使用 Rust 1.86 实际重建并通过 business 案例。可先阅读[中文验证结果与复现说明](docs/validation.md)，其中区分已通过、忽略、失败与待验收项目，并提供原始记录的下载入口。GitHub Actions 用于自动回归检查。
+本轮生产源码的完整回归为 Windows **623通过/0失败/56忽略**、Linux 同原二进制复验 **626通过/0失败/56忽略**；Linux 首轮两次租约失效仍未归因，新测试诊断另做双平台验收。双平台 Rust 1.86 编译检查通过。
+
+最新 source9 源码包含 726 个文件，在两平台用 Rust 1.86 实际重建，各完成 31 个安装及离线业务步骤；其 159 项生产输入与已验公共 CLI 一小时 **720/720** 任务的源码一致。各次二进制、feature 和编译器范围分别记录，见[中文验证与复现](docs/validation.md)及[本轮范围](docs/framework-local-followup.md)。GitHub Actions 用于自动回归检查。
 
 运行测试：
 

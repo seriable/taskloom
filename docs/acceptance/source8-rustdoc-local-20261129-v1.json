@@ -1,0 +1,47 @@
+{
+  "format": "taskloom-source8-public-rustdoc-v1",
+  "date": "2026-11-29",
+  "status": "passed",
+  "source": {
+    "candidate_commit_equivalent_production_inputs": "d52acc83df9822db4529395f01419957513c97c9",
+    "production_inputs": 159,
+    "production_inputs_unchanged": true,
+    "production_sha256_map_matches": "framework-local-followup-20261129.json#/source/production_file_sha256",
+    "reference_receipt_sha256": "891222ef4471b16cb372924be3aadcfd4fc70cd6b1526948e55303532b36bebd"
+  },
+  "argv": [
+    "cargo",
+    "doc",
+    "--locked",
+    "--offline",
+    "--all-features",
+    "--no-deps",
+    "--target-dir",
+    "EXPLICIT_REVIEW_BUILD_DIRECTORY",
+    "-j",
+    "2"
+  ],
+  "environment": {
+    "RUSTDOCFLAGS": "-D warnings",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "TASKLOOM_variables_removed": true
+  },
+  "toolchain": {
+    "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-pc-windows-msvc\nrelease: 1.99.0\nLLVM version: 23.1.1"
+  },
+  "exit_code": 0,
+  "seconds": 17.874,
+  "log_sha256": "51ebc4d36b8bea41a5de9a32f9da553fb4d4c75f89e96d2cf16a2e6411330d18",
+  "original_private_receipt_sha256": "b728fcf9581449e17e5f21eaef4679c161808cf1fe47362b2e26ad0d286ac324",
+  "doctests_executed": false,
+  "model_tests_dispatched": false,
+  "published": false,
+  "limits": [
+    "Public all-feature API documentation compilation; not doctests or real cloud acceptance",
+    "Reused explicitly selected build cache and installed toolchain",
+    "This receipt is a separate sidecar outside the source8 archive"
+  ]
+}

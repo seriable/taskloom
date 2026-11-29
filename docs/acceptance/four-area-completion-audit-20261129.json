@@ -1,0 +1,221 @@
+{
+  "format": "taskloom-four-area-completion-audit-v1",
+  "date": "2026-11-29",
+  "status": "local_delivery_audited_external_acceptance_and_historical_attribution_open",
+  "goal_complete": false,
+  "new_model_requests": 0,
+  "new_test_runs": 0,
+  "publication_in_scope": false,
+  "published_this_audit": false,
+  "source9_identity": {
+    "commit": "eff26b652c7bbc8378b34a4fcc44a8aa937483fc",
+    "tree": "844459b669023bcfd8fbabebcb9cf283b4f649e6",
+    "files": 726,
+    "manifest_sha256": "c191b631ab06b6c039dda5e926f2a4fcd92c7a63d5c5487c63af60fddc389337",
+    "archive_sha256": "12c2441a4002081e076aecc5f4a1030c976984461eea276699a8e14965c7333e"
+  },
+  "production_inputs_checked": 159,
+  "production_input_drift": [],
+  "evidence_semantics": "Each original receipt retains its own actual source/binary/features/platform; this audit does not rerun or transfer acceptance to different binaries.",
+  "evidence": [
+    {
+      "path": "docs/acceptance/four-area-local-20261129.json",
+      "sha256": "bb15190bfc114d1dbc818f3ac2544c23790d1e74839cf51a39e7191c22d34871"
+    },
+    {
+      "path": "docs/acceptance/four-area-followup-local-20261129.json",
+      "sha256": "48e6d4dbb925eb0ee903477091555ce70fa02eabcbae3c5dc6d5ab47d4c0f0f7"
+    },
+    {
+      "path": "docs/acceptance/source-authorization-local-20261129-v1.json",
+      "sha256": "8aa0018e3a18c78a356715ccb4b4ee2ad9ac77cfa084840b9e857288afe95df6"
+    },
+    {
+      "path": "docs/acceptance/runtime-cassette-20261129.json",
+      "sha256": "b871dc84f39f005bfe5177582a7092212203ae00be45d62b4f2632d8c056e3f7"
+    },
+    {
+      "path": "docs/acceptance/rust-four-area-20261129.json",
+      "sha256": "2fb072a0db41e2ceef3e69a1d971379e25b330bce58b9cca0bc9ee6ac5efd4e9"
+    },
+    {
+      "path": "docs/acceptance/rust-four-area-live-20261129.json",
+      "sha256": "069b0b99512142d925653df96b55376fe3cce59388d7529880a8630e09116d97"
+    },
+    {
+      "path": "docs/acceptance/rust-known-regression-20261129.json",
+      "sha256": "c4a9ab0ce25eea45c3521850778cfb6cc0a07f2416833d4735649adb0fb13c18"
+    },
+    {
+      "path": "docs/acceptance/framework-local-followup-20261129.json",
+      "sha256": "891222ef4471b16cb372924be3aadcfd4fc70cd6b1526948e55303532b36bebd"
+    },
+    {
+      "path": "docs/acceptance/browser-shared-local-20261129.json",
+      "sha256": "7b056d98226144edf6234dea8c26907d0a8f60373d5855b56e4a1424a58cee2b"
+    },
+    {
+      "path": "docs/acceptance/pgvector-ann-20261129-v1.json",
+      "sha256": "51cf9ec0f3c23aa996a8074572a6414f224966439f0760ae3c649a3374259a05"
+    },
+    {
+      "path": "docs/acceptance/mcp-linux-diagnostics-20261129-v2.json",
+      "sha256": "4b319dd39b013342f059a9ca95f82975f6293860f6f5dc69eb44496bd976c6d9"
+    },
+    {
+      "path": "docs/acceptance/source-package-local-20261129-v9.json",
+      "sha256": "6a195feed1bb09f0e316ffa9ab0f0494f28b6c180e6c9482246cec8726c41267"
+    },
+    {
+      "path": "docs/acceptance/source8-public-cli-local-20261129-v2.json",
+      "sha256": "57d71f6f4064024f064eb34004dda8aef10f48125e7ac386171ca829064b08aa"
+    },
+    {
+      "path": "docs/acceptance/source8-rolling-local-20261129-v1.json",
+      "sha256": "c6fdea0974c0ff9e00332cd20972ad0d72a3db52e86b0bd023b1d9dec9766dcf"
+    },
+    {
+      "path": "docs/acceptance/source8-history-local-20261129-v1.json",
+      "sha256": "0e8fb4ce2d0c2c70661d8d26fee31370a5206a22e4443f908c87ccc3de95f689"
+    },
+    {
+      "path": "docs/acceptance/source8-network-local-20261129-v1.json",
+      "sha256": "bd0378c2bdc25163b395ca7e9221d7d95e68f64fbe4521a7fac3ddf1a4edbda6"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "pipeline",
+      "status": "bounded_local_pass",
+      "evidence": "docs/acceptance/source-package-local-20261129-v9.json"
+    },
+    {
+      "id": "incremental_sync_update_delete_recovery",
+      "status": "bounded_local_pass",
+      "evidence": "docs/acceptance/four-area-local-20261129.json"
+    },
+    {
+      "id": "explicit_source_authorization_migration",
+      "status": "bounded_local_pass",
+      "evidence": "docs/acceptance/source-authorization-local-20261129-v1.json"
+    },
+    {
+      "id": "pgvector_and_ann",
+      "status": "bounded_local_pass",
+      "evidence": "docs/acceptance/pgvector-ann-20261129-v1.json"
+    },
+    {
+      "id": "explicit_cloud_identity_code",
+      "status": "local_controls_only",
+      "evidence": "docs/acceptance/four-area-local-20261129.json"
+    },
+    {
+      "id": "model_compatibility",
+      "status": "recorded_tested_scope_only",
+      "evidence": "docs/acceptance/rust-known-regression-20261129.json"
+    },
+    {
+      "id": "onboarding_and_clean_install",
+      "status": "bounded_local_pass",
+      "evidence": "docs/acceptance/source-package-local-20261129-v9.json"
+    },
+    {
+      "id": "diagnostics_and_run_comparison",
+      "status": "implemented_historical_causes_unresolved",
+      "evidence": "docs/acceptance/framework-local-followup-20261129.json"
+    },
+    {
+      "id": "boundary_replay_and_changed_input_branches",
+      "status": "bounded_local_pass",
+      "evidence": "docs/acceptance/runtime-cassette-20261129.json"
+    },
+    {
+      "id": "frozen_dev_test_and_four_task_categories",
+      "status": "delivered",
+      "evidence": "docs/acceptance/rust-four-area-20261129.json"
+    },
+    {
+      "id": "native_framework_and_fault_comparison",
+      "status": "executed_failures_unknowns_retained",
+      "evidence": "docs/acceptance/rust-four-area-live-20261129.json"
+    },
+    {
+      "id": "independent_human_and_unseen_material",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "source_delivery_and_rust186",
+      "status": "bounded_local_pass",
+      "evidence": "docs/acceptance/source-package-local-20261129-v9.json"
+    },
+    {
+      "id": "historical_state_migration_full_backup_rollback",
+      "status": "critical_cases_pass_unsupported_retained",
+      "evidence": "docs/acceptance/source8-history-local-20261129-v1.json"
+    },
+    {
+      "id": "same_schema_rolling",
+      "status": "common_worker_profile_pass_only",
+      "evidence": "docs/acceptance/source8-rolling-local-20261129-v1.json"
+    },
+    {
+      "id": "multiuser_multireplica_load",
+      "status": "single_machine_one_hour_pass_only",
+      "evidence": "docs/acceptance/source8-public-cli-local-20261129-v2.json"
+    },
+    {
+      "id": "tcp_fault_and_capacity",
+      "status": "bounded_local_pass",
+      "evidence": "docs/acceptance/source8-network-local-20261129-v1.json"
+    },
+    {
+      "id": "historical_failure_attribution",
+      "status": "unattributed",
+      "evidence": "docs/acceptance/mcp-linux-diagnostics-20261129-v2.json"
+    },
+    {
+      "id": "real_cloud_organization_idp_production_tls_kubernetes",
+      "status": "not_accepted_in_selected_real_environment",
+      "evidence": null
+    },
+    {
+      "id": "physical_multihost_and_production_long_term_slo",
+      "status": "not_run",
+      "evidence": null
+    }
+  ],
+  "designated_human_packet": {
+    "status": "pending-human-review",
+    "samples": 32,
+    "annotations_imported": 0,
+    "independent_human_review_completed": false,
+    "packet_sha256": "8db60f4d927b53ca6b1fb1c17feb447aa11d6ef65e8ecadd752847d803ef145e",
+    "html_sha256": "719e58e03e3dc1c55a157e2a9dd4e154306a3eb4cc46baf7db5987be6704cf07",
+    "rubric_sha256": "de91611ddebfcf01c57b96ec974e4fb06c84c63034fc68dca1ba53921ff87e37"
+  },
+  "designated_human_packet_bytes_verified": true,
+  "credential_inventory_claim": "No claim that all machine credentials are absent; no selected authorized real acceptance environment was supplied in the local-only scope.",
+  "qwen_existing_regression": {
+    "model": "qwen3.8-max",
+    "v3_passed": 7,
+    "v3_total": 8,
+    "v4_passed": 8,
+    "v4_total": 8,
+    "subscription_requests_in_increment": 34,
+    "independent_unseen_test": false,
+    "other_frameworks_rerun_v4": false
+  },
+  "open_gates": [
+    "independent human review and newly frozen unseen material",
+    "selected authorized real cloud/organization identity and production deployment environments",
+    "physical multihost and agreed long-term production SLO",
+    "attributable historical failure evidence"
+  ],
+  "limits": [
+    "single-machine low-rate offline load is not production throughput",
+    "synthetic 2D ANN does not certify high-dimensional or million-point retrieval",
+    "worker rolling does not certify API/SSO or arbitrary optional state",
+    "source9 is private unsigned candidate; this audit is a post-freeze sidecar"
+  ]
+}

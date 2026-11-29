@@ -6,6 +6,7 @@
 | --- | --- |
 | `SqlRunStore::lease_diagnostics(id)` | 当前 tenant/project 下的 run lease；私有 store 保留原访问校验 |
 | `SqlWorkflowStore::lease_diagnostics(id)` | 同 scope 下的 workflow lease |
+| `SqlSessionStore::lease_diagnostics(id)` | 同 scope 下的 session lease |
 | `SqlObjectStore::lease_diagnostics(id)` | 同 scope 下的对象 lease，例如 durable MCP 的宿主持久对象 |
 | `SqlObjectLease::diagnostics()` | 当前持有句柄的预期 owner/epoch，与数据库实际行比较 |
 | `SqlObjectLease::renewal_observation()` | 同步读取本进程续租样本；数据库不可用时也可用 |
@@ -32,12 +33,25 @@ let json = serde_json::to_string_pretty(&observation)?;
 
 `local_renewal` 包含尝试、成功、失败次数，是否仍未观察到尝试结束，最近/最大 SQL 等待耗时、timer 计划点到实际被调度的延迟，以及最近失败类别和 guard 拒绝次数。耗时来自单调时钟，以整毫秒记录，可能为 0；数据库时钟是另一条时间轴，不能简单混算。
 
-新增`heartbeat_spawn_delay_ms`单独记录安排heartbeat任务到该任务首次实际运行
-的延迟。timer仍在原任务内部按原规则创建；该字段不把尚未构造timer的初始
-等待误记为零lateness，也不伪造一次SQL续租。尚未运行或冷进程没有观察时为
-None；不会因采样持有owner生命期、提前续租或更改TTL。
+`heartbeat_spawn_delay_ms`单独记录安排 heartbeat 任务到该任务首次实际运行的延迟。
+首个 tick 计划点在 spawn 前固定为当前单调时钟 + TTL/3；如果首次 poll 延迟，
+恢复时已经到期的 tick 会立即尝试原条件续租，不再额外等待一个完整 period。
+这修复了已受控复现的初始调度漂移，不改变 TTL，也不会复活已经过期的 owner。
+尚未运行或冷进程没有观察时该字段为 None；不会因采样持有 owner 生命期。
 
-本地 registry 最多保存 4096 个弱 owner 引用，并回收已释放的条目；它不持有 owner 生命期。冷进程、另一个连接池、已释放/替换的 owner 或超出保留容量时，本地样本为 `None`，**不代表该 owner 没有心跳**。诊断本身在等待连接/查询时不保留原 owner Arc，也不阻止最后一个 owner drop 排队释放。局部状态与 SQL 行是分时观察，不是跨进程原子快照。
+`recent` 最多保留 16 次续租，`evicted_samples` 明示淘汰数量。每条包括 attempt、
+调度 lateness、连接池等待、SQL 执行、总耗时、固定失败类别及阶段。`dropped` 与
+`interrupted_step` 表示 await 在 pool_acquire / sql_execute 阶段被丢弃；这不证明
+数据库语句没有执行。`dropped_attempts` 不冒充已收到的 SQL failure。毫秒取整后
+各分段为 0 是允许的，ring 不代表完整历史。
+
+本地 registry 最多保存 4096 个弱 owner 引用及对应有界观察器；它不持有 owner
+生命期。owner drop 后仍保留最近样本，以便调查调用栈已返回的错误，但此时预期
+owner/epoch 与 locally_known_lost 为 None，不拿历史样本冒认当前 owner。新 owner
+替换同 key 的观察器，容量压力下回收已释放条目；冷进程、另一个连接池、已被回收
+或超出保留容量时，本地样本为 None，**不代表该 owner 没有心跳**。诊断本身在
+等待连接/查询时不保留原 owner Arc，也不阻止最后一个 owner drop 排队释放。
+局部状态与 SQL 行是分时观察，不是跨进程原子快照。
 
 失败类别为 lease_refused、pool_closed、pool_timeout、busy_or_locked、statement_timeout_or_cancelled、transport_or_protocol、database、decode。`lease_refused` 只表示原有条件 UPDATE 未更新一行；可能是过期、owner/epoch 已变或 schema fence，单靠这个类别不能确定根因。
 

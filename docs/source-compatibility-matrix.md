@@ -17,7 +17,7 @@ Rust package 当前为 `0.2.0-alpha.1`；Python SDK 为 `0.1.0a1`，TypeScript/J
 | `app` | 明确配置的 API/CLI/operator视图、多用户host、显式generation/有限source watch/本地live reader | 公网托管/任意文件扫描；跨corpus/index事务、查询时自动构建；编译feature不等于启用服务 |
 | `mcp` | 固定 HTTP或显式stdio；resources、固定OAuth公共客户端、host-reviewed sampling/form、显式有限SSE GET | 所有MCP server/版本、自动重POST、后台交互；旧单进程API不自动获得跨进程恢复 |
 | `mcp-persistence` | 独立host SDK、SQL owner/epoch、原HTTP session有限SSE GET、Observed/ACK tombstone；SQLite/PG真实跨进程控制已验 | 不恢复stdio，不重POST/替代session；v1静态拒绝全部McpHttpExtensions，不自动采用到RunStore、不证明远端幂等 |
-| `oidc` | 固定issuer/aud/JWKS/subject映射，RS256/EdDSA；PKCE/state/nonce/cookie/CSRF浏览器子集 | 不含jti的所有IdP、动态discovery/key轮换、refresh、跨副本session、远端logout自动传播 |
+| `oidc` | 固定issuer/aud/JWKS/subject映射，RS256/EdDSA；PKCE/state/nonce/cookie/CSRF；显式加密SQL共享会话、代次绑定refresh与审核JWKS CAS | 不含jti的所有IdP、动态discovery/自动key轮换、自动refresh/未知交换重试、IdP远端logout自动传播；真实组织IdP与生产TLS另验 |
 | `skill-registry` | 本地Ed25519 trust/receipt/版本水位与撤销；显式App/SQL策略，原grants不扩张 | 维护者源码发行签名、公共托管registry、跨机器原子trust/热撤销 |
 | `office` | 受限transitional OOXML DOCX/XLSX/PPTX，bounded ZIP/XML，显式可信本地CLI/SDK | Office渲染、宏/公式求值、完整格式/编码、notes/master/OCR自动处理 |
 | `research` | host-granted Web/PDF、HTTP rerank、固定预签名对象快照 | 任意网络/服务器路径访问、S3 IAM/SigV4、自动外部source同步、免费外部服务 |
@@ -51,6 +51,11 @@ Rust package 当前为 `0.2.0-alpha.1`；Python SDK 为 `0.1.0a1`，TypeScript/J
 [原生协议](native-providers.md)及[凭据](native-credentials.md)。新增非默认选项改变冻结身份，
 需新建运行；旧默认JSON仍保持。Rust运行时结构体字面量的源码迁移见原生协议文档。
 
+本轮 `PgvectorConfig` 增加 `ann: Option<PgvectorAnnConfig>`，`HostBrowserLogin`
+增加 `shared_sql: Option<SharedBrowserLoginConfig>`。旧 JSON 缺省值仍为 None；
+使用 Rust 结构体字面量的调用方需显式补 `ann: None` / `shared_sql: None`。
+这不等于所有 alpha SDK 结构体的源码兼容承诺；原 `BrowserLogin::new` 签名保留。
+
 ## 持久状态与升级
 
 | 状态 | 必须保持的绑定 | 兼容/恢复边界 |
@@ -58,9 +63,12 @@ Rust package 当前为 `0.2.0-alpha.1`；Python SDK 为 `0.1.0a1`，TypeScript/J
 | Run / session / workflow / queue | 原模型/工具/role/输出/schema/grants/预算/源身份与实际owner/epoch | 新配置改变冻结合同拒绝旧运行；未知用量/效果必须保留、显式核对，不自动退款/重放 |
 | SQL schema v3 | 实际数据库版本、dataset、namespace、lease与queue policy | schema变化仍需全部静止与显式迁移；same-schema old/new rolling仅以指定实际二进制与回执证明，不由本表预先通过 |
 | EmbeddingIndex v1/v2 | 完整CorpusSnapshot、model identity、维度与document_context | v1 body-only默认false保持旧JSON省略；v2有title context；增量要求完整旧snapshot，clear-all返回None供宿主显式处理 |
+| 显式 ANN EmbeddingIndex v3/v4 | v3 body-only/v4 title context；显式构建/配置、完整原文和模型绑定 | 默认 builder 仍生成 v1/v2；新格式允许更高显式点数但保留 4M values/文件边界；旧代码拒绝新格式，不能自动降版或去掉 ANN 配置后继续使用 |
 | App IndexGeneration v1 | index+捕获snapshot、pending intent、清空后vector-space、弃用审计 | 显式opt-in/零模型迁移；拒绝静默downgrade；corpus分对象，读侧拒绝不一致 |
 | Source sync journal v1/v2 | 精确manifest+dataset、owned文档hash、不可变CAS计划；v2为显式授权替换审计 | 仅宿主CLI/SDK替换授权；0..64固定来源，撤销保留manual资料而非删除知识；v2旧代码拒绝，不能删audit降版；pending/unknown不靠授权变更清除 |
 | pgvector SDK/App v1（database） | 固定namespace/dataset/index/model、单调revision/代际CAS、本地原文、pending-before-commit | 显式bootstrap不装extension；App发布与SQL/corpus非跨服务事务；未知commit仅exact reconcile |
+| 可选 ANN catalog/管理 intent | 精确 generation/参数、DDL operation binding、revision/OID/definition、同事务 witness | 默认 exact 身份不变；CREATE/DROP 显式管理，unknown 不重发，物理缺席不能证明未提交；近似召回与资源边界见 [pgvector](pgvector.md) |
+| 共享浏览器 session v1（oidc） | dataset/namespace、固定 trust policy、AEAD key、state/session/generation、JWKS revision | 默认内存模式保留；跨副本显式 opt-in；unknown exchange/refresh 不重放；备份回滚必须作废授权，不是无缝兼容恢复，见 [登录服务](login-service.md) |
 | Cassette v1 | 实际源/二进制、provider、输入/权限/预算/工具/全局边界；完整sealed结果 | 仅已记录边界控制；pending/error/未知结果拒replay；新run重新审批，不任意重执行Rust程序 |
 | 私有记忆/历史 | 已认证tenant/project/owner、审核状态、scope snapshot及共享项目quota | 私有no-tools合同，不把shared history改名即当private；临时semantic index不自动持久化或学习 |
 | Registry / Qdrant / rerank等独立ledger | 各自完整target/index/trust/费用绑定、pending/complete状态 | 不等于全部属于SQL事务；部署/备份必须包含实际启用的文件状态，多副本/跨区另行设计 |

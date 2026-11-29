@@ -1,0 +1,1946 @@
+{
+  "version": 1,
+  "date": "2026-11-29",
+  "status": "bounded_local_delivery_passed_with_unresolved_failure_attribution_and_external_gates",
+  "goal_complete": false,
+  "git_pushed_this_increment": false,
+  "registry_published": false,
+  "source": {
+    "baseline_head": "ea408203962bbde15101adc386697deb99928cbe",
+    "kind": "captured working source plus explicitly tested control-only overlay; no synthetic clean commit",
+    "full_source_manifest_sha256": "2c8b6e910995ea7ae2d29b37d240716b2a9625dac6fd6bb73acac6d9bd4520d3",
+    "full_snapshot_files": 707,
+    "production_input_count": 159,
+    "current_production_inputs_byte_identical_to_full_suites": true,
+    "production_file_sha256": {
+      "src/diagnostics.rs": "fecea1eaae3e64ce4e99811057bc80cd9558b46ea04b5e0b2fb04c3b63190c15",
+      "src/runtime/app/login/sql_sessions.rs": "ea62155129ae3c55e8209aca4da8f6d6ef2934d748622970cb4bf753fbfbbd8e",
+      "src/runtime/app/project_catalog.rs": "5407b031071622876bdb1ee135a6f35515900d5c663b1f5535c3f2e56add3de7",
+      "src/runtime/app/retrieval/pgvector_app/ann_management.rs": "db31d64841880b8d7522beb01ff93a634d9d5f3441ea2132769c7df2a81a15d2",
+      "src/runtime/rag/pgvector/ann.rs": "2845fdda9030aa1a491a310b9d70dde752a83cf1ad7bdf2ee723f425cf857b9c",
+      "Cargo.lock": "112ef13b931f34a4041dc252939c667285c6be3ddb099ac5186b26e50a0dfa02",
+      "Cargo.toml": "b5e2b383885b3607c9bbf7ebee67819902e360167988733135b81e7d6f70c633",
+      "src/anthropic.rs": "6560a5315053367b31989161a4c4131600b3458080efce4f55cd6ac9f8522ce6",
+      "src/anthropic/runtime.rs": "0de7661d23fe855e5d5fc9ec0445dafa55f530d38034a50ef88215c51a469ba3",
+      "src/bin/taskloom.rs": "a0bb209db3cb196a42f327f9b40eb76565e9c618ead8527e11419ce0f89a5246",
+      "src/cancel.rs": "d66d8ec24e77a41962b561c9ee8ee4e0072abb5c83937559710e9e6b5d1db4d9",
+      "src/environment.rs": "02bfef71cfee724e50a66b6678639c83779ef2124238de9e66e5b555075be2f2",
+      "src/eval.rs": "aae2c7298e1d9ad23a643fbd17f13606f07c25af31ff2781ecc676fe4bfb682c",
+      "src/gateway/control.rs": "637f18d2254e4f740d0a880203cf898a2aec0e875d82a687c67080b7318a537e",
+      "src/gateway/error.rs": "7436ff84570d08333ddefe4de30399f561e91073e6ea8ff58b68f553c09944be",
+      "src/gateway/estimator.rs": "dc7c4823316ee826663f0466ec8af902a6034a1b3ce5013211caca8031452f98",
+      "src/gateway/mod.rs": "bec9c0008f9c25f97103fb2d813ed8b6e564616e08ad9f705aacb3a033f3827b",
+      "src/gateway/pricing.rs": "53eb4fc847eef8df9b2d28472eed2bf3c919c5e93fd2c30804f9925288779c33",
+      "src/gateway/profiles.rs": "54fed2cab5e33792512e894ab2fdc159dbf4a5e4f5a1b60d14f59c0d502fbc22",
+      "src/gateway/stats.rs": "40ba56543ca3505e53854f5c8e177a9535df42ed98004292db056131d8473bd0",
+      "src/gateway/tests.rs": "ce618ac668116454199c2ceed405052abd4d3d98eba21ff62c895cd87fd02c1a",
+      "src/hedge.rs": "aaee0a80af23851d318b868f26cb4df32e88c787c2b41925840e44499bc465f7",
+      "src/json_text.rs": "8747aae756c7b585e087e4fc0dbf955c58048d4c63d77aa8441951d530b8c307",
+      "src/ledger.rs": "ee3d857e28b0f971531aba0b501372456deb58c60afc36167ebf7be96e25198f",
+      "src/lib.rs": "bde5e0c52d0b51dd49984cd74ec0aade3d91ad15798db2ba82cd2a342e745502",
+      "src/locale.rs": "9e5484fb8693f3e6dd97e6c39eeb54cac454e8368186dc759021bc913268b516",
+      "src/many.rs": "5be720d5896dfb82cbdaf1ff5b8fa0f879b32a64db1eadc366b0e7ab53116458",
+      "src/native_providers.rs": "dd2f57381a2f98459898ffa98f08c693184bb083c095f0235ab557662beac08d",
+      "src/native_providers/auth.rs": "a83a252b75b18090f8167daae674df66cc3387f42547d860c2eb0772f776b8d9",
+      "src/native_providers/auth/expanded.rs": "933627d8974eea53728f1cd05d0d88ef7beca5a6184c5855d14fb1f4a596649c",
+      "src/native_providers/continuation.rs": "7f84e1d3f8dcd19a18bfd9d7cd96d7645affc4d5bfff0ee3708bf83d58626799",
+      "src/native_providers/embedding.rs": "9fae9da30f83806e15021f6c3361309acfe26dd9f2f4d82584d4b91bed14ab83",
+      "src/native_providers/runtime.rs": "69184f65d3654a0e4ddc5b819df82dc579130bd3b2d56e1527eae24c4cf75fee",
+      "src/native_providers/streaming.rs": "70410bc5f741642c85f67261a91e2a026418a3d85ea830060946a6157633d81c",
+      "src/openai.rs": "bbc83a2702e990bbc2fd02e42da0ff64d9eaa472fb58977013941290bff49b3f",
+      "src/openai/runtime.rs": "25b4049fa37c4031083f5a480704a05d9cae4b4b5393605fdff882539a50fdfe",
+      "src/prompt_task.rs": "d01af422582f822dd872dc850b4e698a93ed96a927bb481b05cbe224c49c4e29",
+      "src/prompts.rs": "3be08dc855cfcf95c2243369a7de56acb0cba81b7a964c3e6b5cd3fad5cd638c",
+      "src/provider.rs": "2448d33b718400fad53ba5b4758fe8fc5dea84886873361fd5b9f77734147afc",
+      "src/provider/runtime.rs": "2f1636d433d0cb9cdf0f650247e134be3216c1b3f6e3a6837695e074ab20ba8b",
+      "src/registry.rs": "5a537054611e5bd3b007ecdf7a439c1057772823780d3e71c492eace47622cc3",
+      "src/retry.rs": "ec405c681d592b7ef858e3764dd1a70b756afde5b17de171280d346faf35f906",
+      "src/runner.rs": "cb0db920ea7fba8e6470366ddd5c2a6ee7dbe79e7d95822921f380ea13fcd1d3",
+      "src/runtime/app/cassette.rs": "9ba50a14a2aeac877ab3acbcc08f3c3a05f6b4d2abf0ce4feea3efcba81e9567",
+      "src/runtime/app/cli.rs": "be15cb7e81c6afb9241b75e72c13bb80477303c35117b2be02664193126d767e",
+      "src/runtime/app/config.rs": "8bebcd88c018156b71dcc728005ed9833377d32ae5e401a8cbe008936012e6e2",
+      "src/runtime/app/diagnostics.js": "e0be694ce85286ec909469002d14d7418f89ac691a7902ee96b70180f3e5b0ec",
+      "src/runtime/app/diagnostics.rs": "f0860d14d97e64c2b47313367463440a2909c2a7b84b98de23f76f8c8103cadd",
+      "src/runtime/app/doctor.rs": "7003f3e1cf36bb56a06570d506167565c4ff69aa216e038fb423b8888e9770c7",
+      "src/runtime/app/host.rs": "ef199cab656efd899129f7ed22803bc56145d92212874a5663ea6a45ffc4678e",
+      "src/runtime/app/login.rs": "3db6d6bd7d82635e1fed1f9f1c8e975ae191afc3db1a66e8f02ef02355bed88e",
+      "src/runtime/app/memory.rs": "e56eecce71b9fdfa9ef2f9f96a835470589e65efe4d85445fda1a8e551166dcc",
+      "src/runtime/app/mod.rs": "77bb9914202ba5fdb78bf5a3f78ffbe9be3e7cf54532e402de488f53d3b959af",
+      "src/runtime/app/multiuser.rs": "400cfa1386b934af03b6e4911282444f78dff1989617e886da2e8c28e15ce953",
+      "src/runtime/app/oidc.rs": "d4dea381c557daddb65fd3c4414ad55268cf8c5db37c876dfc489c2f130226e7",
+      "src/runtime/app/operations.rs": "9ae8a5af9c611b4314ac8eef66c7ab2b9e23e6246d810af80bc91c0d76888ed2",
+      "src/runtime/app/orchestration.js": "a588c0b4b5f1ef2fad13c3d587fb2ec6524942d1c99a081bd430f501281c5219",
+      "src/runtime/app/orchestration.rs": "809f7556e722d3693d9f2054a696d3966355be5724b67bcddc3247606397cf0e",
+      "src/runtime/app/planning-json.js": "541bc7979202410e2ee25d418a5719a22753eaf42326c0056a47bc947ac8801d",
+      "src/runtime/app/planning.js": "f630e6d4430bcfdd72b3349ddc4dd67844617ae513bcfb293bb63fc64961fd36",
+      "src/runtime/app/planning.rs": "f0c478db394c20daa70b86a74afba64449a1c469417c8e193c4c332b69335193",
+      "src/runtime/app/private_sessions.rs": "3f3301ade49f0b9d25def736b3034ccde0a20310d7902c0d5bcfae0dcbbd596f",
+      "src/runtime/app/queue.rs": "7d7ce7d40bf08e63a8a44700fb6fec95aeae23291c2c041966e7c8490c9c9128",
+      "src/runtime/app/research-guidance.txt": "dd97cd1b579bcfa63b8ac4dcea289cdb021ec3a1f9ee58cb9865b4a6c24d01fd",
+      "src/runtime/app/research.js": "a4942fbade8322b48283307af1e98607b16ece39238704c866178f673a8981a1",
+      "src/runtime/app/retrieval.rs": "cdd057e3c9778b3edf117ada7e0ce18ecbcc60ac3fee15011da9d3e2304290c4",
+      "src/runtime/app/retrieval/generation.rs": "aa158c433ec3c724b8747995eda1cc9ce2a3bb7dbeab18961fdde4b60b697141",
+      "src/runtime/app/retrieval/pgvector_app.rs": "f733957b73db1c55d9fb570aa55b1a27f0cfcc0e54ecd2167ad75a1a06232bc7",
+      "src/runtime/app/retrieval/sources.rs": "0bc76ed0ab20830bfb19881ea7d8261af92eb63c22687f976bffe6fe90923519",
+      "src/runtime/app/retrieval/sources/authorization.rs": "37097368327f16c7291dbd59e740408a8468d61f59240c7799f86c21ed1ff0aa",
+      "src/runtime/app/scaffold.rs": "3475f74ef11e1e2fcfa915b447aa652a38c302a3daf47a8f55f551688031ec72",
+      "src/runtime/app/service.rs": "e3c421c22dd9a79c5dca78cc3ffd9fb18f4e1a9120736fe65ec8383caec75113",
+      "src/runtime/app/skills.rs": "774b82caad94132db4785b502116f44096e10b5e59135def44f5c18036e2d918",
+      "src/runtime/app/storage.rs": "f1783a755604a0d50ddeb3a270f48f096a00c103c10c47dd79361119b4690a89",
+      "src/runtime/app/team.html": "c720e25404c29e7e47d69a8f8d62b7f7974c557755e3d6e7c5b175846bfee84d",
+      "src/runtime/app/team.js": "596a5d8a2bad2ae0c19b3cdae332753bd79b523c678e4e6cd0a29eebb15c97fd",
+      "src/runtime/app/ui.html": "135af3cea2d6e0640c046d51631ed56b40e5b96c243b8aec89d7d15691a0c815",
+      "src/runtime/benchmark/mod.rs": "7440c16182cdc8519b4d75a392a0bdef3c5b546f3f9193957a2027605ae2b89a",
+      "src/runtime/benchmark/runner.rs": "1450c8d7db15013b977c343caa4383c0999c4ef956111b0813d3a65a75c13510",
+      "src/runtime/benchmark/types.rs": "171ea0a6895081b4a095eb6bb11dc7309a7c243632235957d79b7952505fc5cb",
+      "src/runtime/budget.rs": "20d936da1473cc01aa7b2149d3e649da526ce5bee2cf1e7fcd2125c952ea9434",
+      "src/runtime/context.rs": "46b120bdb79949bac8084cbeb1108532b0b5a3b959a151312ae1319143a1890f",
+      "src/runtime/database.rs": "4a4fb8a3c1bf3a57c7fc56fadecf9ddd9a670783a9fbce89a730ac757990281f",
+      "src/runtime/database/diagnostics.rs": "ddfdaec3605fdf867c6eb7a0a5121cff15ef945c04f5f1c82ce29a15722f6e09",
+      "src/runtime/database/diagnostics/tests.rs": "5df1582b280382da165272285c4826c87ab1f36ea0d8d342786af92408a2af5e",
+      "src/runtime/database/identity.rs": "428fa0185308a8355a86714622891a8dd5a49df9948a60b2d716841479f6511d",
+      "src/runtime/database/knowledge.rs": "9b66b6eb1e22aba81214c7a993820116bbdb32f7369d58fbc9ea4e34cd90dfbd",
+      "src/runtime/database/objects.rs": "788104160355da459c7e565b89bbe2b864f7ad8b9bac5626409fdca6cce45769",
+      "src/runtime/database/objects/paired_owner_tests.rs": "57a67c89fee9a2b47112199dea1ef9b65759ee7a13d688227cbbeccc5aa7bc25",
+      "src/runtime/database/private.rs": "be0ea4a6760021ac8abb92c0bf92289b69b973a130d3184285586df0f871053f",
+      "src/runtime/database/queue.rs": "2be5d424776f4edc1acd5b6b821e38393a24738b81454ef366f3bd489d9a2bbf",
+      "src/runtime/database/quota.rs": "88d5115212d9e123e7019851fc2e821b3898b880e28a7c0b79bb750b2e8e39f4",
+      "src/runtime/database/skills.rs": "d6afa5958cb63c4f5c4f8255def267bcc830c2ffe7837e136e37d4fab8f21db1",
+      "src/runtime/durable.rs": "010eae870e0eafc368a065b3e502816d0d41de6d7d6a1fcd9e55cce2e7289b58",
+      "src/runtime/executor.rs": "efa520fc8498917f2487a43d093e472ae339b6e5bee44a397cb709f5fe5118f3",
+      "src/runtime/mcp.rs": "8f19a87bb46a80d014962090abca98ffd23f5fea77d36b74a71d0c6191fb601f",
+      "src/runtime/mcp/interactions.rs": "93c2fc33ccff042c05e5ed6b0149a1b38670c42b0e66484b98676c63069f1ea8",
+      "src/runtime/mcp/oauth.rs": "d32ddbed7a845723d60a849017f799253dea7feb06fe343248981ba4cdd9ef50",
+      "src/runtime/mcp/persistent.rs": "c2855dc3ec5910753e840b181929962616c89da7c408a0e6802eedcf653a624a",
+      "src/runtime/mcp/resume.rs": "8a2d448a681460f294ba745490866d54e9ecd02dd128e330038f99f22be97bb3",
+      "src/runtime/mcp/stdio.rs": "39535d249b70f4df536f0a7c582345ec2f9107fdb0c86cee4b99efcc004c244f",
+      "src/runtime/memory/manager.rs": "f9b314883b452f541e3b469e0f1762bf7caff2447504e97b42e25fe154d97f2c",
+      "src/runtime/memory/mod.rs": "56176fb7ea86cd3368153835c6d1604b1e9fc929fdb23aca22aac6b860a117a4",
+      "src/runtime/memory/semantic.rs": "def92bc0e6ebb5c95238d0812efdbddd4409aeae8d11d84708ae07338935cf24",
+      "src/runtime/memory/store.rs": "dfc72b848572b0b91c495236a1724ac51998b029174c7e4a0ccf590c16685fbd",
+      "src/runtime/mod.rs": "9fd208c53741ad007ff764e8fa380c5b4978a6bfdf3ee6ca47cc2644dda38670",
+      "src/runtime/observability/binding.rs": "b4f7184f14497b438da1689d1fca4baf9940a454d4b225b05d2f5bb1063193f5",
+      "src/runtime/observability/comparison.rs": "1d4c9efa959d15da68d7298695e295e74b4c9700b0c9ae582925ee7438eee397",
+      "src/runtime/observability/export.rs": "b952c077280d5bb5e596d0a692775d7c5489f7ca5d5b749744ce25db925d50dd",
+      "src/runtime/observability/mod.rs": "d2f67b3887166454e2fa261089b254782004a3d95c7bcef0bb7a6f7d3c194121",
+      "src/runtime/observability/projection.rs": "0a1b6efe27e1eb5ce3d89793a0ea16cbec5437d809a425e11cd28dd515e5a530",
+      "src/runtime/observability/wire.rs": "66432f7da1a8fed9c9274d5ad462fd1a537b558af1fca220c7d310c5fc99ebaf",
+      "src/runtime/ocr.rs": "a0fc1e02cda7bdbb8269b2976bd8fd282d811027566eb27c9b1ac9bae30a04f4",
+      "src/runtime/output.rs": "a7106aca76a2f8072de609f61957b84332943982910f136eff419eb568f93b5a",
+      "src/runtime/rag/corpus.rs": "7f66fc6b219ab04b629212bee013720198eaf0830da2aef6d7860c848d83709c",
+      "src/runtime/rag/diversity.rs": "23e34a56bab1b31f8d5473d3c7233092304fce0f9340b543d1a779b68d3b9f84",
+      "src/runtime/rag/docx.rs": "63832d2fd686514afc28584be619ad765629b3131ee8ae5e2f14d9840572afc4",
+      "src/runtime/rag/http_rerank.rs": "a28b5d74a894fa151f15c61d2848984c3ee8f684cac274d0b8079ffbb7fe0e16",
+      "src/runtime/rag/hybrid.rs": "ca203ccad5380e152d46ba42b0d4abb8d010c9c01ef31b491fff96ea9e717865",
+      "src/runtime/rag/hybrid/incremental.rs": "6ac04db67e851ea42b61f635cbeeb678cdc72ea8b8d2c0eaf5b6d38081b2140e",
+      "src/runtime/rag/identifiers.rs": "a3df3ce65c241d5db57b2f0a3adf82a484d9e5ba35ef10bb9f64a0dc9c8e0fa8",
+      "src/runtime/rag/loaders.rs": "92688e1f6ba4d5142d59993116a11af17f805fa404801bdd900dcbe3f7d77d08",
+      "src/runtime/rag/located.rs": "29b650534cbf6b7739e58c256104822002773aa56e81c1ca5b0eaa318eeac17c",
+      "src/runtime/rag/mod.rs": "2d98d0808f84f399a79980e1a3ce28529b47b7e143bad8a047cf055e3fb50a98",
+      "src/runtime/rag/object_source.rs": "3a8664ca07d6244eb17febe6cc5781a5f72a11aaa810d24537da50428868445b",
+      "src/runtime/rag/office.rs": "91741c5c2a611b009d530c3784c238144742e9a342d3fd5e5a178c036887c0c9",
+      "src/runtime/rag/pdf.rs": "4ea79ac9314dff73ccb768dc78eef53c49aaa95b16c07f771bda686ae0a3e1b7",
+      "src/runtime/rag/pgvector.rs": "7058903191e9857f17b26981b5154a0aaf966471546e50ecc50c442f2b4fff89",
+      "src/runtime/rag/qdrant.rs": "ff2cd29fd6532cbf9c1ee0cbe44e784e22eafa4dc1cee2b3cd298df42808663b",
+      "src/runtime/rag/rerank.rs": "da98df74f49ebf26236fe40459055eb32f41a468200b19d6e99ee7aae4835a6e",
+      "src/runtime/rag/retrieval.rs": "7d158059e5a8878060633ef07df41f97e59350700930a0a096d76f3b7da2fa0c",
+      "src/runtime/rag/selected.rs": "52220c609851d4d3d28a39c0717d76865cc2fa9131575819a926b447160bf9ba",
+      "src/runtime/rag/sql_source.rs": "8fc6803f5bee93a33d5a319f25f900155b8073ec3d643405db0b5100b8e8df4f",
+      "src/runtime/rag/web.rs": "9e56926cf759feb114659443e8c6fd7e2a656a95eb0768801a92a38690b5c53d",
+      "src/runtime/replay.rs": "2bd6340ae1f9f8ef800b0ddd8c93068a6cb5442d1ff73650c8c3e6fadfa1cf34",
+      "src/runtime/replay/store.rs": "b4df9382591667f29a68e7290aeaf210fb5064e0dd178dd7a7ea7639b1a059b3",
+      "src/runtime/sandbox.rs": "7edd550c6173e0ea6c3cdd1516cb56a0b0e667d71e7c7163cd85c9b1a73f7eae",
+      "src/runtime/session.rs": "5de46fd054e14fe989965713109de69faa6be3f795fd9c33040f1fffc3e17025",
+      "src/runtime/skills/activation.rs": "68da0df1f4a9989800db5b6cda73297b32a5bbaea19e7362e59e034cc1dc9c61",
+      "src/runtime/skills/archive.rs": "d5b9382758825142cb1a9abd7cd1dbb8d66de732411b53567a0431c4fa08dfdc",
+      "src/runtime/skills/mod.rs": "ed98d9d4ad260dafc7c3c05eb961d5c2758a702142d70501862b99a335121747",
+      "src/runtime/skills/registry.rs": "5fefc7a0bf68d3f9b5374ed333ded126f7a8f1fb802b19b67ec90c683fc538f8",
+      "src/runtime/skills/store.rs": "8edb1f18a3f28fa08782f4325a06a4228ad09f6aca402771819fa8faf75633a1",
+      "src/runtime/state.rs": "7b943e43a6162cbfe559cf2e848912e3ada876b23d402bec2bcd20cccb2079a1",
+      "src/runtime/store.rs": "54351f54ec96f795b98a3ff91b818a827e2e866958f39098f1caedb846dc3cab",
+      "src/runtime/tool.rs": "e65b0ead392417d87f7d85184374cb946cc24e478391bbe0d300ab329e4e5cc2",
+      "src/runtime/types.rs": "98a6fa1bbc55a3a18b7b88446f157488e13fe211f1575c48dca9a0644577fc06",
+      "src/runtime/workflow/graph.rs": "8fc16a29fd7d6b96a2b3bfc9b610ff3c3d8c07f45a38f0f9d8043b03811c3c26",
+      "src/runtime/workflow/handler.rs": "af66a7d900fdcb4fb74de6cf43c0c57af7b5a8d16112cdbd1d32983ad58f3d07",
+      "src/runtime/workflow/mod.rs": "2c2e58d7960a25203a7b4f6c96cbf082d33ba0e7edba42da537a61eb82ffd6b3",
+      "src/runtime/workflow/peer.rs": "42a61b04a170ce63b15b44e61d016d59407bc394b83682de50d78a26e4727594",
+      "src/runtime/workflow/runner.rs": "b14ff149bc0661fd6657866808327d68982d0b5aad01c6841280268edc3cfb1d",
+      "src/runtime/workflow/state.rs": "a3953b3c10f1dcb44a18a82ffc5301e659e831eb3375b25efb46a2676a133e80",
+      "src/runtime/workflow/store.rs": "cf614810f22357e269d93224f52ac87cce136879efa05c382f800ef3aa8df95b",
+      "src/sse.rs": "99b206c161c44ffc7144a57b284a880ed559e5fa0f29bac5a3b16199508572a8",
+      "src/task.rs": "f774b8383d7c0eca681f85f8c7c07b03b0d73e76ce753e97313e001b401c1b74",
+      "src/task_error.rs": "6c791b2e9f70511c062eba2e3a75ca45216688089c063beea8ba09d434b80372",
+      "src/test_http.rs": "865d981dba7384da46b8ad39e9284684bb4c63270f0076f4469ce186e4fc5510",
+      "src/transport.rs": "52affdafbafb41036899d18e108ecaecacf0413f0f0e4be68c43634160e47bb4"
+    },
+    "production_map_sha256": "67b2054ad9d6779f91c01a211bdfb65da4e6c5ffcf7abaa1f2cfaf8996c5679b",
+    "later_test_only_overlay": {
+      "baseline_manifest_sha256": "2c8b6e910995ea7ae2d29b37d240716b2a9625dac6fd6bb73acac6d9bd4520d3",
+      "only_control_overlay": [
+        {
+          "path": "tests/agent_mcp_persistent.rs",
+          "sha256": "34ae8a0bb95fd1983196eb55960581243d2dd6242e578c8212b4d1602d7b6f86"
+        },
+        {
+          "path": "tests/support/mcp_failure_probe.rs",
+          "sha256": "72e958658037b3127b6d73db395d54b5fd169e2388392a1bee2f02f27e90b6d5"
+        },
+        {
+          "path": "examples/diagnostics/capture_test.py",
+          "sha256": "acd9bdaae589d11184ee8eb31f8a64fe445f01d685440a18012a43bd97e3eb07"
+        }
+      ],
+      "unchanged_production_input_count": 159
+    },
+    "no_claim_that_later_docs_are_in_earlier_snapshot": true
+  },
+  "preserved_contracts": {
+    "default_features": [],
+    "rust_version": "1.86",
+    "sealed_v2_profile_sha256": "b0ae71878f47934ac13ae31011fbe30f1918d50b7dc3165dee7d90c2d9e83856",
+    "old_benchmark_labels_or_receipts_rewritten": false,
+    "exact_approval_and_scopes_preserved": true,
+    "unknown_effects_or_spend_automatically_replayed_or_refunded": false
+  },
+  "windows": {
+    "full": {
+      "command": "windows-full",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--all-features",
+        "--all-targets",
+        "--target-dir",
+        "D:/taskloom-build-20261129/core",
+        "-j",
+        "2",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 248.397,
+      "log_sha256": "d1834658ee41412793573f96857246f7f5724d7b57c4438ff71a1e837cd7c465",
+      "summaries": [
+        {
+          "passed": 142,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 16,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 11,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 15,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 18,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 7,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 19,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 5
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 18,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 5
+        },
+        {
+          "passed": 14,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 10,
+          "failed": 0,
+          "ignored": 6
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 10
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 19,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "passed": 623,
+      "failed": 0,
+      "ignored": 56
+    },
+    "minimal_lib": {
+      "command": "windows-minimal",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--no-default-features",
+        "--lib",
+        "--target-dir",
+        "D:/taskloom-build-20261129/core",
+        "-j",
+        "2",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 16.649,
+      "log_sha256": "70692bdee34683a1bcd0b638cb24e2d58be581c6858c4b65077cb1b4247776a4",
+      "summaries": [
+        {
+          "passed": 67,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "passed": 67,
+      "failed": 0,
+      "ignored": 0
+    },
+    "rust_1_86_all_features_all_targets": {
+      "command": "windows-msrv",
+      "argv": [
+        "cargo",
+        "+1.86.0",
+        "check",
+        "--locked",
+        "--offline",
+        "--all-features",
+        "--all-targets",
+        "--target-dir",
+        "D:/taskloom-build-20261129/msrv",
+        "-j",
+        "2"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 66.433,
+      "log_sha256": "18b829fcdc264c97363c3f4c027a1f3a9f3fc942a3514a61efef405bd3952f37",
+      "summaries": [],
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    "strict_clippy": {
+      "command": "windows-clippy",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--all-features",
+        "--all-targets",
+        "--target-dir",
+        "D:/taskloom-build-20261129/core",
+        "-j",
+        "2",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 33.587,
+      "log_sha256": "5a921ce1ac0a3f5880f9b9699f7c7ac727e110ab4a9b66b9675b0d2c2f128e50",
+      "summaries": [],
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    "new_test_only_mcp_probe": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 2,
+      "component_receipt": "mcp-linux-diagnostics-20261129-v2.json",
+      "rust_1_86_targeted_check_exit": 0,
+      "strict_clippy_exit": 0,
+      "msrv_log_sha256": "195a8d079781264462ae4b71583aead2f120c22f78ee3f917888510c53a73a81",
+      "clippy_log_sha256": "3ffcea427e621fd058b6e9983c5f1d87f6d739da92c56893a64320dae7d717e6"
+    },
+    "toolchains": {
+      "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-pc-windows-msvc\nrelease: 1.99.0\nLLVM version: 23.1.1\n",
+      "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)\nrelease: 1.99.0\ncommit-hash: 5f94df4789f005f9a352888e8355ffc645b7ed0e\ncommit-date: 2026-08-27\nhost: x86_64-pc-windows-msvc\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:Schannel)\nos: Windows 10.0.26300 (Windows 11 Professional) [64-bit]\n",
+      "msrv_rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-pc-windows-msvc\nrelease: 1.86.0\nLLVM version: 19.1.7\n"
+    }
+  },
+  "linux": {
+    "first_full": {
+      "command": "linux-full",
+      "argv": [
+        "cargo",
+        "+1.95.0",
+        "test",
+        "--locked",
+        "--offline",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "elapsed_seconds": 186.571,
+      "log_sha256": "99eb79699bb08a7e9a09e81e6dccb971e4c0dea93d2b765c2f6077f08a16e779",
+      "passed": 267,
+      "failed": 2,
+      "ignored": 5,
+      "summaries": [
+        {
+          "passed": 143,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 16,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 12,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 15,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 18,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 2,
+          "ignored": 2
+        }
+      ]
+    },
+    "first_full_later_targets_not_run": true,
+    "same_original_elf_isolated_controls": [
+      {
+        "target": "sqlite_durable_post_cursor_observed_ack_and_scope_guards",
+        "exit_code": 0,
+        "binary_sha256": "2dbf97affb95199c7f60a3b660e3b6494129fee48e35dabb9384520054ca975e",
+        "log_sha256": "6b4cf6693fece41612d5427cf9c0b53115a9e72fd9efc9d6746a0b666c328ab2",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "target": "sqlite_failed_unknown_reservation_poison_requires_new_epoch_and_sends_no_post",
+        "exit_code": 0,
+        "binary_sha256": "2dbf97affb95199c7f60a3b660e3b6494129fee48e35dabb9384520054ca975e",
+        "log_sha256": "701f2bf045959fe530527e90e48db2360a197fe5166c158a64e9fb68346efad0",
+        "passed": 1,
+        "failed": 0
+      }
+    ],
+    "remaining_targets": {
+      "binaries": 88,
+      "passed": 357,
+      "failed": 0,
+      "ignored": 51,
+      "receipt_sha256": "ba95d79e63ba567b5770ffeac8dee64b9a07d59a355be90a935c62587b4bd349",
+      "zero_case_log_collision_repair_receipt_sha256": "cd841e0781c3d26e042cd92d1001cfa6ac95a69106baaff07215ed4eed11f231"
+    },
+    "one_complete_retest": {
+      "scope": "one complete original-source Linux retest; not attribution of prior failure",
+      "source_manifest_sha256": "2c8b6e910995ea7ae2d29b37d240716b2a9625dac6fd6bb73acac6d9bd4520d3",
+      "exit_code": 0,
+      "elapsed_seconds": 126.214,
+      "argv": [
+        "cargo",
+        "+1.95.0",
+        "test",
+        "--locked",
+        "--offline",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "--test-threads=1"
+      ],
+      "same_original_executables_verified": 105,
+      "log_sha256": "4547664c1338867ad0a56003938825c70961f26b6d9b3449021aee1fc5b41086",
+      "passed": 626,
+      "failed": 0,
+      "ignored": 56,
+      "summaries": [
+        {
+          "passed": 143,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 16,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 12,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 15,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 18,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 7,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 19,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 5
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 18,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 5
+        },
+        {
+          "passed": 14,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 10,
+          "failed": 0,
+          "ignored": 6
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 10
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 19,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "first_failure_retained": true,
+      "first_failure_root_cause": "unknown"
+    },
+    "rust_1_86": {
+      "exit_code": 0,
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--pull",
+        "never",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--name",
+        "taskloom-followup-msrv-02389043ebcb",
+        "--label",
+        "taskloom.acceptance=local-followup-msrv-20261129",
+        "--mount",
+        "type=bind,src=D:\\taskloom-four-area-20261129\\global-followup-6d90297db05442e1b951446f4110f866\\source,dst=/source,readonly",
+        "--mount",
+        "type=bind,src=D:\\taskloom-four-area-20261129\\global-followup-6d90297db05442e1b951446f4110f866\\linux-msrv,dst=/out",
+        "--mount",
+        "type=volume,src=taskloom-msrv-work-567aed39,dst=/work",
+        "--workdir",
+        "/source",
+        "--env",
+        "CARGO_HOME=/work/cargo-home",
+        "--env",
+        "CARGO_TARGET_DIR=/work/target",
+        "--env",
+        "RUSTFLAGS=-C debuginfo=0",
+        "--env",
+        "CARGO_INCREMENTAL=0",
+        "--env",
+        "CARGO_BUILD_JOBS=2",
+        "--env",
+        "RUST_TEST_THREADS=1",
+        "--env",
+        "CARGO_PROFILE_DEV_DEBUG=0",
+        "--env",
+        "CARGO_PROFILE_TEST_DEBUG=0",
+        "--env",
+        "TMPDIR=/work/tmp",
+        "--env",
+        "RUSTUP_TOOLCHAIN=1.86.0",
+        "--entrypoint",
+        "/bin/sh",
+        "sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081",
+        "/out/commands.sh"
+      ],
+      "manifest_sha256": "2c8b6e910995ea7ae2d29b37d240716b2a9625dac6fd6bb73acac6d9bd4520d3",
+      "source_inputs_verified": 482,
+      "image": "sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081",
+      "network_none": true,
+      "source_readonly": true,
+      "trusted_previous_local_cache": true,
+      "fresh_cache_claimed": false,
+      "rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.86.0\nLLVM version: 19.1.7\n",
+      "logs": {
+        "docker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "full-check.log": "b2d8fdf71a032649c662412260c4825a49fafa77a4e3dd9296e5b914b87ae9fd",
+        "minimal.log": "82cd0ea04d0988ee25fd34dfd791b6c6ce3127fb010afa07e931ac28accdb2a3"
+      },
+      "minimal_exit_code": 0,
+      "all_features_all_targets_exit_code": 0
+    },
+    "rust_1_86_minimal_passed": 67,
+    "new_test_only_mcp_probe": {
+      "scope": "test-only MCP diagnostic overlay; not attribution of first Linux failures",
+      "source_inputs": {
+        "src/diagnostics.rs": "fecea1eaae3e64ce4e99811057bc80cd9558b46ea04b5e0b2fb04c3b63190c15",
+        "src/runtime/app/login/sql_sessions.rs": "ea62155129ae3c55e8209aca4da8f6d6ef2934d748622970cb4bf753fbfbbd8e",
+        "src/runtime/app/project_catalog.rs": "5407b031071622876bdb1ee135a6f35515900d5c663b1f5535c3f2e56add3de7",
+        "src/runtime/app/retrieval/pgvector_app/ann_management.rs": "db31d64841880b8d7522beb01ff93a634d9d5f3441ea2132769c7df2a81a15d2",
+        "src/runtime/rag/pgvector/ann.rs": "2845fdda9030aa1a491a310b9d70dde752a83cf1ad7bdf2ee723f425cf857b9c",
+        "Cargo.lock": "112ef13b931f34a4041dc252939c667285c6be3ddb099ac5186b26e50a0dfa02",
+        "Cargo.toml": "b5e2b383885b3607c9bbf7ebee67819902e360167988733135b81e7d6f70c633",
+        "src/anthropic.rs": "6560a5315053367b31989161a4c4131600b3458080efce4f55cd6ac9f8522ce6",
+        "src/anthropic/runtime.rs": "0de7661d23fe855e5d5fc9ec0445dafa55f530d38034a50ef88215c51a469ba3",
+        "src/bin/taskloom.rs": "a0bb209db3cb196a42f327f9b40eb76565e9c618ead8527e11419ce0f89a5246",
+        "src/cancel.rs": "d66d8ec24e77a41962b561c9ee8ee4e0072abb5c83937559710e9e6b5d1db4d9",
+        "src/environment.rs": "02bfef71cfee724e50a66b6678639c83779ef2124238de9e66e5b555075be2f2",
+        "src/eval.rs": "aae2c7298e1d9ad23a643fbd17f13606f07c25af31ff2781ecc676fe4bfb682c",
+        "src/gateway/control.rs": "637f18d2254e4f740d0a880203cf898a2aec0e875d82a687c67080b7318a537e",
+        "src/gateway/error.rs": "7436ff84570d08333ddefe4de30399f561e91073e6ea8ff58b68f553c09944be",
+        "src/gateway/estimator.rs": "dc7c4823316ee826663f0466ec8af902a6034a1b3ce5013211caca8031452f98",
+        "src/gateway/mod.rs": "bec9c0008f9c25f97103fb2d813ed8b6e564616e08ad9f705aacb3a033f3827b",
+        "src/gateway/pricing.rs": "53eb4fc847eef8df9b2d28472eed2bf3c919c5e93fd2c30804f9925288779c33",
+        "src/gateway/profiles.rs": "54fed2cab5e33792512e894ab2fdc159dbf4a5e4f5a1b60d14f59c0d502fbc22",
+        "src/gateway/stats.rs": "40ba56543ca3505e53854f5c8e177a9535df42ed98004292db056131d8473bd0",
+        "src/gateway/tests.rs": "ce618ac668116454199c2ceed405052abd4d3d98eba21ff62c895cd87fd02c1a",
+        "src/hedge.rs": "aaee0a80af23851d318b868f26cb4df32e88c787c2b41925840e44499bc465f7",
+        "src/json_text.rs": "8747aae756c7b585e087e4fc0dbf955c58048d4c63d77aa8441951d530b8c307",
+        "src/ledger.rs": "ee3d857e28b0f971531aba0b501372456deb58c60afc36167ebf7be96e25198f",
+        "src/lib.rs": "bde5e0c52d0b51dd49984cd74ec0aade3d91ad15798db2ba82cd2a342e745502",
+        "src/locale.rs": "9e5484fb8693f3e6dd97e6c39eeb54cac454e8368186dc759021bc913268b516",
+        "src/many.rs": "5be720d5896dfb82cbdaf1ff5b8fa0f879b32a64db1eadc366b0e7ab53116458",
+        "src/native_providers.rs": "dd2f57381a2f98459898ffa98f08c693184bb083c095f0235ab557662beac08d",
+        "src/native_providers/auth.rs": "a83a252b75b18090f8167daae674df66cc3387f42547d860c2eb0772f776b8d9",
+        "src/native_providers/auth/expanded.rs": "933627d8974eea53728f1cd05d0d88ef7beca5a6184c5855d14fb1f4a596649c",
+        "src/native_providers/continuation.rs": "7f84e1d3f8dcd19a18bfd9d7cd96d7645affc4d5bfff0ee3708bf83d58626799",
+        "src/native_providers/embedding.rs": "9fae9da30f83806e15021f6c3361309acfe26dd9f2f4d82584d4b91bed14ab83",
+        "src/native_providers/runtime.rs": "69184f65d3654a0e4ddc5b819df82dc579130bd3b2d56e1527eae24c4cf75fee",
+        "src/native_providers/streaming.rs": "70410bc5f741642c85f67261a91e2a026418a3d85ea830060946a6157633d81c",
+        "src/openai.rs": "bbc83a2702e990bbc2fd02e42da0ff64d9eaa472fb58977013941290bff49b3f",
+        "src/openai/runtime.rs": "25b4049fa37c4031083f5a480704a05d9cae4b4b5393605fdff882539a50fdfe",
+        "src/prompt_task.rs": "d01af422582f822dd872dc850b4e698a93ed96a927bb481b05cbe224c49c4e29",
+        "src/prompts.rs": "3be08dc855cfcf95c2243369a7de56acb0cba81b7a964c3e6b5cd3fad5cd638c",
+        "src/provider.rs": "2448d33b718400fad53ba5b4758fe8fc5dea84886873361fd5b9f77734147afc",
+        "src/provider/runtime.rs": "2f1636d433d0cb9cdf0f650247e134be3216c1b3f6e3a6837695e074ab20ba8b",
+        "src/registry.rs": "5a537054611e5bd3b007ecdf7a439c1057772823780d3e71c492eace47622cc3",
+        "src/retry.rs": "ec405c681d592b7ef858e3764dd1a70b756afde5b17de171280d346faf35f906",
+        "src/runner.rs": "cb0db920ea7fba8e6470366ddd5c2a6ee7dbe79e7d95822921f380ea13fcd1d3",
+        "src/runtime/app/cassette.rs": "9ba50a14a2aeac877ab3acbcc08f3c3a05f6b4d2abf0ce4feea3efcba81e9567",
+        "src/runtime/app/cli.rs": "be15cb7e81c6afb9241b75e72c13bb80477303c35117b2be02664193126d767e",
+        "src/runtime/app/config.rs": "8bebcd88c018156b71dcc728005ed9833377d32ae5e401a8cbe008936012e6e2",
+        "src/runtime/app/diagnostics.js": "e0be694ce85286ec909469002d14d7418f89ac691a7902ee96b70180f3e5b0ec",
+        "src/runtime/app/diagnostics.rs": "f0860d14d97e64c2b47313367463440a2909c2a7b84b98de23f76f8c8103cadd",
+        "src/runtime/app/doctor.rs": "7003f3e1cf36bb56a06570d506167565c4ff69aa216e038fb423b8888e9770c7",
+        "src/runtime/app/host.rs": "ef199cab656efd899129f7ed22803bc56145d92212874a5663ea6a45ffc4678e",
+        "src/runtime/app/login.rs": "3db6d6bd7d82635e1fed1f9f1c8e975ae191afc3db1a66e8f02ef02355bed88e",
+        "src/runtime/app/memory.rs": "e56eecce71b9fdfa9ef2f9f96a835470589e65efe4d85445fda1a8e551166dcc",
+        "src/runtime/app/mod.rs": "77bb9914202ba5fdb78bf5a3f78ffbe9be3e7cf54532e402de488f53d3b959af",
+        "src/runtime/app/multiuser.rs": "400cfa1386b934af03b6e4911282444f78dff1989617e886da2e8c28e15ce953",
+        "src/runtime/app/oidc.rs": "d4dea381c557daddb65fd3c4414ad55268cf8c5db37c876dfc489c2f130226e7",
+        "src/runtime/app/operations.rs": "9ae8a5af9c611b4314ac8eef66c7ab2b9e23e6246d810af80bc91c0d76888ed2",
+        "src/runtime/app/orchestration.js": "a588c0b4b5f1ef2fad13c3d587fb2ec6524942d1c99a081bd430f501281c5219",
+        "src/runtime/app/orchestration.rs": "809f7556e722d3693d9f2054a696d3966355be5724b67bcddc3247606397cf0e",
+        "src/runtime/app/planning-json.js": "541bc7979202410e2ee25d418a5719a22753eaf42326c0056a47bc947ac8801d",
+        "src/runtime/app/planning.js": "f630e6d4430bcfdd72b3349ddc4dd67844617ae513bcfb293bb63fc64961fd36",
+        "src/runtime/app/planning.rs": "f0c478db394c20daa70b86a74afba64449a1c469417c8e193c4c332b69335193",
+        "src/runtime/app/private_sessions.rs": "3f3301ade49f0b9d25def736b3034ccde0a20310d7902c0d5bcfae0dcbbd596f",
+        "src/runtime/app/queue.rs": "7d7ce7d40bf08e63a8a44700fb6fec95aeae23291c2c041966e7c8490c9c9128",
+        "src/runtime/app/research-guidance.txt": "dd97cd1b579bcfa63b8ac4dcea289cdb021ec3a1f9ee58cb9865b4a6c24d01fd",
+        "src/runtime/app/research.js": "a4942fbade8322b48283307af1e98607b16ece39238704c866178f673a8981a1",
+        "src/runtime/app/retrieval.rs": "cdd057e3c9778b3edf117ada7e0ce18ecbcc60ac3fee15011da9d3e2304290c4",
+        "src/runtime/app/retrieval/generation.rs": "aa158c433ec3c724b8747995eda1cc9ce2a3bb7dbeab18961fdde4b60b697141",
+        "src/runtime/app/retrieval/pgvector_app.rs": "f733957b73db1c55d9fb570aa55b1a27f0cfcc0e54ecd2167ad75a1a06232bc7",
+        "src/runtime/app/retrieval/sources.rs": "0bc76ed0ab20830bfb19881ea7d8261af92eb63c22687f976bffe6fe90923519",
+        "src/runtime/app/retrieval/sources/authorization.rs": "37097368327f16c7291dbd59e740408a8468d61f59240c7799f86c21ed1ff0aa",
+        "src/runtime/app/scaffold.rs": "3475f74ef11e1e2fcfa915b447aa652a38c302a3daf47a8f55f551688031ec72",
+        "src/runtime/app/service.rs": "e3c421c22dd9a79c5dca78cc3ffd9fb18f4e1a9120736fe65ec8383caec75113",
+        "src/runtime/app/skills.rs": "774b82caad94132db4785b502116f44096e10b5e59135def44f5c18036e2d918",
+        "src/runtime/app/storage.rs": "f1783a755604a0d50ddeb3a270f48f096a00c103c10c47dd79361119b4690a89",
+        "src/runtime/app/team.html": "c720e25404c29e7e47d69a8f8d62b7f7974c557755e3d6e7c5b175846bfee84d",
+        "src/runtime/app/team.js": "596a5d8a2bad2ae0c19b3cdae332753bd79b523c678e4e6cd0a29eebb15c97fd",
+        "src/runtime/app/ui.html": "135af3cea2d6e0640c046d51631ed56b40e5b96c243b8aec89d7d15691a0c815",
+        "src/runtime/benchmark/mod.rs": "7440c16182cdc8519b4d75a392a0bdef3c5b546f3f9193957a2027605ae2b89a",
+        "src/runtime/benchmark/runner.rs": "1450c8d7db15013b977c343caa4383c0999c4ef956111b0813d3a65a75c13510",
+        "src/runtime/benchmark/types.rs": "171ea0a6895081b4a095eb6bb11dc7309a7c243632235957d79b7952505fc5cb",
+        "src/runtime/budget.rs": "20d936da1473cc01aa7b2149d3e649da526ce5bee2cf1e7fcd2125c952ea9434",
+        "src/runtime/context.rs": "46b120bdb79949bac8084cbeb1108532b0b5a3b959a151312ae1319143a1890f",
+        "src/runtime/database.rs": "4a4fb8a3c1bf3a57c7fc56fadecf9ddd9a670783a9fbce89a730ac757990281f",
+        "src/runtime/database/diagnostics.rs": "ddfdaec3605fdf867c6eb7a0a5121cff15ef945c04f5f1c82ce29a15722f6e09",
+        "src/runtime/database/diagnostics/tests.rs": "5df1582b280382da165272285c4826c87ab1f36ea0d8d342786af92408a2af5e",
+        "src/runtime/database/identity.rs": "428fa0185308a8355a86714622891a8dd5a49df9948a60b2d716841479f6511d",
+        "src/runtime/database/knowledge.rs": "9b66b6eb1e22aba81214c7a993820116bbdb32f7369d58fbc9ea4e34cd90dfbd",
+        "src/runtime/database/objects.rs": "788104160355da459c7e565b89bbe2b864f7ad8b9bac5626409fdca6cce45769",
+        "src/runtime/database/objects/paired_owner_tests.rs": "57a67c89fee9a2b47112199dea1ef9b65759ee7a13d688227cbbeccc5aa7bc25",
+        "src/runtime/database/private.rs": "be0ea4a6760021ac8abb92c0bf92289b69b973a130d3184285586df0f871053f",
+        "src/runtime/database/queue.rs": "2be5d424776f4edc1acd5b6b821e38393a24738b81454ef366f3bd489d9a2bbf",
+        "src/runtime/database/quota.rs": "88d5115212d9e123e7019851fc2e821b3898b880e28a7c0b79bb750b2e8e39f4",
+        "src/runtime/database/skills.rs": "d6afa5958cb63c4f5c4f8255def267bcc830c2ffe7837e136e37d4fab8f21db1",
+        "src/runtime/durable.rs": "010eae870e0eafc368a065b3e502816d0d41de6d7d6a1fcd9e55cce2e7289b58",
+        "src/runtime/executor.rs": "efa520fc8498917f2487a43d093e472ae339b6e5bee44a397cb709f5fe5118f3",
+        "src/runtime/mcp.rs": "8f19a87bb46a80d014962090abca98ffd23f5fea77d36b74a71d0c6191fb601f",
+        "src/runtime/mcp/interactions.rs": "93c2fc33ccff042c05e5ed6b0149a1b38670c42b0e66484b98676c63069f1ea8",
+        "src/runtime/mcp/oauth.rs": "d32ddbed7a845723d60a849017f799253dea7feb06fe343248981ba4cdd9ef50",
+        "src/runtime/mcp/persistent.rs": "c2855dc3ec5910753e840b181929962616c89da7c408a0e6802eedcf653a624a",
+        "src/runtime/mcp/resume.rs": "8a2d448a681460f294ba745490866d54e9ecd02dd128e330038f99f22be97bb3",
+        "src/runtime/mcp/stdio.rs": "39535d249b70f4df536f0a7c582345ec2f9107fdb0c86cee4b99efcc004c244f",
+        "src/runtime/memory/manager.rs": "f9b314883b452f541e3b469e0f1762bf7caff2447504e97b42e25fe154d97f2c",
+        "src/runtime/memory/mod.rs": "56176fb7ea86cd3368153835c6d1604b1e9fc929fdb23aca22aac6b860a117a4",
+        "src/runtime/memory/semantic.rs": "def92bc0e6ebb5c95238d0812efdbddd4409aeae8d11d84708ae07338935cf24",
+        "src/runtime/memory/store.rs": "dfc72b848572b0b91c495236a1724ac51998b029174c7e4a0ccf590c16685fbd",
+        "src/runtime/mod.rs": "9fd208c53741ad007ff764e8fa380c5b4978a6bfdf3ee6ca47cc2644dda38670",
+        "src/runtime/observability/binding.rs": "b4f7184f14497b438da1689d1fca4baf9940a454d4b225b05d2f5bb1063193f5",
+        "src/runtime/observability/comparison.rs": "1d4c9efa959d15da68d7298695e295e74b4c9700b0c9ae582925ee7438eee397",
+        "src/runtime/observability/export.rs": "b952c077280d5bb5e596d0a692775d7c5489f7ca5d5b749744ce25db925d50dd",
+        "src/runtime/observability/mod.rs": "d2f67b3887166454e2fa261089b254782004a3d95c7bcef0bb7a6f7d3c194121",
+        "src/runtime/observability/projection.rs": "0a1b6efe27e1eb5ce3d89793a0ea16cbec5437d809a425e11cd28dd515e5a530",
+        "src/runtime/observability/wire.rs": "66432f7da1a8fed9c9274d5ad462fd1a537b558af1fca220c7d310c5fc99ebaf",
+        "src/runtime/ocr.rs": "a0fc1e02cda7bdbb8269b2976bd8fd282d811027566eb27c9b1ac9bae30a04f4",
+        "src/runtime/output.rs": "a7106aca76a2f8072de609f61957b84332943982910f136eff419eb568f93b5a",
+        "src/runtime/rag/corpus.rs": "7f66fc6b219ab04b629212bee013720198eaf0830da2aef6d7860c848d83709c",
+        "src/runtime/rag/diversity.rs": "23e34a56bab1b31f8d5473d3c7233092304fce0f9340b543d1a779b68d3b9f84",
+        "src/runtime/rag/docx.rs": "63832d2fd686514afc28584be619ad765629b3131ee8ae5e2f14d9840572afc4",
+        "src/runtime/rag/http_rerank.rs": "a28b5d74a894fa151f15c61d2848984c3ee8f684cac274d0b8079ffbb7fe0e16",
+        "src/runtime/rag/hybrid.rs": "ca203ccad5380e152d46ba42b0d4abb8d010c9c01ef31b491fff96ea9e717865",
+        "src/runtime/rag/hybrid/incremental.rs": "6ac04db67e851ea42b61f635cbeeb678cdc72ea8b8d2c0eaf5b6d38081b2140e",
+        "src/runtime/rag/identifiers.rs": "a3df3ce65c241d5db57b2f0a3adf82a484d9e5ba35ef10bb9f64a0dc9c8e0fa8",
+        "src/runtime/rag/loaders.rs": "92688e1f6ba4d5142d59993116a11af17f805fa404801bdd900dcbe3f7d77d08",
+        "src/runtime/rag/located.rs": "29b650534cbf6b7739e58c256104822002773aa56e81c1ca5b0eaa318eeac17c",
+        "src/runtime/rag/mod.rs": "2d98d0808f84f399a79980e1a3ce28529b47b7e143bad8a047cf055e3fb50a98",
+        "src/runtime/rag/object_source.rs": "3a8664ca07d6244eb17febe6cc5781a5f72a11aaa810d24537da50428868445b",
+        "src/runtime/rag/office.rs": "91741c5c2a611b009d530c3784c238144742e9a342d3fd5e5a178c036887c0c9",
+        "src/runtime/rag/pdf.rs": "4ea79ac9314dff73ccb768dc78eef53c49aaa95b16c07f771bda686ae0a3e1b7",
+        "src/runtime/rag/pgvector.rs": "7058903191e9857f17b26981b5154a0aaf966471546e50ecc50c442f2b4fff89",
+        "src/runtime/rag/qdrant.rs": "ff2cd29fd6532cbf9c1ee0cbe44e784e22eafa4dc1cee2b3cd298df42808663b",
+        "src/runtime/rag/rerank.rs": "da98df74f49ebf26236fe40459055eb32f41a468200b19d6e99ee7aae4835a6e",
+        "src/runtime/rag/retrieval.rs": "7d158059e5a8878060633ef07df41f97e59350700930a0a096d76f3b7da2fa0c",
+        "src/runtime/rag/selected.rs": "52220c609851d4d3d28a39c0717d76865cc2fa9131575819a926b447160bf9ba",
+        "src/runtime/rag/sql_source.rs": "8fc6803f5bee93a33d5a319f25f900155b8073ec3d643405db0b5100b8e8df4f",
+        "src/runtime/rag/web.rs": "9e56926cf759feb114659443e8c6fd7e2a656a95eb0768801a92a38690b5c53d",
+        "src/runtime/replay.rs": "2bd6340ae1f9f8ef800b0ddd8c93068a6cb5442d1ff73650c8c3e6fadfa1cf34",
+        "src/runtime/replay/store.rs": "b4df9382591667f29a68e7290aeaf210fb5064e0dd178dd7a7ea7639b1a059b3",
+        "src/runtime/sandbox.rs": "7edd550c6173e0ea6c3cdd1516cb56a0b0e667d71e7c7163cd85c9b1a73f7eae",
+        "src/runtime/session.rs": "5de46fd054e14fe989965713109de69faa6be3f795fd9c33040f1fffc3e17025",
+        "src/runtime/skills/activation.rs": "68da0df1f4a9989800db5b6cda73297b32a5bbaea19e7362e59e034cc1dc9c61",
+        "src/runtime/skills/archive.rs": "d5b9382758825142cb1a9abd7cd1dbb8d66de732411b53567a0431c4fa08dfdc",
+        "src/runtime/skills/mod.rs": "ed98d9d4ad260dafc7c3c05eb961d5c2758a702142d70501862b99a335121747",
+        "src/runtime/skills/registry.rs": "5fefc7a0bf68d3f9b5374ed333ded126f7a8f1fb802b19b67ec90c683fc538f8",
+        "src/runtime/skills/store.rs": "8edb1f18a3f28fa08782f4325a06a4228ad09f6aca402771819fa8faf75633a1",
+        "src/runtime/state.rs": "7b943e43a6162cbfe559cf2e848912e3ada876b23d402bec2bcd20cccb2079a1",
+        "src/runtime/store.rs": "54351f54ec96f795b98a3ff91b818a827e2e866958f39098f1caedb846dc3cab",
+        "src/runtime/tool.rs": "e65b0ead392417d87f7d85184374cb946cc24e478391bbe0d300ab329e4e5cc2",
+        "src/runtime/types.rs": "98a6fa1bbc55a3a18b7b88446f157488e13fe211f1575c48dca9a0644577fc06",
+        "src/runtime/workflow/graph.rs": "8fc16a29fd7d6b96a2b3bfc9b610ff3c3d8c07f45a38f0f9d8043b03811c3c26",
+        "src/runtime/workflow/handler.rs": "af66a7d900fdcb4fb74de6cf43c0c57af7b5a8d16112cdbd1d32983ad58f3d07",
+        "src/runtime/workflow/mod.rs": "2c2e58d7960a25203a7b4f6c96cbf082d33ba0e7edba42da537a61eb82ffd6b3",
+        "src/runtime/workflow/peer.rs": "42a61b04a170ce63b15b44e61d016d59407bc394b83682de50d78a26e4727594",
+        "src/runtime/workflow/runner.rs": "b14ff149bc0661fd6657866808327d68982d0b5aad01c6841280268edc3cfb1d",
+        "src/runtime/workflow/state.rs": "a3953b3c10f1dcb44a18a82ffc5301e659e831eb3375b25efb46a2676a133e80",
+        "src/runtime/workflow/store.rs": "cf614810f22357e269d93224f52ac87cce136879efa05c382f800ef3aa8df95b",
+        "src/sse.rs": "99b206c161c44ffc7144a57b284a880ed559e5fa0f29bac5a3b16199508572a8",
+        "src/task.rs": "f774b8383d7c0eca681f85f8c7c07b03b0d73e76ce753e97313e001b401c1b74",
+        "src/task_error.rs": "6c791b2e9f70511c062eba2e3a75ca45216688089c063beea8ba09d434b80372",
+        "src/test_http.rs": "865d981dba7384da46b8ad39e9284684bb4c63270f0076f4469ce186e4fc5510",
+        "src/transport.rs": "52affdafbafb41036899d18e108ecaecacf0413f0f0e4be68c43634160e47bb4",
+        "tests/agent_mcp_persistent.rs": "34ae8a0bb95fd1983196eb55960581243d2dd6242e578c8212b4d1602d7b6f86",
+        "tests/support/mcp_failure_probe.rs": "72e958658037b3127b6d73db395d54b5fd169e2388392a1bee2f02f27e90b6d5",
+        "examples/diagnostics/capture_test.py": "acd9bdaae589d11184ee8eb31f8a64fe445f01d685440a18012a43bd97e3eb07"
+      },
+      "fresh": false,
+      "binary_sha256": "470cfb61c967be70db06d0014789b2e5f693302f28f14a1a047a0541cffe54ab",
+      "exit_code": 0,
+      "build_log_sha256": "bdadc2afbb2abeb68d00f65e5329c4bf59fe9fc37d5a41361fb2afdda1490e94",
+      "test_log_sha256": "2a52d0397039d313be2eb010c14fab2610bf3dfa66049524a5ff0a130f783ba2",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 2,
+      "source_unchanged_after": true
+    },
+    "new_probe_rust_1_86": {
+      "scope": "Linux Rust1.86 check of new test-only MCP probe, unchanged production inputs",
+      "exit_code": 0,
+      "verified_inputs": 162,
+      "network_none": true,
+      "rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.86.0\nLLVM version: 19.1.7\n",
+      "log_sha256": "6a62a37d761d2043e852d7b83484f7da2cef0279016b1c05eddb0cdbc5da404c"
+    },
+    "new_probe_safe_record_validation": {
+      "accepted": 1,
+      "rejected": 0,
+      "evidence_sha256": "f262b1dd7b3938db21de1e28bf7d6135a7036547d703d1c24567a5a1a33ed438"
+    },
+    "first_failure_elf_sha256": "2dbf97affb95199c7f60a3b660e3b6494129fee48e35dabb9384520054ca975e",
+    "older_deadline_original_elf_sha256": "53c3b076eaa51c7b6e452d61c4024fe2e4c262280786301339bc7cca967feb6d",
+    "first_failure_root_cause": "unknown; successful identical-ELF retest does not attribute original failure"
+  },
+  "components": {
+    "receipts_sha256": {
+      "stability-diagnostics-20261129-v1.json": "9050acb739d249ae9af83e526bf5a1054cb373edc7aa8f4fd3d19f5498707f75",
+      "mcp-linux-diagnostics-20261129-v2.json": "4b319dd39b013342f059a9ca95f82975f6293860f6f5dc69eb44496bd976c6d9",
+      "browser-shared-local-20261129.json": "7b056d98226144edf6234dea8c26907d0a8f60373d5855b56e4a1424a58cee2b",
+      "pgvector-ann-20261129-v1.json": "51cf9ec0f3c23aa996a8074572a6414f224966439f0760ae3c649a3374259a05",
+      "rust-known-regression-20261129.json": "c4a9ab0ce25eea45c3521850778cfb6cc0a07f2416833d4735649adb0fb13c18"
+    },
+    "browser_shared": {
+      "default_login_passed": 3,
+      "oidc_passed": 6,
+      "shared_sqlite_passed": 10,
+      "postgres_passed": 5,
+      "organization_idp_certified": false
+    },
+    "ann": {
+      "combined_sdk_app_hybrid_retrieval_passed": 52,
+      "failed": 0,
+      "ignored": 0,
+      "capacity_points": 12001,
+      "dimensions": 2,
+      "sparse_hnsw_nearest_neighbor_miss_retained": true,
+      "exact_recall_or_100k_high_dimension_claimed": false
+    },
+    "project_catalog": {
+      "sqlite_passed": 1,
+      "postgres": {
+        "status": "passed",
+        "exit_code": 0,
+        "own_database_cleaned": true,
+        "postgres_container_id": "96476c2eb1245062fd752c190c3e798a3c14d887909995b41c4d2981edd1ab0c",
+        "log_sha256": "9e1356183d0c2360fb966beea199c1d9481c78f952cb56fadb9934fb75e931d1",
+        "source_manifest_sha256": "2c8b6e910995ea7ae2d29b37d240716b2a9625dac6fd6bb73acac6d9bd4520d3",
+        "source_inputs_verified": 482,
+        "test_binary_sha256_before_and_after": "258c4fa4baf506cf4642330a7ff1ad884f35d01326f78f5125e8f8d8e5233e78",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "page_controls_passed": 6,
+      "global_identity_admin_api_added": false
+    },
+    "known_model_regression": {
+      "v3_live_passed": 7,
+      "v3_live_failed": 1,
+      "v4_live_passed": 8,
+      "v4_live_failed": 0,
+      "subscription_requests_this_increment": 34,
+      "other_frameworks_v4_rerun": false,
+      "unseen_or_human_evaluation": false,
+      "not_a_ranking": true
+    },
+    "python_evaluation_contract_controls": {
+      "v2_passed": 22,
+      "v3_passed": 4,
+      "v4_passed": 4
+    }
+  },
+  "cli_identity": {
+    "actual_after_full": {
+      "sha256": "ff64d475a6dc6d8ea446194efab915e4572db0518f80841a6b7e5fb6cd2b80ae",
+      "bytes": 44348928,
+      "retained": "binaries/actual-normal-cli-after-full.exe",
+      "observed_after_windows_full": true,
+      "matches_ann_component_cli_pre_and_post": true,
+      "full_command_features": "all-features",
+      "no_run_postbuild_capture_was_superseded": true,
+      "initial_normal_cli_feature_attestation": "not accepted due shared output overwrite; actual post-full binary retained separately"
+    },
+    "exclusive_rebuild": {
+      "source_manifest_sha256": "2c8b6e910995ea7ae2d29b37d240716b2a9625dac6fd6bb73acac6d9bd4520d3",
+      "production_inputs_verified": 159,
+      "features": [
+        "anthropic",
+        "app",
+        "database",
+        "default",
+        "mcp",
+        "mcp-persistence",
+        "native-credentials",
+        "ocr",
+        "office",
+        "oidc",
+        "openai",
+        "qdrant",
+        "research",
+        "runtime",
+        "sandbox",
+        "schemars",
+        "skill-registry",
+        "telemetry"
+      ],
+      "manifest_path": "E:\\projects\\taskloom\\Cargo.toml",
+      "fresh": false,
+      "binary_sha256": "d2c54c7c004b7d4552537a442fbd8ae09e678067cf927f440223542a9e655f80",
+      "log_sha256": "83af5decc97e6b4e6163440a30c172f33052a7b08764065952ff259f2e7259d8",
+      "retained": "binaries/exclusive-normal-cli.exe",
+      "not_same_binary_as_prior_full_test_cli": true,
+      "scope": "separate exclusive CLI build; prior full-test and ANN actual CLI retained separately"
+    },
+    "exclusive_cold_smoke": {
+      "binary_sha256": "d2c54c7c004b7d4552537a442fbd8ae09e678067cf927f440223542a9e655f80",
+      "real_model_calls": 0,
+      "commands": [
+        {
+          "command": "config-check",
+          "exit_code": 0,
+          "log_sha256": "effa12896f68b9add159f745dd06773eb2b2a02a3e7c801dd6c1af7ee51d48ff"
+        },
+        {
+          "command": "index-status",
+          "exit_code": 0,
+          "log_sha256": "3417f6a5231dd352d69f0cab5b611d6486614da8c23df0d1909bbdc81916971e"
+        }
+      ]
+    },
+    "initial_no_run_normal_cli_capture": "superseded: shared normal output was overwritten by another feature build; not admitted as a feature/source attestation",
+    "ordinary_cli_and_test_harness_must_be_distinguished_by_profile_test": true
+  },
+  "earlier_global_attempts": [
+    {
+      "id": "global-followup-f39f0c64a05d43cebaf1dfbe4a37a766",
+      "status": "interrupted before full tests; accidental old-query fixture replacement discovered"
+    },
+    {
+      "id": "global-followup-203b7ee698144c86ba4b6e6aafe75ac3",
+      "status": "source-change refused before full tests; only PG OID fixture transaction changed; successful root library compilation reused under byte-equivalence proof"
+    }
+  ],
+  "cleanup": {
+    "postgres": {
+      "owned_container_id": "96476c2eb1245062fd752c190c3e798a3c14d887909995b41c4d2981edd1ab0c",
+      "other_client_backends": 0,
+      "prior_turn_state": "stopped",
+      "data_and_diagnostic_databases_retained": true,
+      "stop_exit_code": 0,
+      "restored_stopped": true
+    },
+    "linux_images_unmounted": true,
+    "linux_cache": "owned unmounted image expanded12to20GiB with metadata backup; original failure ELF retained; no unrelated cache deleted"
+  },
+  "not_completed": [
+    "historical 600ms/700ms/2s failures and one later Windows session Conflict remain unattributed",
+    "this increment first Linux full MCP two failures remain unattributed despite same-ELF complete retest passing",
+    "real organization IdP/cloud-provider credentials and production TLS acceptance",
+    "independent human review and unseen general-quality evaluation",
+    "multiple physical hosts, long production SLO, high-dimensional/million-point retrieval",
+    "publication of this working-source increment"
+  ],
+  "ignored_tests_promoted_to_passed": false,
+  "old_source_package_receipts_relabelled_as_new_build": false,
+  "final_public_checks": {
+    "docs_checked": 18,
+    "local_file_links": 273,
+    "missing_links": 0,
+    "sealed_v2_files_verified": 18,
+    "public_credential_matches": 0
+  },
+  "new_probe_current_source_sha256": {
+    "tests/agent_mcp_persistent.rs": "34ae8a0bb95fd1983196eb55960581243d2dd6242e578c8212b4d1602d7b6f86",
+    "tests/support/mcp_failure_probe.rs": "72e958658037b3127b6d73db395d54b5fd169e2388392a1bee2f02f27e90b6d5",
+    "examples/diagnostics/capture_test.py": "acd9bdaae589d11184ee8eb31f8a64fe445f01d685440a18012a43bd97e3eb07"
+  }
+}

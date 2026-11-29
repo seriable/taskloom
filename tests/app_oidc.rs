@@ -426,3 +426,28 @@ async fn oidc_real_http_boundary_rechecks_membership_and_binds_private_owner() {
         .unwrap();
     db.close().await;
 }
+
+#[test]
+fn host_reviewed_rotation_uses_expected_revision_and_keeps_policy_fixed() {
+    let verifier = OidcVerifier::new(policy()).unwrap();
+    let replica = verifier.clone();
+    let old = signed(&claims(), "fixture-key", TEST_DER);
+    let next = signed(&claims(), "rotated-key", ROTATED_DER);
+    let approved =
+        json!({"keys":[key("rotated-key","Xr9hMswBDO9fFkongt7IpoIigOrcNZP7fAf-_pyJw1w")]});
+    assert_eq!(verifier.approve_jwks(0, approved.clone()).unwrap(), 1);
+    assert_eq!(replica.approved_jwks().unwrap(), (1, approved));
+    assert!(replica.verify(&old).is_err());
+    assert!(replica.verify(&next).is_ok());
+    assert!(verifier.approve_jwks(0, policy().jwks).is_err());
+    assert!(replica.verify(&next).is_ok());
+    let mut other = claims();
+    other["iss"] = json!("https://attacker.invalid");
+    assert!(replica
+        .verify(&signed(&other, "rotated-key", ROTATED_DER))
+        .is_err());
+    let mut unsafe_keys = policy().jwks;
+    unsafe_keys["keys"][0]["x5u"] = json!("https://attacker.invalid/keys");
+    assert!(verifier.approve_jwks(1, unsafe_keys).is_err());
+    assert_eq!(verifier.approved_jwks().unwrap().0, 1);
+}

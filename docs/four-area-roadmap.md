@@ -5,6 +5,13 @@
 `rust-parity-local-20261129.json`、`rust-framework-comparison-20261129.json`
 和旧批次的失败/通过记录。本轮新增独立回执，代码与测试分别记录身份。
 
+最新[完成核对](four-area-completion-audit.md)按四项约定区分已交付与剩余验收，
+并记录继续完成所需的具体外部条件；现有 Qwen 回归结果可继续使用，无需重复调用。
+
+2026-11-30：按用户要求暂缓人工评审，继续源码整理与 GitHub main 更新。
+暂缓不等于人工验收通过；下方历史清单和原回执保留。当前更新范围见
+[预览源码更新说明](source-preview-20261130.md)，真实外部环境验收仍需对应条件。
+
 ## 不变合同
 
 - 最小默认 feature 为空，核心 Rust 1.86，保留 AgentTask 与旧默认 JSON。
@@ -16,7 +23,39 @@
   WSL 自有挂载的创建、使用、同步、导出和卸载必须在同一调用中完成。
 - 本 Goal 不含推送 GitHub、发布注册表或创建收费基础设施。
 
-## 当前已取得的本地证据
+## 本轮新增实现与证据
+
+后续完整范围见[本轮交付清单](framework-local-followup.md)，不覆盖下方 v5/v6
+历史记录：加密共享 SQL 浏览器会话及显式 refresh、HNSW/IVFFlat 管理和检索、
+按当前身份隔离的跨项目目录/概览、首次 heartbeat 调度修复及安全诊断均已有
+源码绑定的本地验证。Windows 完整回归 623/0/56，Linux 完整复验 626/0/56
+（通过/失败/忽略）；首轮两项 Linux 租约失败保留且未归因。
+
+本轮 source8 源码包在 Windows/Linux 用 Rust 1.86 实际重建，安装及离线业务
+各 31 个命令；[独立安装回执](acceptance/source-package-local-20261129-v8.json)
+绑定全部 718 文件及私有候选身份。新公共 CLI 有限控制 120/120 任务各完成一次；
+独立一小时又完成 3600.002 秒、720/720 任务各一次、0 失败，目录/概览及六进程
+资源门槛通过，见[独立回执](acceptance/source8-public-cli-local-20261129-v2.json)。
+共同 worker profile 另完成同 schema 滚动/回退：全局 3/3、SQLite/PG 各 13/13，
+实际 old/new Rust1.95 ELF 和未知不恢复门槛均保留，见[独立回执](acceptance/source8-rolling-local-20261129-v1.json)。
+历史 SQL 迁移/完整备份回退也有当前生产输入的独立复验：Windows Rust1.99 重建
+三版库，4 个关键状态场景通过，schema1 quota 两项 unsupported、所有目标关闭，
+见[独立回执](acceptance/source8-history-local-20261129-v1.json)。
+当前 CLI 再完成新配对 TCP/容量控制 7/7：16 个健康任务各一次，另 1 个断连
+样本 epoch1→2 后安全停止，业务成功 0、额外派发 0，见[独立回执](acceptance/source8-network-local-20261129-v1.json)。
+镜像 helper 的规范引用/不可变 ID 修正在旧归档外，原内容 pin 与 4 项拒绝控制保留。
+后续 source9 完整包已包含这项修复及测试/CI 检查，726 个文件在 Windows/Linux
+用 Rust1.86 实际重建、各 31 个安装/业务步骤通过，见[独立回执](acceptance/source-package-local-20261129-v9.json)。
+此前 source8 与各组件的身份保留，不重算旧命令或把不同二进制/feature 混为一次验收。
+旧一小时、Kubernetes/Keycloak、更早迁移/灾备仍保留原身份；单机离线低速结果
+不推导生产 SLO，worker 复验不代表 API/SSO 控制面滚动兼容。
+
+真实 Qwen 已知问题回归 v4 为 8/8，17 次请求；v3 的 7/8、原 v2 四框架结果和
+18 个冻结输入均保留。v4 看过失败后补充了输入契约，其他框架未按 v4 再测，
+不算新盲测或框架领先证据。真实组织/云、多机/生产 SLO、独立人工与历史失败
+因果定位仍未完成，Goal 不能因本地测试数增加而勾选完成。
+
+## 此前取得的本地证据（v5/v6）
 
 本地候选v5与验收已封存，见[交付清单](four-area-delivery.md)和
 [基线回执](acceptance/four-area-local-20261129.json)；新增实现及v6验收见

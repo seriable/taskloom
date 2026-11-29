@@ -17,6 +17,9 @@ use std::{
 };
 use taskloom::runtime::{database::*, mcp::*, *};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+#[path = "support/mcp_failure_probe.rs"]
+mod mcp_failure_probe;
+use mcp_failure_probe::FailureProbe;
 const SESSION: &str = "private-session-header-not-public";
 const TOKEN: &str = "private-bearer-not-persisted";
 fn options() -> DatabaseOptions {
@@ -81,6 +84,24 @@ enum Mode {
     Big,
     LargeCatalog,
 }
+impl Mode {
+    fn diagnostic_name(self) -> &'static str {
+        match self {
+            Self::Drop => "drop",
+            Self::Hold => "hold",
+            Self::Observed => "observed",
+            Self::NoCursor => "no_cursor",
+            Self::Callback => "callback",
+            Self::WrongSession => "wrong_session",
+            Self::WrongRequest => "wrong_request",
+            Self::Get404 => "get_404",
+            Self::Malformed => "malformed",
+            Self::Replay => "replay",
+            Self::Big => "big",
+            Self::LargeCatalog => "large_catalog",
+        }
+    }
+}
 struct Server {
     endpoint: String,
     posts: Arc<AtomicUsize>,
@@ -144,12 +165,21 @@ async fn event(socket: &mut tokio::net::TcpStream, id: Option<&str>, message: Va
         .write_all(format!("{prefix}data: {message}\n\n").as_bytes())
         .await;
 }
-async fn server(mode: Mode, objects: SqlObjectStore, logical: &str, root: &Path) -> Server {
+async fn server_with_probe(
+    mode: Mode,
+    objects: SqlObjectStore,
+    logical: &str,
+    root: &Path,
+    probe: Option<FailureProbe>,
+) -> Server {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let endpoint = format!("http://{}/mcp", listener.local_addr().unwrap());
     let posts = Arc::new(AtomicUsize::new(0));
     let gets = Arc::new(AtomicUsize::new(0));
     let initializations = Arc::new(AtomicUsize::new(0));
+    if let Some(probe) = &probe {
+        probe.server_counters(posts.clone(), gets.clone(), initializations.clone());
+    }
     let copied_posts = posts.clone();
     let copied_gets = gets.clone();
     let copied_init = initializations.clone();
@@ -166,6 +196,7 @@ async fn server(mode: Mode, objects: SqlObjectStore, logical: &str, root: &Path)
             let objects = objects.clone();
             let logical = logical.clone();
             let effects = effect_path.clone();
+            let probe = probe.clone();
             children.spawn(async move {
                 let (first,headers,request)=read_request(&mut socket).await;assert_eq!(headers["authorization"],format!("Bearer {TOKEN}"));
                 if first.starts_with("GET ") {
@@ -187,13 +218,17 @@ async fn server(mode: Mode, objects: SqlObjectStore, logical: &str, root: &Path)
                     "tools/call"=>{
                         let stored=objects.load::<Value>(&key(&logical)).await.unwrap().unwrap();let call=stored["calls"].as_object().unwrap().values().find(|call|call["request_id"]==request["id"]).unwrap();
                         assert_eq!(call["state"],"post_outcome_unknown");assert!(call["response"].is_null());assert!(stored["next_id"].as_u64().unwrap()>request["id"].as_u64().unwrap());
-                        posts.fetch_add(1,Ordering::SeqCst);fsync(&effects,&json!({"id":request["id"],"fsynced_effect":true}));
+                        posts.fetch_add(1,Ordering::SeqCst);
+                        if let Some(probe)=&probe { probe.sync("fixture_fsync", || fsync(&effects,&json!({"id":request["id"],"fsynced_effect":true}))); }
+                        else { fsync(&effects,&json!({"id":request["id"],"fsynced_effect":true})); }
                         socket.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nMcp-Session-Id: {SESSION}\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
                         event(&mut socket,if mode==Mode::NoCursor {None}else{Some("cursor-1")},json!({"jsonrpc":"2.0","method":"notifications/progress","params":{"progress":1}})).await;
                         if mode==Mode::Callback {event(&mut socket,Some("callback-1"),json!({"jsonrpc":"2.0","id":"server-sampling-request","method":"sampling/createMessage","params":{"messages":[],"maxTokens":1}})).await;}
                         if mode==Mode::Observed || mode==Mode::Big {
-                            let text=if mode==Mode::Big {"x".repeat(4*1024*1024)}else{"exact original durable response".into()};
-                            event(&mut socket,Some("result-1"),json!({"jsonrpc":"2.0","id":request["id"],"result":{"content":[{"type":"text","text":text}]}})).await;
+                            let encode=|| { let text=if mode==Mode::Big {"x".repeat(4*1024*1024)}else{"exact original durable response".into()};json!({"jsonrpc":"2.0","id":request["id"],"result":{"content":[{"type":"text","text":text}]}}) };
+                            let message=if let Some(probe)=&probe {probe.sync("fixture_encode",encode)}else{encode()};
+                            let frame=if let Some(probe)=&probe {probe.sync("fixture_format",||format!("id: result-1\ndata: {message}\n\n"))}else{format!("id: result-1\ndata: {message}\n\n")};
+                            let _=socket.write_all(frame.as_bytes()).await;
                         }
                         if mode==Mode::Hold {tokio::time::sleep(Duration::from_secs(120)).await;}
                     },
@@ -265,132 +300,198 @@ async fn guard_controls(db: &SqlDatabase, root: &Path) {
             &uuid::Uuid::new_v4().simple().to_string()[..12]
         );
         let objects = db.objects(DatabaseNamespace::new("mcp-test", &project).unwrap());
-        let case = root.join(&project);
-        std::fs::create_dir(&case).unwrap();
-        let server = server(mode, objects.clone(), "session", &case).await;
-        let client = PersistentMcpClient::create(
-            config(&server.endpoint),
-            SqlMcpSessionStore::new(db.clone(), "mcp-test", &project).unwrap(),
-            "session",
-        )
-        .await
-        .unwrap();
-        assert!(client
-            .call(
-                "write",
-                json!({"text":"private-args-never-stored"}),
-                &context()
-            )
-            .await
-            .is_err());
-        assert_eq!(server.posts.load(Ordering::SeqCst), 1);
-        assert_eq!(count(&server.effects), 1);
-        let (handle, summary) = client.pending().await.unwrap().pop().unwrap();
-        let public = serde_json::to_string(&summary).unwrap();
-        for secret in [TOKEN, SESSION, "private-args-never-stored"] {
-            assert!(!public.contains(secret));
-        }
-        let stored = objects
-            .load::<Value>(&key("session"))
-            .await
-            .unwrap()
-            .unwrap();
-        let body = serde_json::to_string(&stored).unwrap();
-        assert!(body.contains(SESSION));
-        assert!(!body.contains(TOKEN));
-        assert!(!body.contains("private-args-never-stored"));
-        assert!(client
-            .call("write", json!({"different":true}), &context())
-            .await
-            .is_err());
-        assert!(client
-            .call(
-                "write",
-                json!({"text":"private-args-never-stored"}),
-                &context()
-            )
-            .await
-            .is_err());
-        let result = client.resume(&handle).await;
-        if mode == Mode::Drop || mode == Mode::Big {
-            let observed = result.unwrap();
-            assert_eq!(
-                observed.result().unwrap()["content"][0]["text"],
-                "exact original durable response"
-            );
-            let retained = objects
-                .load::<Value>(&key("session"))
-                .await
-                .unwrap()
-                .unwrap();
-            let entry = retained["calls"]
-                .as_object()
-                .unwrap()
-                .values()
-                .next()
-                .unwrap();
-            assert_eq!(entry["state"], "observed_result");
-            assert_eq!(entry["response"], *observed.response());
-            assert!(client
-                .acknowledge(&handle, &"f".repeat(64), "bad-ack")
-                .await
-                .is_err());
-            fsync(&case.join("adopted-result.jsonl"), observed.response());
-            client
-                .acknowledge(&handle, observed.sha256(), "host-runstore-committed")
-                .await
-                .unwrap();
-            assert!(client.resume(&handle).await.is_err());
-            let retained = objects
-                .load::<Value>(&key("session"))
-                .await
-                .unwrap()
-                .unwrap();
-            let entry = retained["calls"]
-                .as_object()
-                .unwrap()
-                .values()
-                .next()
-                .unwrap();
-            assert_eq!(entry["state"], "host_acknowledged");
-            assert!(entry["response"].is_null());
-        } else {
-            assert!(result.is_err());
-            let latest = client.pending().await.unwrap().pop().unwrap().1;
-            if mode == Mode::Malformed {
-                assert!(latest.has_cursor);
-            }
-            assert!(client.resume(&handle).await.is_err());
-            client
-                .abandon_unknown(&handle, "explicit-host-unknown-abandonment")
-                .await
-                .unwrap();
-        }
-        assert_eq!(server.posts.load(Ordering::SeqCst), 1);
-        assert_eq!(server.initializations.load(Ordering::SeqCst), 1);
-        if mode == Mode::NoCursor || mode == Mode::Callback {
-            assert_eq!(server.gets.load(Ordering::SeqCst), 0);
-        }
-        client.release_owner().unwrap();
-        let mut wrong = config(&server.endpoint);
-        wrong.principal_namespace = "different-principal".into();
-        assert!(PersistentMcpClient::open(
-            wrong,
-            SqlMcpSessionStore::new(db.clone(), "mcp-test", &project).unwrap(),
-            "session"
-        )
-        .await
-        .is_err());
-        let restored = reopen(db, &project, &server.endpoint, "session").await;
-        assert!(restored
-            .call(
-                "write",
-                json!({"text":"private-args-never-stored"}),
-                &context()
-            )
-            .await
-            .is_err());
-        restored.release_owner().unwrap();
+        let probe = FailureProbe::new(
+            objects.clone(),
+            key("session"),
+            "mcp_guard_controls",
+            mode.diagnostic_name(),
+        );
+        probe
+            .run(async {
+                let case = root.join(&project);
+                std::fs::create_dir(&case).unwrap();
+                let server =
+                    server_with_probe(mode, objects.clone(), "session", &case, Some(probe.clone()))
+                        .await;
+                let client = probe
+                    .result(
+                        "create",
+                        PersistentMcpClient::create(
+                            config(&server.endpoint),
+                            SqlMcpSessionStore::new(db.clone(), "mcp-test", &project).unwrap(),
+                            "session",
+                        ),
+                    )
+                    .await
+                    .unwrap();
+                assert!(probe
+                    .result(
+                        "call",
+                        client.call(
+                            "write",
+                            json!({"text":"private-args-never-stored"}),
+                            &context()
+                        )
+                    )
+                    .await
+                    .is_err());
+                assert_eq!(server.posts.load(Ordering::SeqCst), 1);
+                assert_eq!(count(&server.effects), 1);
+                let (handle, summary) = probe
+                    .result("pending", client.pending())
+                    .await
+                    .unwrap()
+                    .pop()
+                    .unwrap();
+                let public = serde_json::to_string(&summary).unwrap();
+                for secret in [TOKEN, SESSION, "private-args-never-stored"] {
+                    assert!(!public.contains(secret));
+                }
+                let stored = objects
+                    .load::<Value>(&key("session"))
+                    .await
+                    .unwrap()
+                    .unwrap();
+                let body = serde_json::to_string(&stored).unwrap();
+                assert!(body.contains(SESSION));
+                assert!(!body.contains(TOKEN));
+                assert!(!body.contains("private-args-never-stored"));
+                assert!(probe
+                    .result(
+                        "call",
+                        client.call("write", json!({"different":true}), &context())
+                    )
+                    .await
+                    .is_err());
+                assert!(probe
+                    .result(
+                        "call",
+                        client.call(
+                            "write",
+                            json!({"text":"private-args-never-stored"}),
+                            &context()
+                        )
+                    )
+                    .await
+                    .is_err());
+                let result = probe.result("resume", client.resume(&handle)).await;
+                if mode == Mode::Drop || mode == Mode::Big {
+                    let observed = result.unwrap();
+                    assert_eq!(
+                        observed.result().unwrap()["content"][0]["text"],
+                        "exact original durable response"
+                    );
+                    let retained = objects
+                        .load::<Value>(&key("session"))
+                        .await
+                        .unwrap()
+                        .unwrap();
+                    let entry = retained["calls"]
+                        .as_object()
+                        .unwrap()
+                        .values()
+                        .next()
+                        .unwrap();
+                    assert_eq!(entry["state"], "observed_result");
+                    assert_eq!(entry["response"], *observed.response());
+                    assert!(probe
+                        .result(
+                            "acknowledge",
+                            client.acknowledge(&handle, &"f".repeat(64), "bad-ack")
+                        )
+                        .await
+                        .is_err());
+                    probe.sync("fixture_adoption_fsync", || {
+                        fsync(&case.join("adopted-result.jsonl"), observed.response())
+                    });
+                    probe
+                        .result(
+                            "acknowledge",
+                            client.acknowledge(
+                                &handle,
+                                observed.sha256(),
+                                "host-runstore-committed",
+                            ),
+                        )
+                        .await
+                        .unwrap();
+                    assert!(probe
+                        .result("resume", client.resume(&handle))
+                        .await
+                        .is_err());
+                    let retained = objects
+                        .load::<Value>(&key("session"))
+                        .await
+                        .unwrap()
+                        .unwrap();
+                    let entry = retained["calls"]
+                        .as_object()
+                        .unwrap()
+                        .values()
+                        .next()
+                        .unwrap();
+                    assert_eq!(entry["state"], "host_acknowledged");
+                    assert!(entry["response"].is_null());
+                } else {
+                    assert!(result.is_err());
+                    let latest = probe
+                        .result("pending", client.pending())
+                        .await
+                        .unwrap()
+                        .pop()
+                        .unwrap()
+                        .1;
+                    if mode == Mode::Malformed {
+                        assert!(latest.has_cursor);
+                    }
+                    assert!(probe
+                        .result("resume", client.resume(&handle))
+                        .await
+                        .is_err());
+                    probe
+                        .result(
+                            "abandon_unknown",
+                            client.abandon_unknown(&handle, "explicit-host-unknown-abandonment"),
+                        )
+                        .await
+                        .unwrap();
+                }
+                assert_eq!(server.posts.load(Ordering::SeqCst), 1);
+                assert_eq!(server.initializations.load(Ordering::SeqCst), 1);
+                if mode == Mode::NoCursor || mode == Mode::Callback {
+                    assert_eq!(server.gets.load(Ordering::SeqCst), 0);
+                }
+                client.release_owner().unwrap();
+                let mut wrong = config(&server.endpoint);
+                wrong.principal_namespace = "different-principal".into();
+                assert!(probe
+                    .result(
+                        "open",
+                        PersistentMcpClient::open(
+                            wrong,
+                            SqlMcpSessionStore::new(db.clone(), "mcp-test", &project).unwrap(),
+                            "session"
+                        )
+                    )
+                    .await
+                    .is_err());
+                let restored = probe
+                    .wait("reopen", reopen(db, &project, &server.endpoint, "session"))
+                    .await;
+                assert!(probe
+                    .result(
+                        "call",
+                        restored.call(
+                            "write",
+                            json!({"text":"private-args-never-stored"}),
+                            &context()
+                        )
+                    )
+                    .await
+                    .is_err());
+                restored.release_owner().unwrap();
+            })
+            .await;
     }
 }
 struct Handler;
@@ -417,49 +518,77 @@ async fn persistent_extensions_and_capacity_fail_before_any_effect_dispatch() {
     let dir = tempfile::tempdir().unwrap();
     let url = SqlDatabase::sqlite_url(dir.path().join("capacity.sqlite")).unwrap();
     let db = database(&url).await;
-    let store = SqlMcpSessionStore::new(db.clone(), "mcp-test", "capacity")
-        .unwrap()
-        .with_capacity(1)
-        .unwrap();
-    let mut unsupported = config("http://127.0.0.1:1/mcp");
-    unsupported.extensions.interactions =
-        Some(McpInteractions::new(McpInteractionPolicy::default(), Arc::new(Handler)).unwrap());
-    assert!(unsupported.validate().is_err());
-    assert!(
-        PersistentMcpClient::create(unsupported, store.clone(), "disabled")
-            .await
-            .is_err()
-    );
     let objects = db.objects(DatabaseNamespace::new("mcp-test", "capacity").unwrap());
-    assert!(objects
-        .load::<Value>(&key("disabled"))
-        .await
-        .unwrap()
-        .is_none());
-    let server = server(Mode::Observed, objects.clone(), "one", dir.path()).await;
-    let mut cfg = config(&server.endpoint);
-    cfg.policy.max_calls = 1;
-    let client = PersistentMcpClient::create(cfg, store.clone(), "one")
-        .await
-        .unwrap();
-    assert!(
-        PersistentMcpClient::create(config(&server.endpoint), store, "two")
-            .await
-            .is_err()
+    let probe = FailureProbe::new(
+        objects.clone(),
+        key("one"),
+        "mcp_capacity_controls",
+        "observed",
     );
-    assert_eq!(server.initializations.load(Ordering::SeqCst), 1);
-    let result = client.call("write", json!({}), &context()).await.unwrap();
-    client
-        .acknowledge(result.call(), result.sha256(), "saved")
-        .await
-        .unwrap();
-    let other = ToolContext {
-        run_id: "another".into(),
-        call_id: "call".into(),
-    };
-    assert!(client.call("write", json!({}), &other).await.is_err());
-    assert_eq!(server.posts.load(Ordering::SeqCst), 1);
-    client.release_owner().unwrap();
+    probe
+        .run(async {
+            let store = SqlMcpSessionStore::new(db.clone(), "mcp-test", "capacity")
+                .unwrap()
+                .with_capacity(1)
+                .unwrap();
+            let mut unsupported = config("http://127.0.0.1:1/mcp");
+            unsupported.extensions.interactions = Some(
+                McpInteractions::new(McpInteractionPolicy::default(), Arc::new(Handler)).unwrap(),
+            );
+            assert!(unsupported.validate().is_err());
+            assert!(
+                PersistentMcpClient::create(unsupported, store.clone(), "disabled")
+                    .await
+                    .is_err()
+            );
+            assert!(objects
+                .load::<Value>(&key("disabled"))
+                .await
+                .unwrap()
+                .is_none());
+            let server = server_with_probe(
+                Mode::Observed,
+                objects.clone(),
+                "one",
+                dir.path(),
+                Some(probe.clone()),
+            )
+            .await;
+            let mut cfg = config(&server.endpoint);
+            cfg.policy.max_calls = 1;
+            let client = probe
+                .result(
+                    "create",
+                    PersistentMcpClient::create(cfg, store.clone(), "one"),
+                )
+                .await
+                .unwrap();
+            assert!(
+                PersistentMcpClient::create(config(&server.endpoint), store, "two")
+                    .await
+                    .is_err()
+            );
+            assert_eq!(server.initializations.load(Ordering::SeqCst), 1);
+            let result = probe
+                .result("call", client.call("write", json!({}), &context()))
+                .await
+                .unwrap();
+            probe
+                .result(
+                    "acknowledge",
+                    client.acknowledge(result.call(), result.sha256(), "saved"),
+                )
+                .await
+                .unwrap();
+            let other = ToolContext {
+                run_id: "another".into(),
+                call_id: "call".into(),
+            };
+            assert!(client.call("write", json!({}), &other).await.is_err());
+            assert_eq!(server.posts.load(Ordering::SeqCst), 1);
+            client.release_owner().unwrap();
+        })
+        .await;
     db.close().await;
 }
 async fn sql_failure_controls(db: &SqlDatabase, url: &str, root: &Path) {
@@ -468,18 +597,26 @@ async fn sql_failure_controls(db: &SqlDatabase, url: &str, root: &Path) {
         &uuid::Uuid::new_v4().simple().to_string()[..12]
     );
     let objects = db.objects(DatabaseNamespace::new("mcp-test", &project).unwrap());
-    let server = server(
+    let probe = FailureProbe::new(
+        objects.clone(),
+        key("sql-write-failure"),
+        "mcp_sql_failure_controls",
+        "large_catalog",
+    );
+    probe.run(async {
+    let server = server_with_probe(
         Mode::LargeCatalog,
         objects.clone(),
         "sql-write-failure",
         root,
+        Some(probe.clone()),
     )
     .await;
-    let original = PersistentMcpClient::create(
+    let original = probe.result("create", PersistentMcpClient::create(
         config(&server.endpoint),
         SqlMcpSessionStore::new(db.clone(), "mcp-test", &project).unwrap(),
         "sql-write-failure",
-    )
+    ))
     .await
     .unwrap();
     let ready = objects
@@ -506,13 +643,14 @@ async fn sql_failure_controls(db: &SqlDatabase, url: &str, root: &Path) {
     .unwrap();
     let restricted_store =
         SqlMcpSessionStore::new(restricted.clone(), "mcp-test", &project).unwrap();
+    probe.secondary_pool(restricted.objects(DatabaseNamespace::new("mcp-test", &project).unwrap()));
     let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
     let client = loop {
-        match PersistentMcpClient::open(
+        match probe.result("open", PersistentMcpClient::open(
             config(&server.endpoint),
             restricted_store.clone(),
             "sql-write-failure",
-        )
+        ))
         .await
         {
             Ok(client) => break client,
@@ -522,9 +660,9 @@ async fn sql_failure_controls(db: &SqlDatabase, url: &str, root: &Path) {
             }
         }
     };
-    assert!(client.call("write", json!({}), &context()).await.is_err());
+    assert!(probe.result("call", client.call("write", json!({}), &context())).await.is_err());
     assert!(
-        client.pending().await.is_err(),
+        probe.result("pending", client.pending()).await.is_err(),
         "unconfirmed save must poison the current owner"
     );
     assert_eq!(server.posts.load(Ordering::SeqCst), 0);
@@ -537,10 +675,11 @@ async fn sql_failure_controls(db: &SqlDatabase, url: &str, root: &Path) {
     assert!(retained["calls"].as_object().unwrap().is_empty());
     client.release_owner().unwrap();
     restricted.close().await;
-    let restored = reopen(db, &project, &server.endpoint, "sql-write-failure").await;
-    assert!(restored.pending().await.unwrap().is_empty());
+    let restored = probe.wait("reopen", reopen(db, &project, &server.endpoint, "sql-write-failure")).await;
+    assert!(probe.result("pending", restored.pending()).await.unwrap().is_empty());
     restored.release_owner().unwrap();
     assert_eq!(server.initializations.load(Ordering::SeqCst), 1);
+    }).await;
 }
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn sqlite_failed_unknown_reservation_poison_requires_new_epoch_and_sends_no_post() {
@@ -645,9 +784,16 @@ async fn process_controls(db: &SqlDatabase, url: &str, root: &Path) {
             &uuid::Uuid::new_v4().simple().to_string()[..12]
         );
         let objects = db.objects(DatabaseNamespace::new("mcp-test", &project).unwrap());
+        let probe = FailureProbe::new(
+            objects.clone(),
+            key("session"),
+            "mcp_process_controls",
+            if mode == "post" { "post" } else { "observed" },
+        );
+        probe.run(async {
         let dir = root.join(&project);
         std::fs::create_dir(&dir).unwrap();
-        let server = server(behavior, objects.clone(), "session", &dir).await;
+        let server = server_with_probe(behavior, objects.clone(), "session", &dir, Some(probe.clone())).await;
         let marker = dir.join("observed-before-runstore.jsonl");
         let mut child = process(url, &project, &server.endpoint, mode, &marker);
         if mode == "observed" {
@@ -671,21 +817,15 @@ async fn process_controls(db: &SqlDatabase, url: &str, root: &Path) {
         assert_eq!(count(&server.effects), 1);
         child.0.kill().unwrap();
         child.0.wait().unwrap();
-        let recovered = reopen(db, &project, &server.endpoint, "session").await;
-        let mut pending = match recovered.pending().await {
-            Ok(pending) => pending,
-            Err(_) => panic!(
-                "durable MCP pending inspection failed; fixture_branch={mode}; lease_observation={:?}",
-                objects.lease_diagnostics(&key("session")).await.ok()
-            ),
-        };
+        let recovered = probe.wait("reopen", reopen(db, &project, &server.endpoint, "session")).await;
+        let mut pending = probe.result("pending", recovered.pending()).await.unwrap();
         let (handle, summary) = pending
             .pop()
             .expect("original durable pending call must remain");
         if mode == "observed" {
             assert_eq!(summary.state, "observed_result");
         }
-        let observed = recovered.resume(&handle).await.unwrap();
+        let observed = probe.result("resume", recovered.resume(&handle)).await.unwrap();
         assert_eq!(
             observed.result().unwrap()["content"][0]["text"],
             "exact original durable response"
@@ -737,13 +877,13 @@ async fn process_controls(db: &SqlDatabase, url: &str, root: &Path) {
             second.0.kill().unwrap();
             second.0.wait().unwrap();
         }
-        let current = reopen(db, &project, &server.endpoint, "session").await;
+        let current = probe.wait("reopen", reopen(db, &project, &server.endpoint, "session")).await;
         // Force an external epoch change in the owned fixture database. The old
         // SDK owner must be unable to publish/ACK or start any further HTTP.
         let pool = sqlx::AnyPool::connect(url).await.unwrap();
         sqlx::query("UPDATE taskloom_leases SET owner='fixture-new-owner',epoch=epoch+1,expires_ms=0 WHERE namespace=$1 AND family='app_object' AND object_id=$2")
             .bind(serde_json::to_string(&("mcp-test",&project)).unwrap()).bind(key("session")).execute(&pool).await.unwrap();
-        assert!(current.pending().await.is_err());
+        assert!(probe.result("pending", current.pending()).await.is_err());
         assert!(current
             .call(
                 "write",
@@ -756,15 +896,16 @@ async fn process_controls(db: &SqlDatabase, url: &str, root: &Path) {
             .await
             .is_err());
         current.release_owner().unwrap();
-        let fresh = reopen(db, &project, &server.endpoint, "session").await;
+        let fresh = probe.wait("reopen", reopen(db, &project, &server.endpoint, "session")).await;
         assert_eq!(
-            fresh.pending().await.unwrap().pop().unwrap().1.state,
+            probe.result("pending", fresh.pending()).await.unwrap().pop().unwrap().1.state,
             "host_acknowledged"
         );
         fresh.release_owner().unwrap();
         pool.close().await;
         assert_eq!(server.posts.load(Ordering::SeqCst), 1);
         assert_eq!(count(&server.effects), 1);
+        }).await;
     }
 }
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

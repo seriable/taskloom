@@ -1,0 +1,90 @@
+{
+  "sources": [
+    {
+      "path": "src/runtime/app/login.rs",
+      "sha256": "3DB6D6BD7D82635E1FED1F9F1C8E975AE191AFC3DB1A66E8F02EF02355BED88E"
+    },
+    {
+      "path": "src/runtime/app/login/sql_sessions.rs",
+      "sha256": "EA62155129AE3C55E8209ACA4DA8F6D6EF2934D748622970CB4BF753FBFBBD8E"
+    },
+    {
+      "path": "src/runtime/app/oidc.rs",
+      "sha256": "D4DEA381C557DADDB65FD3C4414AD55268CF8C5DB37C876DFC489C2F130226E7"
+    },
+    {
+      "path": "src/runtime/database/identity.rs",
+      "sha256": "428FA0185308A8355A86714622891A8DD5A49DF9948A60B2D716841479F6511D"
+    },
+    {
+      "path": "tests/app_login_shared.rs",
+      "sha256": "B1D4CD11A7720124FD0D6D85475B921FA6550A2C9364592F2474373B8414E62C"
+    },
+    {
+      "path": "tests/app_oidc.rs",
+      "sha256": "538E336B29365686BE4084CDECBAF82E3DD27B2C1C90D128915911EC2212C6CF"
+    },
+    {
+      "path": "docs/login-service.md",
+      "sha256": "44F3F3ED70D95CF163AE69468EEABDF052999010E8EF495137D7EA053714F278"
+    },
+    {
+      "path": "docs/oidc-service.md",
+      "sha256": "4A4F4254EA648854D2C87E1ECA5F67FCE1519D0E6A2A9B2F8896CF41366725BF"
+    }
+  ],
+  "source_head": "ea408203962bbde15101adc386697deb99928cbe",
+  "fresh_process_tests": true,
+  "production_idp": false,
+  "utc": "2026-11-29T10:28:40.0106515Z",
+  "container": "96476c2eb1245062fd752c190c3e798a3c14d887909995b41c4d2981edd1ab0c",
+  "binary_sha256": "05F24E4B53359D4DA053105253E98FD044449BE8D68EE359B7629BB4EF52E777",
+  "postgres_tests": [
+    {
+      "exit_code": 0,
+      "database": "browser_3e4890a61c794aaaae4d10f5c49cbb0a",
+      "test": "postgres_shared_real_http_contract"
+    },
+    {
+      "exit_code": 0,
+      "database": "browser_dfc8b3b2efcd4ab9901ba7860c47f219",
+      "test": "postgres_unknown_exchange_and_refresh_survive_reconstruction"
+    },
+    {
+      "exit_code": 0,
+      "database": "browser_7b3de5bab6c0410a8baa33c5c24eba7c",
+      "test": "postgres_admin_revoke_during_paused_refresh_cannot_revive"
+    },
+    {
+      "exit_code": 0,
+      "database": "browser_d8297b20fcf543dbb82805914b7a3508",
+      "test": "postgres_admin_disable_during_paused_refresh_cannot_revive"
+    },
+    {
+      "exit_code": 0,
+      "database": "browser_d39fbd1d24b94b098cf2c660ccd62ee5",
+      "test": "postgres_shared_approved_keys_cas_and_fixed_subject"
+    }
+  ],
+  "local_verification": {
+    "test_exit_code": 0,
+    "pg_scenarios_passed": 5,
+    "app_oidc_passed": 6,
+    "test_command": "cargo test --features app,oidc --test app_login_shared --test app_login --test app_oidc",
+    "rustfmt_check_exit_code": 0,
+    "clippy_exit_code": 0,
+    "clippy_command": "cargo clippy --features app,oidc --lib --test app_login --test app_login_shared --test app_oidc -- -D warnings",
+    "app_login_shared_sqlite_passed": 10,
+    "all_owned_postgres_databases_dropped": true,
+    "app_login_passed": 3
+  },
+  "version": 1,
+  "date": "2026-11-29",
+  "scope": "component Windows real loopback HTTP and SQL; not whole-final-workspace/organization IdP",
+  "private_receipt_sha256": "809a2aee36d11df299d56c9fd8577233a533e0a14dff6577cb6c49575b0e8f45",
+  "local_model_requests": 0,
+  "shared_sqlite_tests": 10,
+  "default_login_tests": 3,
+  "oidc_tests": 6,
+  "postgres_tests_passed": 5
+}

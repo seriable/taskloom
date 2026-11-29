@@ -43,6 +43,8 @@ pub struct ServiceHost {
 pub struct HostBrowserLogin {
     pub configuration: super::login::BrowserLoginConfig,
     pub id_token_policy: super::oidc::OidcPolicy,
+    #[serde(default)]
+    pub shared_sql: Option<super::login::SharedBrowserLoginConfig>,
 }
 #[derive(Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -89,6 +91,9 @@ async fn configuration(
     #[cfg(feature = "oidc")]
     if let Some(login) = &host.browser_login {
         login.configuration.validate()?;
+        if let Some(shared) = &login.shared_sql {
+            shared.validate()?;
+        }
         let verifier = super::oidc::OidcVerifier::new(login.id_token_policy.clone())?;
         if verifier.audience() != login.configuration.client_id {
             return Err("browser ID-token audience must equal client ID".into());
@@ -253,6 +258,22 @@ pub async fn serve(path: &Path) -> Result<(), Box<dyn std::error::Error>> {
             apps: apps.clone(),
             draining: Arc::new(AtomicBool::new(false)),
         };
+        #[cfg(feature = "oidc")]
+        let oidc_verifier = host
+            .oidc
+            .as_ref()
+            .map(|p| super::oidc::OidcVerifier::new(p.clone()).map(Arc::new))
+            .transpose()?;
+        let catalog_router = if host.console {
+            Some(super::project_catalog::router(
+                database.identities(),
+                &projects,
+                #[cfg(feature = "oidc")]
+                oidc_verifier.clone(),
+            )?)
+        } else {
+            None
+        };
         let (project_router, controllers) = multiuser::router_with_options(
             database.identities(),
             projects,
@@ -266,23 +287,35 @@ pub async fn serve(path: &Path) -> Result<(), Box<dyn std::error::Error>> {
                 }),
                 private_execution: host.private_execution.clone(),
                 #[cfg(feature = "oidc")]
-                oidc: host
-                    .oidc
-                    .as_ref()
-                    .map(|p| super::oidc::OidcVerifier::new(p.clone()).map(Arc::new))
-                    .transpose()?,
+                oidc: oidc_verifier,
             },
         )?;
         private_controllers = controllers;
+        let project_router = if let Some(catalog) = catalog_router {
+            project_router.merge(catalog)
+        } else {
+            project_router
+        };
         #[cfg(feature = "oidc")]
         let project_router = if let Some(configuration) = &host.browser_login {
-            let login = super::login::BrowserLogin::new(
-                configuration.configuration.clone(),
-                Arc::new(super::oidc::OidcVerifier::new(
-                    configuration.id_token_policy.clone(),
-                )?),
-                database.identities(),
-            )?;
+            let verifier = Arc::new(super::oidc::OidcVerifier::new(
+                configuration.id_token_policy.clone(),
+            )?);
+            let login = if let Some(shared) = &configuration.shared_sql {
+                super::login::BrowserLogin::new_shared(
+                    configuration.configuration.clone(),
+                    verifier,
+                    &database,
+                    shared.clone(),
+                )
+                .await?
+            } else {
+                super::login::BrowserLogin::new(
+                    configuration.configuration.clone(),
+                    verifier,
+                    database.identities(),
+                )?
+            };
             browser_session = Some(login.clone());
             project_router.layer(axum::middleware::from_fn_with_state(
                 login,

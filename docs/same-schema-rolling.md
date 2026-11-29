@@ -136,3 +136,32 @@ source/build witness 并重跑；没有复用早期候选结果。最终 CLI ELF
 原始报告保留于 ignored `target/same-schema-rolling-final-20261128-1/`，
 随后对同一最终 ELF 完成[真实断网与容量演练](network-capacity-drills.md)。
 自建 PostgreSQL 容器与匿名数据卷已按确切所有权回执删除，未操作其他容器。
+
+## 本轮 source8 运行时的独立复验
+
+2026-11-29 使用当前 159 项生产输入重新编译 CLI 与 `operational_faults` 测试 ELF，
+与旧 `0ae4bca0b5e85ca052f419a8fe0de0560c23fac3` worker 执行同一套原始演练：
+全局 3/3、SQLite/PostgreSQL 各 13/13 通过。每后端 13 个健康任务各一次 claim，
+各 13 次真实 loopback 模型夹具请求；不是云模型质量测试。
+
+两份实际 CLI 均用 Rust 1.95，schema3 和计算出的执行契约一致。旧端仍仅用
+SIGINT，新端使用 SIGTERM；实际验证 old/new 同时持租约、旧端冷读新 run/session/
+workflow/budget、回滚后继续同一 session、未知预算与效果不退款/不重放，以及
+schema/dataset/model/能力变更的拒绝。没有修改原演练脚本或放宽门槛。
+
+| 产物 | 本轮 SHA-256 |
+| --- | --- |
+| 当前 CLI ELF | `c620822fb3b0db578e692f7f901e4310ce6a917a905228343c5848037d42e41e` |
+| 当前独立故障测试 ELF | `ca1b5e17219c04578556ae36767f7ccbc5829e8452be0bf9d7b682947ac23942` |
+| 旧 CLI ELF | `e7570eacc3eb2ba27a697d5051a2f12acf3aedb1fb19cfa79ee0ba88b55acd1e` |
+
+[独立回执](acceptance/source8-rolling-local-20261129-v1.json)绑定实际构建源码目录、
+编译器、锁文件、脚本和原始私有记录 hash。构建使用已捕获的回归源码目录，其
+159 项生产字节与 source8 包相同；不冒称从整份 source8 私有 Git checkout 重建。
+原镜像引用首次查找和一次网络拉取曾失败；后续精确引用、RepoDigest 和 image ID
+核对通过。最初查找失败的原因仍未知，不能据此认定缓存整体缺失。
+
+本轮只使用新增的自有夹具容器，结束后已删除该容器及匿名测试卷；测试进程全部
+退出，缓存镜像已卸载，原共享 PG 容器继续保持停止。私有 tar 包含凭据和 SQL，
+不得上传。新结果仍只覆盖共同的无工具、零价文本 worker profile，不包含新旧
+可选格式、API/浏览器/SSO 控制面滚动、跨 schema 热升级、多机或生产 SLO。

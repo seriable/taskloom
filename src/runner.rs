@@ -55,7 +55,7 @@ pub struct Embeddings {
 pub type Progress<'a> = dyn Fn(&str, &str, &str) + Send + Sync + 'a;
 
 /// The `error.type` of a failed task.
-fn error_type(error: &TaskError) -> &'static str {
+pub(crate) fn error_type(error: &TaskError) -> &'static str {
     match error {
         TaskError::Misconfigured(_) => "misconfigured",
         TaskError::Provider(error) => error.kind(),
@@ -159,6 +159,8 @@ impl<'a> Agent<'a> {
     ) -> Result<TaskOutcome<T::Output>, TaskError> {
         let spec = task.spec();
         let deadline = self.timeout_for(task.label(), spec.deadline);
+        let task_phase = crate::diagnostics::phase(crate::diagnostics::TaskPhase::Task);
+        task_phase.budget(deadline);
         // One span per task, named and fielded after the OpenTelemetry GenAI
         // conventions so a `tracing-opentelemetry` layer exports it as is.
         let span = tracing::info_span!(
@@ -206,7 +208,9 @@ impl<'a> Agent<'a> {
             }
             result
         };
-        crate::cancel::run_under(self.cancel, work).await
+        let result = crate::cancel::run_under(self.cancel, work).await;
+        task_phase.returned();
+        result
     }
 
     /// Embeds `inputs` with `model` through the transport. With `cache`
@@ -413,10 +417,16 @@ impl<'a> Agent<'a> {
             loop {
                 let fresh = (spec.step_cache && !all_reused).then(|| answer.clone());
                 let previous = answer.clone();
-                match task.decode(answer.answer) {
+                let decode_phase = crate::diagnostics::phase(crate::diagnostics::TaskPhase::Decode);
+                let decoded = task.decode(answer.answer);
+                decode_phase.returned();
+                match decoded {
                     Ok(output) => {
                         if let Some(answer) = fresh {
+                            let phase =
+                                crate::diagnostics::phase(crate::diagnostics::TaskPhase::Cache);
                             self.environment.cache_response(&key, &answer).await;
+                            phase.returned();
                         }
                         return Ok(TaskOutcome {
                             output,
@@ -486,18 +496,26 @@ impl<'a> Agent<'a> {
         spec: &TaskSpec,
         protocol: Protocol,
     ) -> Result<(Response, bool), TaskError> {
-        match self.environment.lookup(key, spec.step_cache).await {
+        let phase = crate::diagnostics::phase(crate::diagnostics::TaskPhase::Lookup);
+        let lookup = self.environment.lookup(key, spec.step_cache).await;
+        phase.returned();
+        match lookup {
             Lookup::Found(answer) => Ok((answer, true)),
             Lookup::MissingInReplay => Err(TaskError::NotRecorded(key.describe())),
             Lookup::Ask => {
+                let phase = crate::diagnostics::phase(crate::diagnostics::TaskPhase::Send);
                 let sent = self.send(request, spec, protocol);
                 let sent = if spec.ledger {
                     crate::ledger::timed_call(request.label, sent).await
                 } else {
                     sent.await
                 };
+                phase.returned();
                 let answer = sent?;
-                self.environment.record(key, &answer, &request).await?;
+                let phase = crate::diagnostics::phase(crate::diagnostics::TaskPhase::Record);
+                let recorded = self.environment.record(key, &answer, &request).await;
+                phase.returned();
+                recorded?;
                 Ok((answer, false))
             }
         }

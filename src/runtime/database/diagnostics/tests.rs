@@ -1,6 +1,55 @@
 use super::*;
 
 #[tokio::test(flavor = "current_thread")]
+async fn delayed_initial_poll_renews_before_the_existing_lease_expires_600ms() {
+    delayed_initial_poll_control(600).await;
+}
+#[tokio::test(flavor = "current_thread")]
+async fn delayed_initial_poll_renews_before_the_existing_lease_expires_700ms() {
+    delayed_initial_poll_control(700).await;
+}
+async fn delayed_initial_poll_control(ttl_ms: u64) {
+    let dir = tempfile::tempdir().unwrap();
+    let db = SqlDatabase::sqlite(
+        dir.path().join("initial-poll.sqlite"),
+        DatabaseOptions {
+            lease_duration: Duration::from_millis(ttl_ms),
+            ..DatabaseOptions::default()
+        },
+    )
+    .await
+    .unwrap();
+    db.migrate().await.unwrap();
+    let objects = db.objects(DatabaseNamespace::new("initial-poll", "project").unwrap());
+    let lease = objects.acquire("owned").await.unwrap();
+    // Explicit fault injection: prevent the heartbeat's first poll for 3/4
+    // of the unchanged TTL. Its first scheduled tick has already passed,
+    // but the database lease is still live when this runtime resumes.
+    std::thread::sleep(Duration::from_millis(ttl_ms * 3 / 4));
+    let renewed = tokio::time::timeout(Duration::from_millis(90), async {
+        loop {
+            let observed = lease.renewal_observation();
+            if observed.successes > 0 || observed.failures > 0 {
+                break observed;
+            }
+            tokio::task::yield_now().await;
+        }
+    })
+    .await;
+    assert!(
+        renewed.is_ok(),
+        "first tick drifted after initial poll: ttl_ms={ttl_ms} observation={:?}",
+        lease.renewal_observation()
+    );
+    let observed = renewed.unwrap();
+    assert_eq!(observed.failures, 0, "{observed:?}");
+    assert!(observed.last_schedule_lateness_ms.unwrap() >= ttl_ms / 3);
+    lease.verify_ownership().await.unwrap();
+    drop(lease);
+    db.close().await;
+}
+
+#[tokio::test(flavor = "current_thread")]
 async fn heartbeat_initial_spawn_delay_is_observed_before_any_timer_or_renewal() {
     let dir = tempfile::tempdir().unwrap();
     let db = SqlDatabase::sqlite(
@@ -70,6 +119,76 @@ async fn renew(lease: &Lease, lateness: Duration) -> Result<(), RuntimeError> {
         lateness,
     )
     .await
+}
+
+#[tokio::test]
+async fn blocked_pool_renewal_drop_is_not_reported_as_a_sql_failure() {
+    let (_dir, db, _key, lease) = setup().await;
+    let mut connections = Vec::new();
+    for _ in 0..db.0.options.max_connections {
+        connections.push(db.0.pool.acquire().await.unwrap());
+    }
+    let mut pending = Box::pin(renew(&lease, Duration::ZERO));
+    assert!(
+        tokio::time::timeout(Duration::from_millis(30), &mut pending)
+            .await
+            .is_err()
+    );
+    let sample = lease.observations.snapshot();
+    assert!(sample.in_flight);
+    assert_eq!(sample.recent.last().unwrap().step, RenewalStep::PoolAcquire);
+    assert!(sample.recent.last().unwrap().sql_execute_ms.is_none());
+    drop(pending);
+    let sample = lease.observations.snapshot();
+    assert!(!sample.in_flight);
+    assert_eq!(sample.dropped_attempts, 1);
+    assert_eq!(sample.failures, 0);
+    assert_eq!(
+        sample.recent.last().unwrap().interrupted_step,
+        Some(RenewalStep::PoolAcquire)
+    );
+    assert!(sample.last_failure.is_none());
+    drop(connections);
+    drop(lease);
+    db.close().await;
+}
+
+#[tokio::test]
+async fn renewal_history_is_bounded_and_separates_pool_wait_from_execution() {
+    let (_dir, db, _key, lease) = setup().await;
+    for _ in 0..20 {
+        renew(&lease, Duration::ZERO).await.unwrap();
+    }
+    let observed = lease.observations.snapshot();
+    assert_eq!(observed.recent.len(), MAX_RENEWAL_SAMPLES);
+    assert_eq!(observed.evicted_samples, 4);
+    assert_eq!(observed.recent[0].attempt, 5);
+    for sample in &observed.recent {
+        assert_eq!(sample.step, RenewalStep::Returned);
+        assert!(sample.pool_wait_ms.is_some());
+        assert!(sample.sql_execute_ms.is_some());
+        assert!(sample.failure.is_none());
+    }
+    drop(lease);
+    db.close().await;
+}
+
+#[tokio::test]
+async fn dropped_owner_keeps_bounded_samples_without_inventing_current_owner_identity() {
+    let (_dir, db, key, lease) = setup().await;
+    renew(&lease, Duration::ZERO).await.unwrap();
+    let weak = Arc::downgrade(&lease);
+    drop(lease);
+    assert!(
+        weak.upgrade().is_none(),
+        "registry must not retain the owner"
+    );
+    let observed = db.lease_diagnostics(&key, None).await;
+    assert!(observed.expected_owner_sha256.is_none());
+    assert!(observed.expected_epoch.is_none());
+    assert!(observed.locally_known_lost.is_none());
+    assert_eq!(observed.local_renewal.unwrap().successes, 1);
+    db.close().await;
 }
 
 #[tokio::test]

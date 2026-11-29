@@ -13,6 +13,10 @@ use std::{
 use taskloom::runtime::{app::*, rag::*, RuntimeError};
 
 const TOKEN: &str = "pgvector-app-fixture-operator-token";
+#[path = "support/pgvector_ann.rs"]
+mod ann_tests;
+#[path = "support/ann_uniform_fixture.rs"]
+mod ann_uniform_fixture;
 #[path = "support/pg_commit_proxy.rs"]
 mod pg_commit_proxy;
 #[derive(Clone)]
@@ -35,7 +39,7 @@ async fn embeddings(State(state): State<Endpoint>, Json(body): Json<Value>) -> J
     );
     state.calls.fetch_add(1, Ordering::SeqCst);
     Json(
-        json!({"data":body["input"].as_array().unwrap().iter().enumerate().map(|(index,_)|json!({"index":index,"embedding":[1.0,0.5]})).collect::<Vec<_>>(),"usage":{"prompt_tokens":3,"total_tokens":3}}),
+        json!({"data":body["input"].as_array().unwrap().iter().enumerate().map(|(index,text)|json!({"index":index,"embedding":if body["model"]==ann_uniform_fixture::MODEL {ann_uniform_fixture::vector(text.as_str().unwrap())} else {vec![1.0_f32,0.5]}})).collect::<Vec<_>>(),"usage":{"prompt_tokens":3,"total_tokens":3}}),
     )
 }
 struct Fixture {
@@ -43,6 +47,7 @@ struct Fixture {
     config: AppConfig,
     calls: Arc<AtomicUsize>,
     provider: tokio::task::JoinHandle<()>,
+    endpoint_config: Arc<Mutex<Option<AppConfig>>>,
 }
 impl Drop for Fixture {
     fn drop(&mut self) {
@@ -101,6 +106,7 @@ async fn setup() -> Fixture {
                 max_connections: 4,
                 max_points: 10000,
                 max_dimensions: 4096,
+                ann: None,
             }),
             ..Default::default()
         },
@@ -126,6 +132,7 @@ async fn setup() -> Fixture {
         config,
         calls,
         provider,
+        endpoint_config: saved,
     }
 }
 async fn build(config: &AppConfig) {

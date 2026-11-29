@@ -1,8 +1,9 @@
 //! Explicit browser authorization-code / PKCE login. Endpoints and issuer keys
-//! are trusted host policy; cookies contain only an opaque in-memory session.
+//! are trusted host policy; cookies contain only an opaque session identifier.
+pub mod sql_sessions;
 use super::oidc::OidcVerifier;
 use crate::runtime::{
-    database::{ApiToken, SqlIdentityStore},
+    database::{SqlDatabase, SqlIdentityStore},
     RuntimeError,
 };
 use axum::{
@@ -18,6 +19,7 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
+pub use sql_sessions::{SharedBrowserLoginConfig, SqlBrowserSessionStore};
 use std::{
     collections::BTreeMap,
     sync::{
@@ -93,6 +95,7 @@ pub struct BrowserLogin {
     secure: bool,
     state: Mutex<LoginState>,
     closed: AtomicBool,
+    shared: Option<SqlBrowserSessionStore>,
 }
 impl std::fmt::Debug for BrowserLogin {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -113,7 +116,7 @@ struct Pending {
     expires: Instant,
 }
 struct Session {
-    bearer: ApiToken,
+    bearer: String,
     token_id: String,
     user: String,
     csrf: String,
@@ -156,6 +159,7 @@ impl BrowserLogin {
             return Err(invalid_config());
         }
         let client = reqwest::Client::builder()
+            .no_proxy()
             .retry(reqwest::retry::never())
             .redirect(reqwest::redirect::Policy::none())
             .timeout(Duration::from_secs(15))
@@ -171,7 +175,27 @@ impl BrowserLogin {
             secure,
             state: Mutex::new(LoginState::default()),
             closed: AtomicBool::new(false),
+            shared: None,
         }))
+    }
+    /// Explicit opt-in. The database must already be migrated; this constructor
+    /// only initializes protected encrypted app-object state, never schema.
+    pub async fn new_shared(
+        config: BrowserLoginConfig,
+        verifier: Arc<OidcVerifier>,
+        database: &SqlDatabase,
+        configuration: SharedBrowserLoginConfig,
+    ) -> Result<Arc<Self>, RuntimeError> {
+        let mut login = Self::new(config, verifier, database.identities())?;
+        let store =
+            SqlBrowserSessionStore::new(database, &configuration, &login.config, &login.verifier)
+                .await?;
+        Arc::get_mut(&mut login).ok_or_else(invalid_config)?.shared = Some(store);
+        Ok(login)
+    }
+    /// Trusted host control handle; never mounted as an unauthenticated route.
+    pub fn shared_sessions(&self) -> Option<SqlBrowserSessionStore> {
+        self.shared.clone()
     }
     fn session_cookie(&self) -> &'static str {
         if self.secure {
@@ -215,6 +239,16 @@ impl BrowserLogin {
             return Err(denied());
         }
         let key = hash(&cookie);
+        if let Some(store) = &self.shared {
+            let Some((material, generation, _)) = store.session(&key, false).await? else {
+                return Ok(None);
+            };
+            if material.credential_expires_ms <= sql_sessions::now_ms()? {
+                return Err(denied());
+            }
+            self.identities.authenticate(&material.bearer).await?;
+            return Ok(Some(Arc::new(shared_session(material, generation)?)));
+        }
         let session = {
             let mut state = self.lock()?;
             self.reap(&mut state);
@@ -253,6 +287,9 @@ impl BrowserLogin {
     /// Explicit shutdown revokes all remaining backend-issued local sessions.
     pub async fn shutdown(&self) -> Result<(), RuntimeError> {
         self.closed.store(true, Ordering::Release);
+        if self.shared.is_some() {
+            return Ok(());
+        }
         let ids = {
             let mut state = self.lock()?;
             state.pending.clear();
@@ -278,6 +315,7 @@ pub fn router(login: Arc<BrowserLogin>) -> Router {
         .route("/auth/callback", get(callback))
         .route("/auth/session", get(inspect))
         .route("/auth/logout", post(logout))
+        .route("/auth/refresh", post(refresh))
         .with_state(login)
 }
 async fn begin(State(login): State<Arc<BrowserLogin>>, request: Request) -> Response {
@@ -312,17 +350,36 @@ async fn begin_inner(
         &login.config.authorization_endpoint,
         login.config.allow_http_loopback_for_tests,
     )?;
+    let scope = if login.shared.as_ref().is_some_and(|store| store.refresh) {
+        "openid offline_access"
+    } else {
+        "openid"
+    };
     endpoint.query_pairs_mut().extend_pairs([
         ("response_type", "code"),
         ("client_id", login.config.client_id.as_str()),
         ("redirect_uri", login.config.redirect_uri.as_str()),
-        ("scope", "openid"),
+        ("scope", scope),
         ("state", state_token.as_str()),
         ("nonce", nonce.as_str()),
         ("code_challenge", challenge.as_str()),
         ("code_challenge_method", "S256"),
     ]);
-    {
+    if let Some(store) = &login.shared {
+        store
+            .begin(
+                &hash(&state_token),
+                sql_sessions::PendingMaterial {
+                    verifier,
+                    nonce,
+                    binding: hash(&binding),
+                    expires_ms: sql_sessions::now_ms()?
+                        .checked_add((login.config.pending_ttl_seconds * 1000) as i64)
+                        .ok_or_else(denied)?,
+                },
+            )
+            .await?;
+    } else {
         let mut state = login.lock()?;
         login.reap(&mut state);
         if state.pending.len() + state.inflight >= login.config.max_pending
@@ -378,7 +435,15 @@ async fn callback_inner(
         ));
     }
     let key = hash(state_token);
-    let pending = {
+    let pending = if let Some(store) = &login.shared {
+        let material = store.consume(&key, &hash(&binding)).await?;
+        Pending {
+            verifier: material.verifier,
+            nonce: material.nonce,
+            binding: material.binding,
+            expires: Instant::now() + Duration::from_secs(login.config.pending_ttl_seconds),
+        }
+    } else {
         let mut state = login.lock()?;
         login.reap(&mut state);
         if state.consumed.contains_key(&key)
@@ -391,7 +456,7 @@ async fn callback_inner(
             return Err(denied());
         }
         let pending = state.pending.remove(&key).unwrap();
-        state.consumed.insert(key, pending.expires);
+        state.consumed.insert(key.clone(), pending.expires);
         state.inflight += 1;
         pending
     };
@@ -446,8 +511,12 @@ async fn callback_inner(
         .get("id_token")
         .and_then(Value::as_str)
         .ok_or_else(denied)?;
-    let (actor, id_expiry) = login
-        .verifier
+    let verifier = if let Some(store) = &login.shared {
+        store.verifier(&login.verifier).await?
+    } else {
+        (*login.verifier).clone()
+    };
+    let (actor, id_expiry) = verifier
         .authenticate_nonce(&login.identities, id_token, &pending.nonce)
         .await?;
     let now = std::time::SystemTime::now()
@@ -460,18 +529,74 @@ async fn callback_inner(
         .filter(|remaining| *remaining > 0)
         .ok_or_else(denied)?;
     let lifetime = remaining.min(login.config.session_ttl_seconds);
-    let issued = login
-        .identities
-        .issue_token(
-            actor.user_id(),
-            Duration::from_secs(lifetime),
-            "oidc-browser-login",
-        )
-        .await?;
+    let hard_expiry = sql_sessions::now_ms()?
+        .checked_add((login.config.session_ttl_seconds * 1000) as i64)
+        .ok_or_else(denied)?;
+    let credential_expiry = id_expiry.min(hard_expiry);
+    let shared_subject = if login.shared.is_some() {
+        Some(verifier.verify(id_token)?.subject().to_owned())
+    } else {
+        None
+    };
+    let provider_refresh = if login.shared.as_ref().is_some_and(|s| s.refresh) {
+        Some(refresh_token(&token)?)
+    } else {
+        None
+    };
+    let issued = if login.shared.is_some() {
+        login
+            .identities
+            .issue_browser_token(actor.user_id(), credential_expiry, None)
+            .await?
+    } else {
+        login
+            .identities
+            .issue_token(
+                actor.user_id(),
+                Duration::from_secs(lifetime),
+                "oidc-browser-login",
+            )
+            .await?
+    };
     let session_token = random();
     let csrf = random();
     let issued_id = issued.id.clone();
-    let published = {
+    let cookie_lifetime = if login.shared.as_ref().is_some_and(|s| s.refresh) {
+        login.config.session_ttl_seconds
+    } else {
+        lifetime
+    };
+    let published = if let Some(store) = &login.shared {
+        let material = sql_sessions::SessionMaterial {
+            bearer: issued.bearer.as_str().into(),
+            token_id: issued.id.clone(),
+            user: actor.user_id().into(),
+            csrf,
+            subject: shared_subject.ok_or_else(denied)?,
+            nonce: pending.nonce,
+            refresh_token: provider_refresh,
+            credential_expires_ms: credential_expiry,
+            expires_ms: if store.refresh {
+                hard_expiry
+            } else {
+                credential_expiry
+            },
+        };
+        if login.closed.load(Ordering::Acquire) {
+            false
+        } else {
+            match store.publish(&key, &hash(&session_token), material).await {
+                Ok(()) => true,
+                Err(error) => {
+                    let _ = login
+                        .identities
+                        .revoke_token(&issued_id, "browser-login-publication-failed")
+                        .await;
+                    return Err(error);
+                }
+            }
+        }
+    } else {
         let mut state = login.lock()?;
         if login.closed.load(Ordering::Acquire) {
             false
@@ -479,7 +604,7 @@ async fn callback_inner(
             state.sessions.insert(
                 hash(&session_token),
                 Arc::new(Session {
-                    bearer: issued.bearer,
+                    bearer: issued.bearer.as_str().to_owned(),
                     token_id: issued.id,
                     user: actor.user_id().to_owned(),
                     csrf,
@@ -499,7 +624,7 @@ async fn callback_inner(
     let mut response = redirect(&login.config.success_path)?;
     set_cookie(
         &mut response,
-        login.cookie(login.session_cookie(), &session_token, lifetime),
+        login.cookie(login.session_cookie(), &session_token, cookie_lifetime),
     )?;
     // The binding remains bounded and contains no authentication credential;
     // clearing it here could invalidate another tab's pending authorization.
@@ -507,26 +632,238 @@ async fn callback_inner(
 }
 async fn inspect(State(login): State<Arc<BrowserLogin>>, request: Request) -> Response {
     let response = async move {
-        let session=login.session(request.headers()).await?.ok_or_else(denied)?;
-        let mut response=Json(json!({"authenticated":true,"user":session.user,"csrf":session.csrf,"expires_in_seconds":session.expires.saturating_duration_since(Instant::now()).as_secs()})).into_response();
-        secure_headers(&mut response);Ok::<_,RuntimeError>(response)
+        if let Some(store) = &login.shared {
+            if login.closed.load(Ordering::Acquire) {
+                return Err(denied());
+            }
+            let cookie = cookie_value(request.headers(), login.session_cookie())?
+                .filter(|c| opaque(c)).ok_or_else(denied)?;
+            let (material, generation, active) = store.session(&hash(&cookie), true)
+                .await?.ok_or_else(denied)?;
+            let eligible = active && shared_identity(&login, &material).await.is_ok();
+            let now = sql_sessions::now_ms()?;
+            let expired = material.credential_expires_ms <= now;
+            // SQL expiry remains authoritative even if replica clocks differ.
+            // The narrower live-grant check above intentionally permits an
+            // expired credential only for an explicit refresh operation.
+            let authenticated = eligible && !expired
+                && login.identities.authenticate(&material.bearer).await.is_ok();
+            let mut response = Json(json!({
+                "authenticated": authenticated,
+                "user": material.user,
+                "csrf": material.csrf,
+                "expires_in_seconds": material.credential_expires_ms.saturating_sub(now).max(0) / 1000,
+                "refresh_generation": generation,
+                "refresh_enabled": store.refresh,
+                "refresh_required": eligible && !authenticated && store.refresh,
+                "reauthentication_required": !eligible || !authenticated && !store.refresh,
+            })).into_response();
+            secure_headers(&mut response);
+            return Ok(response);
+        }
+        let session = login.session(request.headers()).await?.ok_or_else(denied)?;
+        let mut response = Json(json!({
+            "authenticated": true,
+            "user": session.user,
+            "csrf": session.csrf,
+            "expires_in_seconds": session.expires.saturating_duration_since(Instant::now()).as_secs(),
+        })).into_response();
+        secure_headers(&mut response);
+        Ok::<_, RuntimeError>(response)
     }.await;
     response.unwrap_or_else(failure)
 }
 async fn logout(State(login): State<Arc<BrowserLogin>>, request: Request) -> Response {
     let result = async move {
-        let session = login.session(request.headers()).await?.ok_or_else(denied)?;
+        if login.closed.load(Ordering::Acquire) {
+            return Err(denied());
+        }
+        let cookie = cookie_value(request.headers(), login.session_cookie())?
+            .filter(|c| opaque(c))
+            .ok_or_else(denied)?;
+        let session = if let Some(store) = &login.shared {
+            let (material, generation, _) = store
+                .session(&hash(&cookie), true)
+                .await?
+                .ok_or_else(denied)?;
+            Arc::new(shared_session(material, generation)?)
+        } else {
+            login.session(request.headers()).await?.ok_or_else(denied)?
+        };
         login.csrf(request.headers(), &session)?;
-        let cookie = cookie_value(request.headers(), login.session_cookie())?.ok_or_else(denied)?;
-        login.lock()?.sessions.remove(&hash(&cookie));
+        let token_id = if let Some(store) = &login.shared {
+            // A refresh may have rotated after the CSRF snapshot. Revoke the
+            // credential observed by the serialized tombstone transition.
+            store.revoke(&hash(&cookie)).await?.token_id
+        } else {
+            login.lock()?.sessions.remove(&hash(&cookie));
+            session.token_id.clone()
+        };
         login
             .identities
-            .revoke_token(&session.token_id, "oidc-browser-logout")
+            .revoke_token(&token_id, "oidc-browser-logout")
             .await?;
         let mut response = StatusCode::NO_CONTENT.into_response();
         secure_headers(&mut response);
         set_cookie(&mut response, login.cookie(login.session_cookie(), "", 0))?;
         Ok::<_, RuntimeError>(response)
+    }
+    .await;
+    result.unwrap_or_else(failure)
+}
+fn shared_session(
+    material: sql_sessions::SessionMaterial,
+    _generation: u64,
+) -> Result<Session, RuntimeError> {
+    let remaining = material
+        .credential_expires_ms
+        .saturating_sub(sql_sessions::now_ms()?)
+        .max(0) as u64;
+    Ok(Session {
+        bearer: material.bearer,
+        token_id: material.token_id,
+        user: material.user,
+        csrf: material.csrf,
+        expires: Instant::now() + Duration::from_millis(remaining),
+    })
+}
+async fn shared_identity(
+    login: &BrowserLogin,
+    material: &sql_sessions::SessionMaterial,
+) -> Result<(), RuntimeError> {
+    let snapshot = login.identities.snapshot().await?;
+    let token = snapshot
+        .tokens
+        .get(&material.token_id)
+        .filter(|token| token.user == material.user && !token.revoked)
+        .ok_or_else(denied)?;
+    if !same(&token.digest, &hash(&material.bearer))
+        || !snapshot
+            .users
+            .get(&material.user)
+            .is_some_and(|user| user.enabled)
+    {
+        return Err(denied());
+    }
+    Ok(())
+}
+fn refresh_token(token: &Value) -> Result<String, RuntimeError> {
+    token
+        .get("refresh_token")
+        .and_then(Value::as_str)
+        .filter(|s| {
+            !s.trim().is_empty()
+                && s.len() <= 16384
+                && s.is_ascii()
+                && !s.chars().any(char::is_control)
+        })
+        .map(str::to_owned)
+        .ok_or_else(denied)
+}
+async fn refresh(State(login): State<Arc<BrowserLogin>>, request: Request) -> Response {
+    let result = async {
+        if login.closed.load(Ordering::Acquire)
+            || request.uri().query().is_some()
+            || request.headers().contains_key(header::AUTHORIZATION)
+        {
+            return Err(denied());
+        }
+        let store = login
+            .shared
+            .as_ref()
+            .filter(|s| s.refresh)
+            .ok_or_else(denied)?;
+        let cookie = cookie_value(request.headers(), login.session_cookie())?
+            .filter(|c| opaque(c))
+            .ok_or_else(denied)?;
+        let id = hash(&cookie);
+        let (material, generation, _) = store.session(&id, false).await?.ok_or_else(denied)?;
+        let session = shared_session(material.clone(), generation)?;
+        login.csrf(request.headers(), &session)?;
+        let mut headers = request
+            .headers()
+            .get_all("x-taskloom-refresh-generation")
+            .iter();
+        let expected = headers
+            .next()
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.parse::<u64>().ok())
+            .ok_or_else(denied)?;
+        if headers.next().is_some() || expected != generation {
+            return Err(denied());
+        }
+        axum::body::to_bytes(request.into_body(), 0)
+            .await
+            .map_err(|_| denied())?;
+        shared_identity(&login, &material).await?;
+        let (mut material, claim) = store.claim_refresh(&id, generation).await?;
+        // The durable unknown intent is committed before this single POST.
+        shared_identity(&login, &material).await?;
+        let old_refresh = material.refresh_token.as_ref().ok_or_else(denied)?.clone();
+        let mut form = vec![
+            ("grant_type", "refresh_token".to_owned()),
+            ("client_id", login.config.client_id.clone()),
+            ("refresh_token", old_refresh),
+        ];
+        if let Some(secret) = &login.secret {
+            form.push(("client_secret", secret.clone()));
+        }
+        let mut response = login
+            .client
+            .post(&login.config.token_endpoint)
+            .form(&form)
+            .send()
+            .await
+            .map_err(|_| denied())?;
+        if !response.status().is_success() {
+            return Err(denied());
+        }
+        let mut raw = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(|_| denied())? {
+            if raw.len() + chunk.len() > 1024 * 1024 {
+                return Err(denied());
+            }
+            raw.extend_from_slice(&chunk);
+        }
+        let token: Value = serde_json::from_slice(&raw).map_err(|_| denied())?;
+        let replacement = refresh_token(&token)?;
+        let jwt = token
+            .get("id_token")
+            .and_then(Value::as_str)
+            .ok_or_else(denied)?;
+        let verifier = store.verifier(&login.verifier).await?;
+        let (actor, expiry) = verifier
+            .authenticate_refresh(&login.identities, jwt, &material.subject, &material.nonce)
+            .await?;
+        if actor.user_id() != material.user || login.closed.load(Ordering::Acquire) {
+            return Err(denied());
+        }
+        let issued = login
+            .identities
+            .issue_browser_token(
+                &material.user,
+                expiry.min(material.expires_ms),
+                Some((&material.token_id, &hash(&material.bearer))),
+            )
+            .await?;
+        material.bearer = issued.bearer.as_str().into();
+        material.token_id = issued.id.clone();
+        material.credential_expires_ms = issued.expires_ms;
+        material.refresh_token = Some(replacement);
+        if let Err(error) = store
+            .finish_refresh(&id, generation, &claim, material)
+            .await
+        {
+            let _ = login
+                .identities
+                .revoke_token(&issued.id, "browser-refresh-publication-failed")
+                .await;
+            return Err(error);
+        }
+        let mut response =
+            Json(json!({"refreshed":true,"refresh_generation":generation+1})).into_response();
+        secure_headers(&mut response);
+        Ok(response)
     }
     .await;
     result.unwrap_or_else(failure)

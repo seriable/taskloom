@@ -16,7 +16,9 @@ mod pgvector;
 mod qdrant;
 #[cfg(feature = "database")]
 pub use pgvector::{
-    PgvectorActive, PgvectorClient, PgvectorConfig, PgvectorPublishReceipt, PgvectorRetriever,
+    PgvectorActive, PgvectorAnnChange, PgvectorAnnConfig, PgvectorAnnInspection, PgvectorAnnMetric,
+    PgvectorAnnOperation, PgvectorAnnPlan, PgvectorClient, PgvectorConfig, PgvectorPublishReceipt,
+    PgvectorRetriever,
 };
 mod rerank;
 #[cfg(feature = "research")]

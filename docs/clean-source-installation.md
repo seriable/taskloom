@@ -89,6 +89,39 @@ approval 或多个模板。单命令有 30..3600 秒时限（默认 1800）和 s
 核对整份源码无新增、删除、字节或 executable-mode 改动。真实云模型、IdP/Kubernetes、
 多机/多区域、维护者签名身份和公开 registry/GitHub 发布明确列在 not_run。
 
+## 后续 source9 实际安装
+
+最新私有候选 `eff26b652c7bbc8378b34a4fcc44a8aa937483fc` 含 726 个文件，
+包含规范镜像查找/不可变 ID helper 修复、4 项拒绝测试及原 CI 中对应的离线检查。
+Windows/Linux 均用 Rust1.86 实际重新编译，各完成 31 个安装及离线业务步骤。
+manifest 的外部核对 pin 为：
+
+```text
+c191b631ab06b6c039dda5e926f2a4fcd92c7a63d5c5487c63af60fddc389337
+```
+
+[source9 独立回执](acceptance/source-package-local-20261129-v9.json)绑定整个归档、
+外置验证工具和两个平台实际结果。其 159 项生产输入与完整 Rust 回归及各运维
+组件使用的字节相同，但不同 feature、编译器和二进制仍各保留身份，不混称在
+本次安装中重跑了全部历史验收。回执及之后文档更新位于归档外；没有签名或发布。
+
+## 本轮 source8 实际安装
+
+私有候选 `d52acc83df9822db4529395f01419957513c97c9` 的完整 718 文件归档，
+已在 Windows/Linux 以 Rust 1.86 实际重新编译；两平台各完成 31 个安装及业务命令。
+manifest 的外部核对 pin 为：
+
+```text
+f2ef32ad56aee4f05d9d5e7d3aec6ad6dd2fdd630f6708b76a2919ce4247d9d7
+```
+
+两平台均验证独立进程审批/恢复、证据报告后一次本地写入、错误 ticket/拒绝控制
+与零派发冷回放。Windows 使用隔离 HOME 和显式构建缓存；Linux 另外使用
+`--network none`、只读根及私有依赖缓存副本。都不是无工具链/无依赖的空机器测试。
+源码身份、归档及安装回执 hash 见[source8 独立回执](acceptance/source-package-local-20261129-v8.json)。
+该回执在归档外，不构成维护者签名或 GitHub/registry 发布；之后的运行脚本也不
+自动成为该归档内容。source7 等旧安装记录继续保留原候选身份。
+
 ## Admission 测试与实际安装分开
 
 ```console

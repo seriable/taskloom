@@ -40,7 +40,8 @@ pub use generation::{
 };
 #[cfg(feature = "database")]
 pub use pgvector_app::{
-    pgvector_bootstrap, pgvector_status, publish_pgvector, reconcile_pgvector,
+    manage_pgvector_ann, pgvector_ann_inspect, pgvector_ann_status, pgvector_bootstrap,
+    pgvector_status, publish_pgvector, reconcile_pgvector, reconcile_pgvector_ann,
     PgvectorPublicationPlan,
 };
 
@@ -979,6 +980,7 @@ pub(super) async fn configured_with_stores(
     let index = resources.index().await?.ok_or_else(|| {
         config_error("embedding index missing; explicitly build it in lexical mode first")
     })?;
+    validate_index_policy(&index, &config.retrieval)?;
     if index.document_context != config.retrieval.embedding_document_context {
         return Err(config_error(
             "embedding document context changed; explicitly rebuild the index in lexical mode",
@@ -1104,6 +1106,55 @@ pub async fn build_index(
     stores.close().await;
     result
 }
+fn ann_point_limit(retrieval: &AppRetrieval) -> Option<usize> {
+    #[cfg(feature = "database")]
+    if let Some(target) = &retrieval.pgvector {
+        if target.ann.is_some() {
+            return Some(target.max_points);
+        }
+    }
+    let _ = retrieval;
+    None
+}
+fn validate_index_policy(
+    index: &EmbeddingIndex,
+    retrieval: &AppRetrieval,
+) -> Result<(), RuntimeError> {
+    match ann_point_limit(retrieval) {
+        Some(limit) if index.vectors.len() > limit => Err(config_error(
+            "ANN index exceeds exact configured point bound",
+        )),
+        None if index.version >= 3 => Err(config_error(
+            "ANN index format requires explicit ANN configuration; no implicit migration",
+        )),
+        _ => Ok(()),
+    }
+}
+async fn build_embedding_index(
+    snapshot: &rag::CorpusSnapshot,
+    model: &dyn EmbeddingModel,
+    retrieval: &AppRetrieval,
+) -> Result<EmbeddingIndex, RuntimeError> {
+    match ann_point_limit(retrieval) {
+        Some(limit) => {
+            EmbeddingIndex::build_for_ann(
+                snapshot,
+                model,
+                retrieval.embedding_document_context,
+                limit,
+            )
+            .await
+        }
+        None => {
+            EmbeddingIndex::build_with_document_context(
+                snapshot,
+                model,
+                retrieval.embedding_document_context,
+            )
+            .await
+        }
+    }
+}
 pub(super) async fn build_index_with_stores(
     config: &AppConfig,
     stores: &AppStores,
@@ -1156,12 +1207,7 @@ pub(super) async fn build_index_with_stores(
             ));
         }
     }
-    let index = EmbeddingIndex::build_with_document_context(
-        &snapshot,
-        &model,
-        config.retrieval.embedding_document_context,
-    )
-    .await?;
+    let index = build_embedding_index(&snapshot, &model, &config.retrieval).await?;
     let current = stores.corpus.snapshot().await?;
     if fingerprint(&current)? != fingerprint(&snapshot)? {
         return Err(RuntimeError::Conflict(
@@ -1206,7 +1252,8 @@ pub(super) async fn index_status_with_stores(
         (Some(index), Some(cfg))
             if index.document_context == config.retrieval.embedding_document_context =>
         {
-            index.validate(&snapshot, &resources.model_identity(cfg)?)
+            validate_index_policy(index, &config.retrieval)
+                .and_then(|_| index.validate(&snapshot, &resources.model_identity(cfg)?))
         }
         (Some(_), Some(_)) => Err(config_error(
             "embedding document context changed; explicit rebuild required",

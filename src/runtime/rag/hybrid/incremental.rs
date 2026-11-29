@@ -1,7 +1,7 @@
 //! Explicit old/new snapshot update; no persistence, fallback, retry or sync.
 use super::{
-    check_size, check_vector, fingerprint, invalid, CorpusSnapshot, EmbeddingIndex, EmbeddingModel,
-    RuntimeError,
+    check_size_for_version, check_vector, fingerprint, invalid, CorpusSnapshot, EmbeddingIndex,
+    EmbeddingModel, RuntimeError,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -56,7 +56,7 @@ impl EmbeddingIndex {
         if !new_snapshot.chunks.is_empty() {
             // Dimensions are already known: reject an oversized final index
             // before paying for even its first changed batch.
-            check_size(self.dimensions, new_snapshot.chunks.len())?;
+            check_size_for_version(self.dimensions, new_snapshot.chunks.len(), self.version)?;
         }
         let previous = old_snapshot
             .chunks

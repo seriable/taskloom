@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "date": "2026-11-29",
+  "scope": "isolated Windows stability implementation and local controls; not full workspace/Linux/cloud acceptance",
+  "baseline_commit": "ea408203962bbde15101adc386697deb99928cbe",
+  "paid_model_calls": 0,
+  "confirmed_fix": {
+    "mechanism": "initial heartbeat tick anchored before spawn instead of after first poll",
+    "ttl_ms": [
+      600,
+      700
+    ],
+    "injection": "current-thread runtime held for 3/4 TTL; require first renewal within 90ms of resuming",
+    "before": {
+      "passed": 0,
+      "failed": 2,
+      "artifact_fresh": false,
+      "binary_sha256": "f6e9e483ba17cb1aac0568e9a7da966c8f2468dd6485929f77e7e30be4bb76d5",
+      "log_sha256": "a23df605fe6f088740b3766ad26071dba5fe0a40384ecfdd660afee4991f2e75"
+    },
+    "after": {
+      "passed": 2,
+      "failed": 0
+    },
+    "historical_attribution": "unknown; controlled mechanism is not historical root cause"
+  },
+  "retained_historical_unknowns": [
+    {
+      "case": "database 600ms ledger assertion",
+      "reason": "actual acquire result and contemporaneous schedule/SQL trace absent"
+    },
+    {
+      "case": "durable MCP 700ms stale owner",
+      "reason": "contemporaneous owner/epoch/expiry/SQL/schedule branch absent"
+    },
+    {
+      "case": "Linux completed stream first run Deadline(2s)",
+      "failure_log_sha256": "cffac4a9ba8f6173eb4b9025f3e543c4368aba8b4d3414967822b5c3b7448ae9",
+      "retained_elf_sha256": "53c3b076eaa51c7b6e452d61c4024fe2e4c262280786301339bc7cca967feb6d",
+      "reason": "original ELF retained but no contemporaneous HTTP/record/cache/scheduler phase trace"
+    }
+  ],
+  "additional_observed_unknown": {
+    "case": "after-r3 database first session turn",
+    "source_line": "tests/database.rs:169",
+    "error_class": "Conflict",
+    "message_class": "database lease expired or fencing token changed",
+    "log_sha256": "e591d59b50e8379076e3e7533009a50b691f642466531d1056d8cd6fab73f8d5",
+    "status": "unknown; after-r4 passes do not attribute or erase this failure",
+    "new_capture": "session and active run scoped lease JSON on failure; dropped owner observation retained without retaining owner"
+  },
+  "validation": {
+    "diagnostics": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 1
+    },
+    "original_completed_stream_2s": {
+      "passed": 1,
+      "failed": 0
+    },
+    "runner": {
+      "passed": 12,
+      "failed": 0
+    },
+    "database": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 1
+    },
+    "durable_mcp": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 2
+    },
+    "default_no_features_check": "passed on Windows rustc 1.99.0 before database-only observer retention addition; no MSRV/Linux claim",
+    "collector": {
+      "database": {
+        "exit_code": 0,
+        "selected_test_observed": true,
+        "diagnostics": 0,
+        "rejected_records": 0,
+        "oversized_lines": 0,
+        "source_unchanged": true,
+        "binary_unchanged": true,
+        "receipt_sha256": "46ad54784b1df58c35bd0e49b5d1d68229869f265be94ce52658791c5fe6c931"
+      },
+      "mcp": {
+        "exit_code": 0,
+        "selected_test_observed": true,
+        "diagnostics": 0,
+        "rejected_records": 0,
+        "oversized_lines": 0,
+        "source_unchanged": true,
+        "binary_unchanged": true,
+        "receipt_sha256": "a9b6f89cb321f85643f9d028a5bca5858bfee40d810bece0fe56d4e73b5e1863"
+      },
+      "store-control": {
+        "exit_code": 0,
+        "selected_test_observed": true,
+        "diagnostics": 1,
+        "rejected_records": 0,
+        "oversized_lines": 0,
+        "source_unchanged": true,
+        "binary_unchanged": true,
+        "receipt_sha256": "b6c2502cb6b4e1d55e1c291f1f16f6f814bde09f1d6953f40ffc6ea9e78906f6"
+      },
+      "completed-stream": {
+        "exit_code": 0,
+        "selected_test_observed": true,
+        "diagnostics": 0,
+        "rejected_records": 0,
+        "oversized_lines": 0,
+        "source_unchanged": true,
+        "binary_unchanged": true,
+        "receipt_sha256": "1f2b974b57db69a27d3637f324539442aee426144e1eb4fe97539a82b1262470"
+      }
+    },
+    "collector_cli_refusal": "passed before executing supplied CLI; output directory absent"
+  },
+  "bounded_evidence": {
+    "task_phase_capacity": 128,
+    "task_evicted_count": true,
+    "sql_recent_capacity": 16,
+    "sql_evicted_count": true,
+    "registry_capacity": 4096,
+    "registry_retains_lease": false,
+    "collector_max_records": 64,
+    "collector_max_line_bytes": 65536,
+    "collector_artifact_max_bytes": 16777216,
+    "collector_source_max_files": 8192,
+    "collector_source_max_bytes": 268435456,
+    "raw_stdout_retained": false,
+    "raw_inputs_outputs_paths_urls_sql_errors_or_environment_retained": false,
+    "blocking_io_after_timeout": "await drop distinguished from thread still in flight or returned"
+  },
+  "compiler": "rustc 1.99.0 b940084d7 x86_64-pc-windows-msvc",
+  "workspace_matches_isolated_rust_inputs_at_handoff": true,
+  "line_endings": "environment.rs preserves original HEAD CRLF; diff whitespace check uses cr-at-eol; no global Git config modified",
+  "limitations": [
+    "Historical causes remain unknown.",
+    "New first-session Conflict remains unknown.",
+    "PostgreSQL ignored diagnostics were not rerun in this isolated control.",
+    "No new Linux/MSRV build performed by this subtask.",
+    "Independent root full-workspace regression still required."
+  ],
+  "local_evidence_id": "taskloom-stability-20261129-v1",
+  "after_r4_artifacts_json_sha256": "a9f17d74a007199bb9eb5a6860ba5bd2c386999166edadb7f525d0c920d98051",
+  "after_r4_prebuild_source_manifest_sha256": "0b5f6f18e31dc9080d9c36924805b783f67d8743f3d82b2ac7ad027ed2f06a2d",
+  "after_r4_binaries": [
+    {
+      "name": "database",
+      "kind": "test",
+      "fresh": false,
+      "executable_sha256": "b72eaaee5c9816ec6545d4cb1a66702e8097547bd99ddffb5b2e977a54e694bd"
+    },
+    {
+      "name": "taskloom",
+      "kind": "lib",
+      "fresh": false,
+      "executable_sha256": "f2fed39294e55cbf563d6d6ff052e31ccb08990208a90e6396c9962b7f214288"
+    },
+    {
+      "name": "agent_mcp_persistent",
+      "kind": "test",
+      "fresh": false,
+      "executable_sha256": "405cee6996ca6dc19027c170d075fb0c776ba205681aa8cc82fe18bd41e0dc0c"
+    }
+  ],
+  "post_validation_type_alias": {
+    "reason": "Clippy type_complexity; behavior unchanged",
+    "only_change_verified_against_r4_source_hash": true,
+    "source_file": "src/runtime/database/diagnostics.rs",
+    "source_sha256": "ddfdaec3605fdf867c6eb7a0a5121cff15ef945c04f5f1c82ce29a15722f6e09",
+    "prebuild_manifest_sha256": "7a6d755f5f6b6bb944764575477c6ae0e5c7af4652e87e8ff794c0ba48cae296",
+    "artifact_json_sha256": "f6f5af76f72b4894a63b0fd48f9f87741a72f98fc39f5e844bab65bfc040334f",
+    "artifact_fresh": false,
+    "retained_lib_binary_sha256": "6b564a25d37b35106011f6bc3f431cf29de82fd617a1ad9fff9201f650989990",
+    "diagnostics": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 1,
+      "log_sha256": "641c192659c12c99dd0abeb25b3e4b411208871c846fb480984edfc2fab3a5c1"
+    },
+    "clippy_type_complexity": "passed",
+    "clippy_log_sha256": "ed7e5e8c1bbd808400197933cc3390f66ea31e7dbe47cb10c27b727fb38d82d9",
+    "integration_validation_source": "r4; not rerun after type-only alias; root global validation pending"
+  }
+}

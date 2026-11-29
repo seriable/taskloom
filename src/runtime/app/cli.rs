@@ -70,6 +70,10 @@ const HELP: &str = "taskloom [--config FILE] COMMAND\n\
   pgvector-bootstrap | pgvector-status  explicit remote schema/inspection\n\
   index-publish-pgvector PLAN        publish exact host plan (database feature)\n\
   index-reconcile-pgvector PLAN      reconcile original unknown commit\n\
+  pgvector-ann-status               inspect current generation ANN catalog\n\
+  pgvector-ann-inspect PLAN          inspect an exact ANN index plan\n\
+  pgvector-ann-manage CHANGE         explicit create/drop with exact CAS\n\
+  pgvector-ann-reconcile CHANGE      inspect original unknown DDL witness\n\
   index-update-abandon REV INTENT NOTE  retain unknown spending and explicitly discard adoption\n\
   index-publish-qdrant REV RETRIEVAL_BIND INDEX_BIND  explicit host-only vector publication (qdrant feature)\n\
   benchmark SUITE OUT MAX_MICROS    execute a fresh task-evaluation campaign\n\
@@ -227,6 +231,10 @@ pub async fn run(
             | "pgvector-status"
             | "index-publish-pgvector"
             | "index-reconcile-pgvector"
+            | "pgvector-ann-status"
+            | "pgvector-ann-inspect"
+            | "pgvector-ann-manage"
+            | "pgvector-ann-reconcile"
     ) {
         let value = match args[0].as_str() {
             "pgvector-bootstrap" if args.len() == 1 => {
@@ -234,6 +242,21 @@ pub async fn run(
             }
             "pgvector-status" if args.len() == 1 => {
                 super::retrieval::pgvector_status(&config).await?
+            }
+            "pgvector-ann-status" if args.len() == 1 => {
+                super::retrieval::pgvector_ann_status(&config).await?
+            }
+            "pgvector-ann-inspect" if args.len() == 2 => {
+                let plan: super::super::rag::PgvectorAnnPlan = decision_file(&args[1]).await?;
+                super::retrieval::pgvector_ann_inspect(&config, &plan).await?
+            }
+            "pgvector-ann-manage" | "pgvector-ann-reconcile" if args.len() == 2 => {
+                let change: super::super::rag::PgvectorAnnChange = decision_file(&args[1]).await?;
+                if args[0] == "pgvector-ann-manage" {
+                    super::retrieval::manage_pgvector_ann(&config, &change).await?
+                } else {
+                    super::retrieval::reconcile_pgvector_ann(&config, &change).await?
+                }
             }
             "index-publish-pgvector" | "index-reconcile-pgvector" if args.len() == 2 => {
                 let plan: super::retrieval::PgvectorPublicationPlan =

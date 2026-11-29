@@ -33,7 +33,7 @@ schemars = ["dep:schemars"]
 # Autonomous tool execution, kept separate from the typed single-task API.
 runtime = ["dep:jsonschema", "dep:uuid"]
 skill-registry = ["runtime", "dep:ed25519-dalek"]
-oidc = ["database", "dep:jsonwebtoken"]
+oidc = ["database", "dep:jsonwebtoken", "dep:ring"]
 office = ["runtime", "dep:zip", "dep:quick-xml", "dep:flate2"]
 qdrant = ["runtime", "dep:reqwest"]
 ocr = ["sandbox", "uuid/v4"]

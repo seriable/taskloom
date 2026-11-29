@@ -1,0 +1,228 @@
+{
+  "format": "taskloom-source8-public-cli-operations-v2",
+  "date": "2026-11-29",
+  "status": "bounded_local_campaigns_passed_setup_failure_retained",
+  "goal_complete": false,
+  "source": {
+    "commit": "d52acc83df9822db4529395f01419957513c97c9",
+    "package_receipt_sha256": "838c818853030e8074b94662cd7597af926239bdd29be8e1e288d1b659a834b3",
+    "production_inputs": 159,
+    "same_as_full_suite_snapshot": true,
+    "controller_is_separate_pinned_sidecar_outside_source8_archive": true,
+    "controller_sha256": "2f3fba781352cd8c66a54f6ca9d0239b5456d70121be616ac80c0dc4e7ca860a",
+    "binary_build_witness_sha256": "e90c518e8058cf8d0b7d978b31a8c8662be0b1262d67ca9dc2ae70444bf9ce13",
+    "artifacts": {
+      "multiuser_host": {
+        "sha256": "4628327da584fde50e3c6cadcbb0383ccf94d26a8103723f7ceeb537895b0b1e",
+        "features": [
+          "anthropic",
+          "app",
+          "database",
+          "default",
+          "mcp",
+          "mcp-persistence",
+          "native-credentials",
+          "ocr",
+          "office",
+          "oidc",
+          "openai",
+          "qdrant",
+          "research",
+          "runtime",
+          "sandbox",
+          "schemars",
+          "skill-registry",
+          "telemetry"
+        ],
+        "fresh": false,
+        "kind": [
+          "example"
+        ]
+      },
+      "taskloom": {
+        "sha256": "8c7eebbc5a990c9e13f6117d6468bcaca23da59beff7bc89114d47cc8b504292",
+        "features": [
+          "anthropic",
+          "app",
+          "database",
+          "default",
+          "mcp",
+          "mcp-persistence",
+          "native-credentials",
+          "ocr",
+          "office",
+          "oidc",
+          "openai",
+          "qdrant",
+          "research",
+          "runtime",
+          "sandbox",
+          "schemars",
+          "skill-registry",
+          "telemetry"
+        ],
+        "fresh": false,
+        "kind": [
+          "bin"
+        ]
+      }
+    }
+  },
+  "retained_setup_failure": {
+    "status": "failed_setup",
+    "phase": "explicit_database_create",
+    "controller_dispatched": false,
+    "jobs_dispatched": 0,
+    "cloud_model_requests": 0,
+    "later_read_confirmed_database_absent": true,
+    "receipt_sha256": "25f1198f88fe6e6a498f3bb48debe5b0ae68a0fabf73db671ddac47abb23dd6e",
+    "original_stderr_saved": false,
+    "explanation": "Explicit CREATE was refused while owned PostgreSQL was starting; bounded read-only readiness was added before a new campaign with a new database. Original CREATE was not retried."
+  },
+  "campaigns": [
+    {
+      "evidence_id": "source8-finite-v2-ed24b6b69edd486ab6373589e6906c57",
+      "profile": "finite-v2",
+      "status": "passed",
+      "contract_sha256": "bf7a35ca2d78e0d6dbd2250636e921be542bd56a693d0764baa0d82af5f827fb",
+      "receipt_sha256": "f1dac449662873cd3aafc99e5db3774864a79a943c74eb22b233befca03aa180",
+      "admission_sha256": "55d027af5dbbb7d0da12dfde2d58c9e6a8b44bb1983ddc25493d929a4962b105",
+      "cleanup_receipt_sha256": "b1e3cce88c8acb31eeb09318aac7b580f077ca9624754de63e08654a7a99197e",
+      "seconds": 60.0,
+      "accepted": 120,
+      "completed_once": 120,
+      "checks": {
+        "both_replicas_refuse_foreign_project": true,
+        "both_replicas_catalog_scope_exact": true,
+        "both_replicas_catalog_overview_matches_queues": true,
+        "executables_unchanged": true,
+        "all_accepted_jobs_complete_once": true,
+        "source_unchanged": true,
+        "request_latency_within_frozen_bound": true,
+        "all_owned_processes_live_at_end": true
+      },
+      "unexpected_errors": 0,
+      "cloud_model_requests": 0,
+      "latency": {
+        "samples": 120,
+        "p50_ms": 35.753,
+        "p95_ms": 68.511,
+        "max_ms": 160.534
+      },
+      "observed_running_peak_per_project": [
+        1,
+        1
+      ],
+      "observed_open_peak_per_project": [
+        1,
+        1
+      ]
+    },
+    {
+      "evidence_id": "source8-local-one-hour-v2-da5dfefa89b2412db2b59549896ca5d2",
+      "profile": "local-one-hour-v2",
+      "status": "passed",
+      "contract_sha256": "006c2bc1699e268dde69e07cd359f89119cd7839bb5837ce6e3141b19ab2c1cb",
+      "receipt_sha256": "858ffda66c845c158f08c216bacf490676fc8ec5891fba7b5abba3d633391ca0",
+      "admission_sha256": "be4170f5c6bc21562502b58356d0fc440d9929a5268de394169c8c174f194d1d",
+      "cleanup_receipt_sha256": "07e6c2e478f16deb90a100d7d90d95ab883b55983fc0fa54d327aa54b29fef4e",
+      "seconds": 3600.002,
+      "accepted": 720,
+      "completed_once": 720,
+      "checks": {
+        "both_replicas_refuse_foreign_project": true,
+        "both_replicas_catalog_scope_exact": true,
+        "full_one_hour_window": true,
+        "controller_unchanged": true,
+        "owned_process_rss_growth_within_frozen_bound": true,
+        "owned_process_handle_growth_within_frozen_bound": true,
+        "both_replicas_catalog_overview_matches_queues": true,
+        "executables_unchanged": true,
+        "all_accepted_jobs_complete_once": true,
+        "source_unchanged": true,
+        "request_latency_within_frozen_bound": true,
+        "all_owned_processes_live_at_end": true
+      },
+      "unexpected_errors": 0,
+      "cloud_model_requests": 0,
+      "latency": {
+        "samples": 720,
+        "p50_ms": 32.974,
+        "p95_ms": 65.992,
+        "max_ms": 537.306
+      },
+      "observed_running_peak_per_project": [
+        1,
+        1
+      ],
+      "observed_open_peak_per_project": [
+        1,
+        1
+      ],
+      "resource_samples_sha256": "77eec5216aff1b9602919bc7b9e00a26fadb0b458306824902ebc862cf421980",
+      "resource_sample_groups": 362,
+      "resource_bounds": {
+        "maximum_rss_growth_bytes_per_process": 268435456,
+        "maximum_handle_growth_per_process": 256
+      },
+      "processes": [
+        {
+          "role": "api",
+          "samples": 362,
+          "rss_growth_bytes": 9760768,
+          "handle_growth": 12
+        },
+        {
+          "role": "api",
+          "samples": 362,
+          "rss_growth_bytes": 9170944,
+          "handle_growth": 13
+        },
+        {
+          "role": "worker",
+          "samples": 362,
+          "rss_growth_bytes": 6987776,
+          "handle_growth": 97
+        },
+        {
+          "role": "worker",
+          "samples": 362,
+          "rss_growth_bytes": 10371072,
+          "handle_growth": 135
+        },
+        {
+          "role": "worker",
+          "samples": 362,
+          "rss_growth_bytes": 11165696,
+          "handle_growth": 153
+        },
+        {
+          "role": "worker",
+          "samples": 362,
+          "rss_growth_bytes": 11038720,
+          "handle_growth": 152
+        }
+      ],
+      "all_six_owned_children_stopped_after_campaign": true
+    }
+  ],
+  "fixture_restoration": {
+    "original_state": "stopped",
+    "restored_stopped": true,
+    "other_client_backends_before_stop": 0,
+    "all_six_owned_children_stopped": true,
+    "data_retained": true,
+    "receipt_sha256": "7dc3b3fc4bb6eb9468a1d2f59d406df8f90d348038e981ebf799c4fc1ca643b7"
+  },
+  "published": false,
+  "limits": [
+    "Windows single host, explicit offline model, PostgreSQL16 fixture; no real model calls",
+    "Two users, two projects, two API processes and four workers; low fixed load, not saturation capacity",
+    "Scoped catalog admission before load and overview after drain; no claim of atomic cross-project snapshots",
+    "Installed build environment and trusted caches; not an empty machine",
+    "Old lease/deadline/session failures remain unattributed; these healthy runs do not establish their causes",
+    "No real organization IdP/cloud identity, multiple physical hosts, 24-hour or production SLO acceptance",
+    "Raw contract ambient_credentials_forwarded=false applies to filtered CLI/API/worker business commands; standalone static init inherited the controller environment. This is not a claim of whole-process credential isolation or an OS network sandbox",
+    "No independent human or unseen-data quality evaluation; no GitHub/registry publication"
+  ]
+}

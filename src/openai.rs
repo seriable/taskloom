@@ -747,6 +747,21 @@ mod tests {
         };
         use std::sync::Arc;
 
+        fn failed(
+            branch: &str,
+            error: TaskError,
+            diagnostics: &crate::diagnostics::TaskDiagnostics,
+        ) -> ! {
+            eprintln!(
+                "TASKLOOM_DIAGNOSTIC {}",
+                json!({"kind": "task", "branch": branch, "error_class": crate::runner::error_type(&error), "snapshot": diagnostics.snapshot()})
+            );
+            panic!(
+                "stream fixture failed: branch={branch}; class={}",
+                crate::runner::error_type(&error)
+            );
+        }
+
         for completed in [false, true] {
             let mut chunks = vec![event(
                 json!({"choices": [{"delta": {"content": "{\"ok\":true}"}}]}),
@@ -778,16 +793,28 @@ mod tests {
             );
             let progress = |_: &str, _: &str, _: &str| {};
             let agent = Agent::new(&transport, &env).with_progress(&progress);
-            let result = agent.run_traced(&task).await;
+            let diagnostics = crate::diagnostics::TaskDiagnostics::default();
+            let result = diagnostics.scope(agent.run_traced(&task)).await;
             if completed {
-                assert_eq!(result.unwrap().output, json!({"ok": true}));
-                assert!(agent.run_traced(&task).await.unwrap().reused);
+                assert_eq!(
+                    result
+                        .unwrap_or_else(|error| failed("completed_stream", error, &diagnostics))
+                        .output,
+                    json!({"ok": true})
+                );
+                assert!(
+                    diagnostics
+                        .scope(agent.run_traced(&task))
+                        .await
+                        .unwrap_or_else(|error| failed("cache_hit", error, &diagnostics))
+                        .reused
+                );
                 let replay = Environment::new().with_recording(Recording::Replay(record));
                 assert!(
-                    Agent::new(&transport, &replay)
-                        .run_traced(&task)
+                    diagnostics
+                        .scope(Agent::new(&transport, &replay).run_traced(&task))
                         .await
-                        .unwrap()
+                        .unwrap_or_else(|error| failed("replay", error, &diagnostics))
                         .reused
                 );
             } else {

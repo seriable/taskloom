@@ -474,7 +474,10 @@ async fn write_record(
             "recording has no parent directory",
         )
     })?;
-    tokio::fs::create_dir_all(parent).await?;
+    let phase = crate::diagnostics::phase(crate::diagnostics::TaskPhase::StoreMkdir);
+    let created = tokio::fs::create_dir_all(parent).await;
+    phase.returned();
+    created?;
     let mut record = answer.to_record();
     if let Some(model) = served_model {
         record["served_model"] = model.into();
@@ -487,41 +490,59 @@ async fn write_record(
     // Each writer owns a unique file. `persist` atomically replaces the
     // destination on Unix and Windows; readers see an old or a complete new
     // entry. Blocking disk flush/replacement does not block Tokio workers.
+    let diagnostics = crate::diagnostics::active();
+    let queued = crate::diagnostics::phase(crate::diagnostics::TaskPhase::StoreBlockingQueue);
     tokio::task::spawn_blocking(move || {
+        queued.returned();
+        let lock_phase =
+            crate::diagnostics::phase_on(&diagnostics, crate::diagnostics::TaskPhase::StoreLock);
         // Keep the lock file in place: deleting it would allow another
         // process to lock a different inode for the same directory. Writers
         // are serialized per task label, avoiding Windows replacement races.
-        let lock = std::fs::OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .read(true)
-            .write(true)
-            .open(file.parent().unwrap().join(".taskloom-store.lock"))?;
-        fs2::FileExt::lock_exclusive(&lock)?;
-        let mut temporary = tempfile::Builder::new()
-            .prefix(TEMPORARY_PREFIX)
-            .suffix(TEMPORARY_SUFFIX)
-            .tempfile_in(file.parent().unwrap())?;
-        temporary.write_all(&bytes)?;
-        temporary.as_file().sync_all()?;
-        for retry in 0..10 {
-            match temporary.persist(&file) {
-                Ok(_) => return Ok(()),
-                Err(error) => {
-                    // Windows can temporarily deny replacement while another
-                    // writer or a scanner holds the destination. Keep our
-                    // complete unique file and retry; never delete the target.
-                    let retryable =
-                        cfg!(windows) && matches!(error.error.raw_os_error(), Some(5 | 32 | 33));
-                    if !retryable || retry == 9 {
-                        return Err(error.error);
+        let lock_result = (|| {
+            let lock = std::fs::OpenOptions::new()
+                .create(true)
+                .truncate(false)
+                .read(true)
+                .write(true)
+                .open(file.parent().unwrap().join(".taskloom-store.lock"))?;
+            fs2::FileExt::lock_exclusive(&lock)?;
+            Ok::<_, std::io::Error>(lock)
+        })();
+        lock_phase.returned();
+        let _lock = lock_result?;
+        let write_phase = crate::diagnostics::phase_on(
+            &diagnostics,
+            crate::diagnostics::TaskPhase::StoreWriteSyncPersist,
+        );
+        let write_result = (|| {
+            let mut temporary = tempfile::Builder::new()
+                .prefix(TEMPORARY_PREFIX)
+                .suffix(TEMPORARY_SUFFIX)
+                .tempfile_in(file.parent().unwrap())?;
+            temporary.write_all(&bytes)?;
+            temporary.as_file().sync_all()?;
+            for retry in 0..10 {
+                match temporary.persist(&file) {
+                    Ok(_) => return Ok(()),
+                    Err(error) => {
+                        // Windows can temporarily deny replacement while another
+                        // writer or a scanner holds the destination. Keep our
+                        // complete unique file and retry; never delete the target.
+                        let retryable = cfg!(windows)
+                            && matches!(error.error.raw_os_error(), Some(5 | 32 | 33));
+                        if !retryable || retry == 9 {
+                            return Err(error.error);
+                        }
+                        temporary = error.file;
+                        std::thread::sleep(Duration::from_millis(1 << retry));
                     }
-                    temporary = error.file;
-                    std::thread::sleep(Duration::from_millis(1 << retry));
                 }
             }
-        }
-        unreachable!()
+            unreachable!()
+        })();
+        write_phase.returned();
+        write_result
     })
     .await
     .map_err(std::io::Error::other)?

@@ -14,6 +14,7 @@ import time
 import uuid
 
 IMAGE='postgres@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139'
+LOOKUP_IMAGE='docker.io/library/'+IMAGE
 LABEL='com.taskloom.database-acceptance'
 
 
@@ -25,17 +26,27 @@ def save(path,value):
     with path.open('x',encoding='utf-8') as stream:json.dump(value,stream,indent=2);stream.write('\n')
 
 
+def inspect_cached_image():
+    image=json.loads(docker('image','inspect',LOOKUP_IMAGE,'--format','{{json .}}'))
+    digests=image.get('RepoDigests')
+    if not isinstance(digests,list) or not all(isinstance(value,str) for value in digests) or IMAGE not in digests:
+        raise ValueError('local image does not match the explicit official digest')
+    identity=image.get('Id')
+    if not isinstance(identity,str) or not re.fullmatch(r'sha256:[a-f0-9]{64}',identity):
+        raise ValueError('local image has no valid immutable image identity')
+    return image
+
+
 def create(root):
     root=root.resolve();root.mkdir(parents=True,exist_ok=False)
     if docker('info','--format','{{.OSType}}')!='linux':raise ValueError('a Docker Linux engine is required')
-    image=json.loads(docker('image','inspect',IMAGE,'--format','{{json .}}'))
-    if IMAGE not in image['RepoDigests']:raise ValueError('local image does not match the explicit official digest')
+    image=inspect_cached_image()
     nonce=uuid.uuid4().hex;password=uuid.uuid4().hex+uuid.uuid4().hex
     environment=dict(os.environ,POSTGRES_PASSWORD=password)
     # The secret travels in the owned child's environment, never its argv/log.
     result=subprocess.run(['docker','run','--pull','never','--detach','--name','taskloom-db-'+nonce[:12],
         '--label',LABEL+'='+nonce,'--publish','127.0.0.1::5432','--env','POSTGRES_PASSWORD',
-        '--env','POSTGRES_USER=taskloom_accept','--env','POSTGRES_DB=taskloom_accept',IMAGE],
+        '--env','POSTGRES_USER=taskloom_accept','--env','POSTGRES_DB=taskloom_accept',image['Id']],
         env=environment,text=True,capture_output=True,timeout=40)
     if result.returncode:raise RuntimeError('owned PostgreSQL container creation failed; Docker returned code '+str(result.returncode))
     identity=result.stdout.strip()
@@ -56,7 +67,7 @@ def create(root):
     else:raise RuntimeError('owned PostgreSQL readiness deadline reached; ownership file retained')
     settings={name:docker('exec',identity,'psql','-U','taskloom_accept','-d','taskloom_accept','-Atc','SHOW '+name)
               for name in ['server_version','fsync','full_page_writes','default_transaction_isolation']}
-    public={'version':1,'source':'explicit cached official PostgreSQL digest; no new image pull','image':IMAGE,'image_id':image['Id'],
+    public={'version':1,'source':'explicit cached official PostgreSQL digest; no new image pull','image':IMAGE,'image_lookup_reference':LOOKUP_IMAGE,'execution_image_id':image['Id'],'image_id':image['Id'],
         'container_id':identity,'loopback_port':port,'credential_environment':'TASKLOOM_TEST_POSTGRES_URL',
         'credential_values':'private credentials.json; never publish','settings':settings,'scope':'owned local disposable database acceptance, not application deployment or load evidence'}
     save(root/'public.json',public);print(json.dumps(public))

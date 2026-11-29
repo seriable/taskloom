@@ -1,0 +1,107 @@
+{
+  "format": "taskloom-source9-local-delivery-v1",
+  "date": "2026-11-29",
+  "status": "package_and_two_platform_clean_installation_passed",
+  "published": false,
+  "maintainer_signature_verified": false,
+  "source": {
+    "kind": "new private Git candidate from shared working source; not an upstream commit/publication",
+    "commit": "eff26b652c7bbc8378b34a4fcc44a8aa937483fc",
+    "tree": "844459b669023bcfd8fbabebcb9cf283b4f649e6",
+    "files": 726,
+    "source_bytes": 36940544,
+    "manifest_sha256": "c191b631ab06b6c039dda5e926f2a4fcd92c7a63d5c5487c63af60fddc389337",
+    "archive_sha256": "12c2441a4002081e076aecc5f4a1030c976984461eea276699a8e14965c7333e",
+    "archive_bytes": 5764461,
+    "candidate_snapshot_sha256": "7b26740f9fa4667ad948dbc3914abd2e3a2021109733b2279a04804fc15970b9",
+    "working_source_production_input_count": 159,
+    "production_bytes_match_full_regression_source": true,
+    "declared_lf_normalization": [
+      "examples/skills/registry.py"
+    ],
+    "includes_canonical_lookup_immutable_image_id_helper_fix": true,
+    "includes_fixture_admission_negative_controls_and_ci_step": true,
+    "receipt_outside_archive_to_avoid_self_reference": true
+  },
+  "windows": {
+    "status": "passed",
+    "toolchain": {
+      "cargo": "cargo 1.86.0 (adf9b6ad1 2025-02-28)",
+      "rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-pc-windows-msvc\nrelease: 1.86.0\nLLVM version: 19.1.7",
+      "selected": "1.86.0"
+    },
+    "commands": 31,
+    "source_files_verified": 726,
+    "cli_binary_sha256": "05a4477bf9e29205f75bb54c95d65f80d1a5abe8d45bfa94ab4f456842913aa3",
+    "business_binary_sha256": "b19d361dae17c6c2469d6d8c76221389449f695d9b5940873d54569b7fe7faf4",
+    "business": {
+      "passed": true,
+      "separate_process_approval_resume": true,
+      "evidence_report_then_exact_approval_then_one_local_write": true,
+      "denial_and_wrong_ticket_controls": true,
+      "cold_history_replay": true
+    },
+    "receipt_sha256": "4d8a0a1450df80360cc26630fd804e1be5482985bdc4dbc56e7430af4c5eb8c0",
+    "fresh_package_compilation": true,
+    "offline": true,
+    "isolated_home": true,
+    "reused_explicit_build_cache": true,
+    "os_network_sandbox": false
+  },
+  "linux": {
+    "status": "passed",
+    "source": {
+      "clean": true,
+      "commit": "eff26b652c7bbc8378b34a4fcc44a8aa937483fc",
+      "tree": "844459b669023bcfd8fbabebcb9cf283b4f649e6"
+    },
+    "manifest_pin": "c191b631ab06b6c039dda5e926f2a4fcd92c7a63d5c5487c63af60fddc389337",
+    "archive_sha256": "12c2441a4002081e076aecc5f4a1030c976984461eea276699a8e14965c7333e",
+    "source_verified_files": 726,
+    "fresh_package_compile": true,
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 102.236,
+    "receipt_sha256": "8971ee97371404402f85347e6bcdd211064294d3d91d38c62e578d4f06840ddb",
+    "toolchain": {
+      "cargo": "cargo 1.86.0 (adf9b6ad1 2025-02-28)",
+      "rustc": "rustc 1.86.0 (05f9846f8 2025-03-31)\nbinary: rustc\ncommit-hash: 05f9846f893b09a1be1fc8560e33fc3c815cfecb\ncommit-date: 2025-03-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.86.0\nLLVM version: 19.1.7",
+      "selected": "1.86.0"
+    },
+    "commands": 31,
+    "business": {
+      "binary": {
+        "bytes": 27303352,
+        "path": "/work/source9-clean-f16c8b072f444ababba6de1673e5d4c5/work/business/installed-business",
+        "sha256": "8cedccaf12857e1d933b9a927d10721e62d7b7599944ad3a29238c441f4f7878"
+      },
+      "cold_history_replay": true,
+      "denial_and_wrong_ticket_controls": true,
+      "evidence_report_then_exact_approval_then_one_local_write": true,
+      "lock_sha256": "47d21a89e6a796a830d56a94c70964e056f1f0e829242aa0fa369e51066a9491",
+      "offline_protocol_fixture": true,
+      "passed": true,
+      "separate_process_approval_resume": true
+    },
+    "cli_binary_sha256": "bbd9ec9313a14d443bd39aed708d6a5dce480c90a96152f0c3154590d8fdcc67",
+    "container_removed": true,
+    "network_none": true,
+    "read_only_root": true,
+    "private_registry_copy": true,
+    "trusted_cache_reused": true,
+    "real_cloud_requests": 0,
+    "published": false,
+    "image_id": "sha256:300ec56abce8cc9448ddea2172747d048ed902a3090e6b57babb2bf19f754081"
+  },
+  "real_cloud_model_calls": 0,
+  "library_runtime_source_changed_for_this_acceptance": false,
+  "scope": [
+    "Current source9 whole package actually rebuilt with Rust1.86 app feature and business case on Windows/Linux",
+    "Explicit installed toolchains and trusted caches; not an empty dependency-free machine",
+    "All159 production bytes match the previously captured full Rust regressions and operational components, whose actual binaries/features/toolchains retain their own identities",
+    "Updated fixture helper, negative tests and CI step are in this archive; test evidence/docs created after this freeze remain separate sidecars",
+    "Real cloud/organization IdP, independent human/unseen data, multiple physical hosts/production SLO and historical failure attribution remain open",
+    "No maintainer signature, GitHub push or registry publication"
+  ],
+  "goal_complete": false
+}

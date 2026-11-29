@@ -20,6 +20,8 @@ mod planning;
 #[cfg(feature = "database")]
 pub mod private_sessions;
 #[cfg(feature = "database")]
+pub mod project_catalog;
+#[cfg(feature = "database")]
 pub mod queue;
 pub mod retrieval;
 mod scaffold;

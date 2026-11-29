@@ -78,6 +78,55 @@ p95 59.990ms、max171.835ms；六个进程资源增长全部符合冻结门槛�
 所有使用者结束后，仅核对完整ID/label停止自建PG容器，不删除数据。
 源码、binary、合同及样本hash见[后续总回执](acceptance/four-area-followup-local-20261129.json)。
 
+## 本轮公共 CLI 与项目目录控制
+
+新增独立脚本 `examples/operations/four_area_soak_v2.py`，保留上述 v1 和旧回执。
+API 改由公共入口 `taskloom service-serve` 启动，开启 console，并检查两个 API
+副本对两个用户返回的 `/api/projects` 仅含本人有权限的已注册项目、角色正确且
+`Cache-Control: no-store`。排空后再检查 `/api/projects/overview` 的任务数和 open=0。
+
+两个可执行文件必须来自同一份已冻结源码，启动前传入调用者核对的 SHA-256。
+业务子进程使用系统环境白名单及显式 fixture 数据库变量；模型仍为 offline，
+不读取模型账户额度。首次静态 `init` 只生成默认配置；该脚本不是操作系统网络沙箱。
+控制脚本和源码归档分别 pin，不能把归档外的新脚本冒充归档内容。
+
+```powershell
+python examples/operations/four_area_soak_v2.py `
+  --out D:/acceptance/public-cli-NEW `
+  --source D:/acceptance/frozen-source `
+  --taskloom D:/acceptance/bin/taskloom.exe `
+  --taskloom-sha256 REVIEWED_TASKLOOM_SHA256 `
+  --admin D:/acceptance/bin/multiuser_host.exe `
+  --admin-sha256 REVIEWED_ADMIN_SHA256 `
+  --seconds 60 --profile finite-v2 `
+  --database-url-env TASKLOOM_SOAK_DATABASE_URL
+```
+
+`finite-v2` 仅接受 60..600 秒。`local-one-hour-v2` 必须同时传 `--seconds 3600`，
+保持与 v1 一小时合同相同的 720 任务分母、六进程资源门槛和排空时间。
+任务编号绑定项目，仍实际检查每任务 `attempts=1`；配置 running2/open16 不代表
+达到该并发。成功、失败、未运行及资源观测分别记录，不覆盖旧 campaign。
+
+本轮 source8 的 60 秒有限控制已完成：120/120 任务各一次，0 失败，p95
+68.511ms、max 160.534ms；两项目实际 running/open 峰值均 1。首次准备阶段曾
+因 PostgreSQL 尚在启动而拒绝 CREATE，公共控制器没有启动、模型和任务派发均为 0；
+该失败保留。后续新增只读 readiness admission，使用新的独立数据库再测，
+不重试或覆盖原 CREATE。
+
+同一 source8 运行时的独立 `local-one-hour-v2` 已实际完成 **3600.002 秒**：
+720/720 任务各完成一次、0 失败；p50 32.974ms、p95 65.992ms、max 537.306ms。
+两个副本的项目目录/角色隔离和排空后的概览均通过。共 362 组、每组 6 个进程的
+资源样本；各进程 RSS 峰值增长 6,987,776–11,165,696 字节，句柄峰值增长
+12–153，低于冻结的 256MiB/256 门槛。实际 running/open 峰值每项目仍为 1，
+不是饱和并发或生产 SLO。
+
+[本轮公共 CLI 回执](acceptance/source8-public-cli-local-20261129-v2.json)分别绑定
+有限控制、一小时合同、source8 等价的 159 项生产输入、两份可执行文件及归档外
+控制脚本。首次数据库准备失败保留，不并入通过次数。原合同中的环境过滤字段
+仅指业务 CLI/API/worker 子进程；静态 `init` 继承控制器环境，此例外在回执中单列，
+不声称全进程凭据隔离或 OS 网络沙箱。六个子进程均已退出，确认没有其他数据库
+客户端后，自有 PG 容器恢复本轮开始前的停止状态，数据库及诊断数据保留。
+
 ## 独立背压、滚动与断网
 
 冻结v5的原`examples/database/queue_load.py`在SQLite和实际PostgreSQL各通过14/14控制，

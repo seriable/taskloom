@@ -6,6 +6,28 @@ use std::sync::Weak;
 use std::time::Instant;
 
 const MAX_LOCAL_PROBES: usize = 4096;
+const MAX_RENEWAL_SAMPLES: usize = 16;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RenewalStep {
+    PoolAcquire,
+    SqlExecute,
+    Returned,
+    Dropped,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RenewalSample {
+    pub attempt: u64,
+    pub schedule_lateness_ms: u64,
+    pub elapsed_ms: Option<u64>,
+    pub pool_wait_ms: Option<u64>,
+    pub sql_execute_ms: Option<u64>,
+    pub step: RenewalStep,
+    pub failure: Option<LeaseFailureClass>,
+    pub interrupted_step: Option<RenewalStep>,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -58,6 +80,9 @@ pub struct LeaseRenewalObservation {
     /// Most recently observed failure, not a claim about the current owner.
     pub last_failure: Option<LeaseFailureClass>,
     pub guard_refusals: u64,
+    pub dropped_attempts: u64,
+    pub evicted_samples: u64,
+    pub recent: Vec<RenewalSample>,
 }
 #[derive(Default)]
 pub(super) struct Observations(Mutex<LeaseRenewalObservation>);
@@ -75,6 +100,38 @@ impl Observations {
         let delay = millis(lateness);
         value.last_schedule_lateness_ms = Some(delay);
         value.maximum_schedule_lateness_ms = value.maximum_schedule_lateness_ms.max(delay);
+        let attempt = value.attempts;
+        if value.recent.len() == MAX_RENEWAL_SAMPLES {
+            value.recent.remove(0);
+            value.evicted_samples = value.evicted_samples.saturating_add(1);
+        }
+        value.recent.push(RenewalSample {
+            attempt,
+            schedule_lateness_ms: delay,
+            elapsed_ms: None,
+            pool_wait_ms: None,
+            sql_execute_ms: None,
+            step: RenewalStep::PoolAcquire,
+            failure: None,
+            interrupted_step: None,
+        });
+    }
+    fn pool_acquired(&self, elapsed: Duration) {
+        let mut value = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(sample) = value.recent.last_mut() {
+            sample.pool_wait_ms = Some(millis(elapsed));
+            sample.step = RenewalStep::SqlExecute;
+        }
+    }
+    fn dropped(&self, elapsed: Duration) {
+        let mut value = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        value.in_flight = false;
+        value.dropped_attempts = value.dropped_attempts.saturating_add(1);
+        if let Some(sample) = value.recent.last_mut() {
+            sample.elapsed_ms = Some(millis(elapsed));
+            sample.interrupted_step = Some(sample.step);
+            sample.step = RenewalStep::Dropped;
+        }
     }
     pub(super) fn finish(&self, elapsed: Duration, failure: Option<LeaseFailureClass>) {
         let mut value = self.0.lock().unwrap_or_else(|e| e.into_inner());
@@ -82,6 +139,16 @@ impl Observations {
         let elapsed = millis(elapsed);
         value.last_elapsed_ms = Some(elapsed);
         value.maximum_elapsed_ms = value.maximum_elapsed_ms.max(elapsed);
+        if let Some(sample) = value.recent.last_mut() {
+            sample.elapsed_ms = Some(elapsed);
+            if let Some(pool_wait) = sample.pool_wait_ms {
+                sample.sql_execute_ms = Some(elapsed.saturating_sub(pool_wait));
+            } else {
+                sample.pool_wait_ms = Some(elapsed);
+            }
+            sample.failure = failure;
+            sample.step = RenewalStep::Returned;
+        }
         if let Some(failure) = failure {
             value.failures = value.failures.saturating_add(1);
             value.last_failure = Some(failure);
@@ -142,23 +209,30 @@ pub struct SqlLeaseDiagnostics {
     pub local_renewal: Option<LeaseRenewalObservation>,
 }
 
+type RetainedProbe = (Weak<Lease>, Arc<Observations>);
 #[derive(Default)]
-pub(super) struct Registry(Mutex<BTreeMap<String, Weak<Lease>>>);
+pub(super) struct Registry(Mutex<BTreeMap<String, RetainedProbe>>);
 impl Registry {
     pub(super) fn insert(&self, lease: &Arc<Lease>) {
         let Ok(mut entries) = self.0.lock() else {
             return;
         };
         if entries.len() >= MAX_LOCAL_PROBES {
-            entries.retain(|_, owner| owner.strong_count() != 0);
+            entries.retain(|_, (owner, _)| owner.strong_count() != 0);
         }
         let key = key_hash(&lease.key);
         if entries.len() < MAX_LOCAL_PROBES || entries.contains_key(&key) {
-            entries.insert(key, Arc::downgrade(lease));
+            entries.insert(
+                key,
+                (Arc::downgrade(lease), Arc::clone(&lease.observations)),
+            );
         }
     }
     fn get(&self, key: &RecordKey) -> Option<Arc<Lease>> {
-        self.0.lock().ok()?.get(&key_hash(key))?.upgrade()
+        self.0.lock().ok()?.get(&key_hash(key))?.0.upgrade()
+    }
+    fn observations(&self, key: &RecordKey) -> Option<Arc<Observations>> {
+        Some(Arc::clone(&self.0.lock().ok()?.get(&key_hash(key))?.1))
     }
 }
 fn hash(parts: &[&str]) -> String {
@@ -238,7 +312,15 @@ impl SqlDatabase {
             expected_epoch: expected.as_ref().map(|v| v.epoch),
             locally_known_lost: expected.as_ref().map(|v| v.known_lost),
             database,
-            local_renewal: expected.as_ref().map(|v| v.observations.snapshot()),
+            local_renewal: expected
+                .as_ref()
+                .map(|v| v.observations.snapshot())
+                .or_else(|| {
+                    self.0
+                        .diagnostics
+                        .observations(key)
+                        .map(|value| value.snapshot())
+                }),
         }
     }
 }
@@ -305,6 +387,18 @@ impl SqlWorkflowStore {
             .await)
     }
 }
+impl SqlSessionStore {
+    /// Read-only scoped session lease evidence, not a dispatch authorization.
+    pub async fn lease_diagnostics(&self, id: &str) -> Result<SqlLeaseDiagnostics, RuntimeError> {
+        Ok(self
+            .db
+            .lease_diagnostics(
+                &RecordKey::new(self.namespace.clone(), "session", id)?,
+                None,
+            )
+            .await)
+    }
+}
 impl Lease {
     pub(super) async fn diagnostics(&self) -> SqlLeaseDiagnostics {
         self.db.lease_diagnostics(&self.key, Some(self)).await
@@ -322,6 +416,20 @@ pub(super) async fn renew(
 ) -> Result<(), RuntimeError> {
     observations.begin(lateness);
     let began = Instant::now();
+    let mut guard = RenewalGuard {
+        observations: Arc::clone(&observations),
+        began,
+        finished: false,
+    };
+    let mut connection = match db.0.pool.acquire().await {
+        Ok(connection) => connection,
+        Err(error) => {
+            observations.finish(began.elapsed(), Some(LeaseFailureClass::sql(&error)));
+            guard.finished = true;
+            return Err(database_error(error));
+        }
+    };
+    observations.pool_acquired(began.elapsed());
     let result = sqlx::query(&renewal_query(&db))
         .bind(&key.namespace.0)
         .bind(key.family)
@@ -329,21 +437,37 @@ pub(super) async fn renew(
         .bind(&owner)
         .bind(epoch)
         .bind(db.0.options.lease_duration.as_millis() as i64)
-        .execute(&db.0.pool)
+        .execute(&mut *connection)
         .await;
     let outcome = match result {
         Ok(value) if value.rows_affected() == 1 => Ok(()),
         Ok(_) => {
             observations.finish(began.elapsed(), Some(LeaseFailureClass::LeaseRefused));
+            guard.finished = true;
             return Err(conflict("database lease renewal refused"));
         }
         Err(error) => {
             observations.finish(began.elapsed(), Some(LeaseFailureClass::sql(&error)));
+            guard.finished = true;
             return Err(database_error(error));
         }
     };
     observations.finish(began.elapsed(), None);
+    guard.finished = true;
     outcome
+}
+
+struct RenewalGuard {
+    observations: Arc<Observations>,
+    began: Instant,
+    finished: bool,
+}
+impl Drop for RenewalGuard {
+    fn drop(&mut self) {
+        if !self.finished {
+            self.observations.dropped(self.began.elapsed());
+        }
+    }
 }
 
 #[cfg(test)]

@@ -84,3 +84,46 @@ ID、nonce label、image 校验后删除，未触碰其他 fixture。
 演练；不证明多主机分区、数据库 HA、Kubernetes HPA、跨 schema 升级、长期
 负载容量或生产 SLO。结果与逐项 SQL/进程日志留在本地 ignored `target/`；
 输出目录和容器只能按本次所有权回执清理。
+
+## 当前生产输入的独立配对复验
+
+2026-11-29，当前 159 项生产输入另建独立配对场景：在同一新增 PostgreSQL
+夹具中先执行完整滚动前置（全局 3/3、SQLite/PG 各 13/13），再保留原未知状态
+与实际 effect 文件运行本演练。首份独立 source8 滚动结果继续保留，没有重算或覆盖。
+
+[本轮回执](acceptance/source8-network-local-20261129-v1.json)记录 7/7 控制通过：
+16/16 健康任务各完成一次，HTTP 16 次；另外 1 个断连样本实际观察 epoch 1→2，
+原 worker 失权退出，新 owner 保留 uncertain attempt=1 后安全停止，新增模型派发
+0、backlog claim 0。这个故障样本的业务成功完成数仍为 **0**，不是 17 个任务成功。
+健康任务端到端 p95 8418ms，完整保留 16 个样本；排队、显式响应门控、SQL 和
+本轮工具连接桥接均影响时延，不作跨版本性能比较或生产 SLO 声明。
+
+复现时先按[滚动指南](same-schema-rolling.md)准备实际 old/new Rust1.95 见证、
+当前故障 ELF 和新 fixture，完成前置后保持该容器运行，再执行：
+
+```sh
+python3 examples/operations/network_capacity_drill.py /ABS/NEW-network-run \
+  --old-report /ABS/old/report.json --old-report-sha REVIEWED_OLD_REPORT_SHA \
+  --new-report /ABS/new-witness.json --new-report-sha REVIEWED_NEW_REPORT_SHA \
+  --admin /ABS/old/cargo-target/debug/examples/multiuser_host \
+  --admin-sha REVIEWED_OLD_ADMIN_SHA \
+  --postgres-fixture /ABS/SAME-LIVE-fixture \
+  --rolling-report /ABS/NEW-rolling-run/report.json
+python3 examples/database/postgres_fixture.py remove /ABS/SAME-LIVE-fixture
+```
+
+不要先清理前置容器再拼接数据库或未知状态。本轮所有任务进程、代理、临时 Unix
+socket、新建夹具和匿名测试卷均已清理；共享旧 PG 继续停止，缓存和 CLI ISO 已
+卸载，私有 SQL/凭据归档不发布。此前 WSL socket 预检和镜像短引用预检失败分别
+保留，均在任务派发前发生。
+
+夹具工具另修正镜像引用解析：通过规范 `docker.io/library/postgres@sha256:…`
+查找，继续要求原精确 RepoDigest，随后使用校验过的不可变 image ID 执行
+`--pull never`。没有可变 tag fallback；4 项标准库拒绝控制验证错误摘要、缺失/
+非列表摘要和无效执行 ID 均在创建容器前被拒绝。运行 `python -S tests/postgres_fixture.py`
+即可复核。该运维 helper 修正在旧 source8 归档外，回执单独绑定其字节身份。
+
+本轮使用桌面应用随附、校验本机分发包 checksum 的 Docker29.8.2 Linux CLI，
+通过任务私有、0600/0700 的 Unix socket 连接已核对的 Windows named pipe 引擎，
+不记录传输内容，也未更改全局 CLI/daemon/上下文。此桥接是验收环境工具，不是
+框架运行时服务或权限 fallback；普通复现可使用已有可用的 POSIX Docker Linux 引擎。

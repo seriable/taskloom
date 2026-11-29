@@ -28,6 +28,7 @@
 #[cfg(feature = "anthropic")]
 pub mod anthropic;
 pub mod cancel;
+pub mod diagnostics;
 pub mod environment;
 pub mod eval;
 pub mod gateway;

@@ -73,6 +73,7 @@ impl Retriever for LiveRetriever {
                 return Err(config_error("live generation document context differs"));
             }
             // All stale/scope/model checks precede the paid query embedding.
+            validate_index_policy(&index, &self.config.retrieval)?;
             index.validate(snapshot, &self.model.identity())?;
             let vector = local_vector(&self.config, index, self.model.clone(), snapshot)?;
             let lexical = Arc::new(ConfiguredLexicalRetriever::new(
@@ -274,6 +275,7 @@ pub async fn migrate_generation(
         let snapshot = stores.corpus.snapshot().await?;
         if snapshot.revision != expected_revision { return Err(RuntimeError::Conflict("corpus changed before migration".into())); }
         let cfg = config.retrieval.embedding.as_ref().ok_or_else(|| config_error("embedding identity required for migration"))?;
+        validate_index_policy(&index,&config.retrieval)?;
         index.validate(&snapshot,&resources.model_identity(cfg)?)?;
         if index.document_context != config.retrieval.embedding_document_context { return Err(config_error("migration document context differs")); }
         let binding = fingerprint(&index)?;
@@ -336,7 +338,12 @@ pub(in crate::runtime::app) async fn update_with_stores(
         .as_ref()
         .map(|index| index.dimensions)
         .or_else(|| old.empty_space.as_ref().map(|space| space.dimensions));
-    if snapshot.chunks.len() > 10_000
+    let configured_limit = ann_point_limit(&config.retrieval).unwrap_or(10_000);
+    if snapshot.chunks.len() > configured_limit
+        || old
+            .index
+            .as_ref()
+            .is_some_and(|index| index.version < 3 && snapshot.chunks.len() > 10_000)
         || dimensions.is_some_and(|d| d.saturating_mul(snapshot.chunks.len()) > 4_000_000)
     {
         return Err(config_error(
@@ -362,6 +369,7 @@ pub(in crate::runtime::app) async fn update_with_stores(
     }
     let model = MeteredEmbedding::new(cfg, resources.clone(), Some(&guard))?;
     if let Some(index) = &old.index {
+        validate_index_policy(index, &config.retrieval)?;
         index.validate(&old.snapshot, &model.identity())?;
         if index.document_context != config.retrieval.embedding_document_context {
             return Err(config_error(
@@ -430,12 +438,7 @@ pub(in crate::runtime::app) async fn update_with_stores(
                     retrieval_binding: expected_binding.into(),
                 });
                 resources.save_generation(old.clone(), &guard).await?;
-                let index = EmbeddingIndex::build_with_document_context(
-                    &snapshot,
-                    &model,
-                    space.document_context,
-                )
-                .await?;
+                let index = build_embedding_index(&snapshot, &model, &config.retrieval).await?;
                 if index.dimensions != space.dimensions {
                     return Err(config_error(
                         "restored source vector dimensions changed; pending intent retained",

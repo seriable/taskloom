@@ -34,6 +34,8 @@ jobs:
       - run: cargo clippy --locked --all-targets --all-features
       - run: cargo test --locked --all-features
       - run: cargo doc --locked --no-deps --all-features
+      - name: Check fixture image admission without Docker
+        run: python -S tests/postgres_fixture.py
 
   features:
     runs-on: ubuntu-latest
