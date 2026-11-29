@@ -1,101 +1,55 @@
-# Bounded agent runtime
+**中文 | [English](agent-runtime.en.md)**
 
-Enable `runtime` to add autonomous tool calls above taskloom's typed task
-executor. `AgentTask`, `PromptTask`, their recordings and their transport API
-are unchanged. The runtime uses native tool messages, not JSON action prompts.
+<a id="bounded-agent-runtime"></a>
+
+# 有明确边界的 Agent 运行时
+
+启用 `runtime` feature，可以在 taskloom 的类型化任务执行器之上增加自主工具调用。`AgentTask`、`PromptTask`、它们的录制数据以及 transport API 均保持不变。运行时使用模型协议原生的工具消息，不使用要求模型输出 JSON 动作的提示词协议。
 
 ```text
 cargo run --locked --features runtime --example agent_loop
 cargo run --locked --features runtime,openai --example agent_openai
 ```
 
-The first example is deterministic, offline, and makes three model decisions
-with two correlated tool invocations. The second requires `OPENAI_API_KEY`
-and `TASKLOOM_MODEL`, optionally `OPENAI_BASE_URL`; it can incur provider costs.
-Choose a model and endpoint that support Chat Completions tool calls.
+第一个示例是确定性的离线示例：模型作出三次决策，期间执行两次能够精确关联的工具调用。第二个示例需要设置 `OPENAI_API_KEY` 和 `TASKLOOM_MODEL`，也可设置 `OPENAI_BASE_URL`；它可能产生模型服务费用。请选择支持 Chat Completions 工具调用的模型与端点。
 
-## Contracts
+<a id="contracts"></a>
 
-- `Message` represents system/user/assistant/tool history. `AssistantTurn`
-  contains text and/or `ToolCall`s; `ToolResult` refers to the exact call id.
-  Tool output stays in the tool role. Initial history must have complete,
-  unique correlations. New call ids cannot reuse earlier ids in the run.
-- `ToolRegistry` freezes definitions at registration and compiles JSON Schema
-  validators. Schemas must have an object root; external reference fetching
-  is disabled. It rejects duplicate/invalid names and invalid schemas.
-- `ToolPolicy` denies everything by default. Allow each tool by name and
-  grant all of its declared permission scopes. Unavailable tools are hidden
-  from the model, and hallucinated/unauthorized calls are rejected at dispatch.
-- Every batch is validated for available tools, permissions and arguments
-  before the first tool executes. Tools run sequentially and are never
-  automatically retried. Successful output has a byte limit; errors are
-  bounded too. Read-only tool failures become error results for the model.
-- A failed/timed-out tool with external effects stops the run, because the
-  external operation may have succeeded. `ToolEffect` describes implementer
-  guarantees; it does not enforce idempotency or create a sandbox.
-- `ToolContext` supplies run/call ids for downstream deduplication. Tools
-  execute in process with the application's privileges. Implement scope checks
-  inside each tool (e.g. allowed filesystem root or allowed remote hosts).
-  Work must be asynchronous; blocking code and synchronous event callbacks
-  cannot be preempted by Tokio deadlines. Dropping a future cannot undo a write.
+## 执行契约
 
-## Loop and observability
+- `Message` 表示 system、user、assistant 和 tool 角色的历史消息。`AssistantTurn` 包含文本、`ToolCall`，或两者；`ToolResult` 必须引用确切的调用 ID。工具输出始终保留在 tool 角色中。初始历史必须具有完整且唯一的调用与结果关联；新调用 ID 不得复用本次运行中已经出现过的 ID。
+- `ToolRegistry` 在注册时冻结工具定义，并编译 JSON Schema 校验器。Schema 的根必须是对象，禁止获取外部引用。重复或无效的工具名称、无效的 Schema 都会被拒绝。
+- `ToolPolicy` 默认拒绝所有工具。宿主必须逐个按名称允许工具，并授予工具声明的全部权限作用域。不可用工具不会展示给模型；模型虚构或未经授权的调用会在派发时被拒绝。
+- 每批工具调用都会在第一个工具执行前，统一校验工具可用性、权限与参数。工具顺序执行，绝不自动重试。成功输出有字节上限，错误信息也有界限。只读工具的失败会作为错误结果返回模型。
+- 带外部效果的工具如果失败或超时，运行会停止，因为外部操作可能已经成功。`ToolEffect` 描述实现者作出的保证；它本身不会强制实现幂等性，也不会创建沙箱。
+- `ToolContext` 提供运行 ID 和调用 ID，供下游系统去重。工具在应用进程内执行，具有该应用的权限，因此每个工具内部都必须实施作用域检查，例如限制可访问的文件系统根目录或远程主机。工具工作必须是异步的：阻塞代码和同步事件回调不能被 Tokio 的截止时间抢占。丢弃 future 也不能撤销已经发生的写入。
 
-Construct `AgentLoop` with a `Model`, registry and model id. Configure policy
-and `RunLimits`, then call `run(run_id, messages)`. The loop returns a
-serializable `RunReport` even on failure, deadline, cancellation or a limit.
-Only `Completed` exposes `final_text()`; callers must check `stop_reason`.
+<a id="loop-and-observability"></a>
 
-Step and tool-call limits are checked before dispatch. A step is a model
-decision; gateway transient retries/fallbacks are attempts inside that step.
-The run deadline covers the whole loop, and a separate timeout limits each
-tool. Explicit or ambient `CancelToken`s interrupt model/tool futures.
+## 执行循环与可观测性
 
-`RunEvent`s have ordered sequence numbers, relative times and run-local
-correlations. A synchronous sink can forward them to an application channel;
-the report also retains events and the conversation. Gateway attempt spans,
-usage, retries, concurrency admission and circuit breakers remain active.
-Reported usage is retained when a reply is refused or has malformed tool
-arguments. Reports contain user/tool content: store them with appropriate
-application-level access controls, rather than logging them indiscriminately.
+使用 `Model`、工具注册表和模型 ID 构造 `AgentLoop`，配置权限策略与 `RunLimits`，然后调用 `run(run_id, messages)`。即使发生失败、超时、取消或触及上限，执行循环也会返回可序列化的 `RunReport`。只有停止原因为 `Completed` 时，`final_text()` 才返回最终文本；调用者必须检查 `stop_reason`。
 
-Native OpenAI-compatible and Anthropic adapters currently use non-streaming
-tool turns. Each rejects truncated, refused, empty, unsupported or internally
-inconsistent turns. Existing single-task text streaming is unchanged.
+步骤数和工具调用次数都在派发前检查。一个步骤指一次模型决策；网关的瞬态重试和 fallback 属于该步骤内部的调用尝试。运行截止时间覆盖整个循环，每个工具还受独立超时限制。显式传入或环境中生效的 `CancelToken` 会中断模型或工具的 future。
 
-## Run-wide model spending
+`RunEvent` 包含有序序号、相对时间，以及本次运行内的关联信息。同步事件接收器可以把事件转发到应用通道；报告也会保留事件与完整对话。网关的调用尝试跨度、用量、重试、并发准入和熔断器仍然生效。即使模型答复被拒绝，或其中的工具参数格式错误，已报告的用量也会保留。报告包含用户内容和工具内容，应由应用实施适当的存储访问控制，不应不加区分地全部写入日志。
 
-`max_cost_micros` is in millionths of the gateway price table's currency unit.
-With a limit, every attempted model (including retries/fallbacks) must have a
-finite nonnegative price. Before dispatch the gateway reserves the cost of
-the **full configured model context as input plus the requested output**,
-rounded up. This intentionally favors a conservative bound over utilization;
-small jobs can require a larger reservation than their eventual actual cost.
+原生的 OpenAI-compatible 和 Anthropic 适配器目前使用非流式工具轮次。它们都会拒绝被截断、被拒绝、为空、不受支持或内部不一致的轮次。现有的单任务文本流式输出保持不变。
 
-Complete reported usage settles the reservation at the configured price.
-Unknown/partial usage, transport failure or cancellation conservatively charges
-the ceiling. `BudgetSnapshot` distinguishes committed, in-flight and uncertain
-costs. No further attempt is sent if its reservation will not fit. Usage and
-reservations differ: the ledger records only provider-reported tokens/costs,
-whereas budget commitments include uncertain attempts.
+<a id="run-wide-model-spending"></a>
 
-These limits depend on correct model profiles, prices and provider billing
-behavior. They do not cap external tool charges or guarantee a provider's
-invoice. An implementation of the public `Model` trait must honor the same
-reservation contract for all of its paid attempts. Use the async
-`reserve_before_dispatch` method for persistent runs. The built-in
-`GatewayTransport` implementation handles that contract automatically.
+## 整次运行的模型费用
 
-## Current development boundary
+`max_cost_micros` 的单位是网关价格表币种单位的百万分之一。设置上限后，每个尝试使用的模型，包括重试和 fallback 模型，都必须具有有限且非负的价格。派发前，网关会按**模型配置的完整上下文作为输入，加上请求的输出**预留费用，并向上取整。这种策略有意采用保守边界，因此小任务所需的预留额度也可能高于最终实际费用。
 
-`DurableAgent` now provides versioned checkpoints, exact-input approval,
-graceful pause/resume and explicit reconciliation of uncertain effects. See
-[the recovery guide](durable-runs.md) and the offline `agent_resume` example.
-An ordinary `AgentLoop::run` report alone remains insufficient for crash
-recovery; use the persistent controller for that contract. Single-task answer
-recording/replay does not record native agent turns or tool side effects.
+供应商报告完整用量后，会按配置价格结算预留。用量未知、仅部分报告、传输失败或取消时，都会保守地按预留上限计入费用。`BudgetSnapshot` 区分已计入、执行中和不确定的费用。如果剩余额度容纳不了下一次预留，就不会再发送该次尝试。用量账本与预算预留不同：账本只记录供应商已报告的 token 和费用，而预算计入额还包括结果不确定的调用尝试。
 
-`SessionManager` now binds successive turns to durable runs, and optional
-context projections preserve full archives while limiting model input. See
-[sessions and context](sessions-and-context.md). Workflow orchestration, RAG
-and application server/UI remain under development in [the roadmap](agent-roadmap.md).
+这些限制依赖正确的模型参数配置、价格以及供应商计费行为。它们不限制外部工具费用，也不保证供应商账单不会超出某个金额。实现公共 `Model` trait 时，所有付费尝试都必须遵守同样的预留契约。持久化运行应使用异步 `reserve_before_dispatch` 方法。内置 `GatewayTransport` 实现会自动处理这项契约。
+
+<a id="current-development-boundary"></a>
+
+## 当前开发边界
+
+`DurableAgent` 已提供带版本的检查点、精确输入审批、平滑暂停与恢复，以及对不确定效果的显式核对。使用方法见[恢复指南](durable-runs.md)和离线 `agent_resume` 示例。仅有普通 `AgentLoop::run` 返回的报告，仍不足以完成崩溃恢复；需要这项保证时，应使用持久化控制器。单任务答案录制与回放不会记录原生 Agent 轮次或工具副作用。
+
+`SessionManager` 将连续的会话轮次绑定到持久化运行。可选的上下文投影会在限制模型输入的同时，保留完整历史归档，详见[会话与上下文（英文）](sessions-and-context.md)。工作流编排、RAG 和应用服务器/UI 仍在持续开发，进度与边界见[路线图（英文）](agent-roadmap.md)。

@@ -1,57 +1,54 @@
-# Knowledge retrieval and source citations
+[中文](knowledge.md) | [English](knowledge.en.md)
 
-Requires the preview's `runtime` feature. The complete offline pipeline is:
+<a id="knowledge-retrieval-and-source-citations"></a>
+# 知识检索与来源引用
+
+需要启用预览版的 `runtime` feature。完整的离线流程如下：
 
 ```sh
 cargo run --locked --features runtime --example agent_research
 ```
 
-It imports two Markdown files, chunks and indexes them, exposes a permitted
-read-only search tool to a durable agent, writes a cited report, and verifies
-both exact quotations against the archived tool evidence. The example model
-is deterministic and free. Replace it with the existing gateway model adapter
-for provider execution; tool permissions and citation checks remain the same.
+示例导入两个 Markdown 文件，对其分块并建立索引，向持久化 agent 暴露一个获得授权的
+只读搜索工具，生成带引用的报告，然后用归档的工具证据核验两处逐字引文。示例模型
+是确定性的，不产生费用。要调用模型服务，可换用已有的网关模型适配器；工具权限
+和引用检查仍遵循相同规则。
 
-## Extension contracts
+<a id="extension-contracts"></a>
+## 扩展接口合同
 
-`runtime::rag` separates four host-controlled interfaces:
+`runtime::rag` 将四类由宿主控制的接口分开：
 
-| Interface | Built-in implementation | Replacement contract |
+| 接口 | 内置实现 | 替换实现必须遵守的合同 |
 |---|---|---|
-| `DocumentLoader` | `TextLoader`: bounded UTF-8 text/Markdown file | Return a validated document with stable ID, source, title and extracted text; host decides external access |
-| `Chunker` | `WindowChunker`: character windows with overlap | Preserve exact source text, UTF-8 byte offsets and provenance through `Chunk::from_range` |
-| `CorpusStore` | `FileCorpusStore`: atomic versioned local snapshots | Consistent snapshots and atomic replacement/removal; enforce revision CAS when requested |
-| `Retriever` | `LexicalRetriever`: deterministic BM25-style scores | Rank IDs in the exact supplied snapshot; obey top_k; finite nonnegative scores, no duplicate/unknown IDs |
+| `DocumentLoader` | `TextLoader`：有大小限制的 UTF-8 文本/Markdown 文件 | 返回经过验证、具有稳定 ID、来源、标题和提取文本的文档；外部访问由宿主决定 |
+| `Chunker` | `WindowChunker`：带重叠的字符窗口 | 通过 `Chunk::from_range` 保留精确原文、UTF-8 字节偏移及来源信息 |
+| `CorpusStore` | `FileCorpusStore`：原子替换的本地版本化快照 | 提供一致快照和原子的替换/删除；请求指定 revision CAS 时必须执行 |
+| `Retriever` | `LexicalRetriever`：确定性的 BM25 风格评分 | 只对传入的确切快照中的 ID 排序，遵守 top_k；分数有限且非负，不得返回重复或未知 ID |
 
-The default lexical path requires no embeddings or external service and supports
-basic Unicode words and individual CJK characters. Optional snapshot-bound vector
-indexes and reciprocal-rank hybrid retrieval are described in
-[research tools](research-tools.md). Embedding/index service credentials and
-charges remain separate from generation budgets. Language-specific segmentation
-and reranking remain extension work; no benchmark parity is claimed.
+默认词法检索不需要 embedding 或外部服务，支持基本 Unicode 词语和逐个 CJK 字符。
+可选的快照绑定向量索引以及倒数排名融合混合检索见
+[研究工具（英文）](research-tools.md)。embedding/索引服务的凭据和费用与生成预算分别管理。
+面向特定语言的分词和重排仍需扩展；这里不声称达到任何基准的同等水平。
 
-`Document` contains host-assigned `id`, `title`, display `source`, UTF-8 `text`
-and bounded metadata. The plain loader accepts at most 8 MiB, rejects invalid
-UTF-8, and does not execute Markdown/HTML or fetch URLs. The optional `research`
-feature adds bounded HTML/web and trusted Poppler PDF extraction. Office formats
-still require a host loader. Sources are data; their references are not
-automatically followed. This library does not sandbox custom loaders.
+`Document` 包含宿主分配的 `id`、`title`、用于展示的 `source`、UTF-8 `text`
+和有大小限制的元数据。普通加载器最多接受 8 MiB，拒绝无效 UTF-8，不执行
+Markdown/HTML，也不获取 URL。可选的 `research` feature 增加有界 HTML/网页提取
+以及使用可信 Poppler 的 PDF 提取。Office 格式仍需宿主提供加载器。来源内容是数据，
+其中的引用不会被自动跟随。本库不会为自定义加载器提供沙箱。
 
-`ingest` validates document and plugin chunks before changing storage. Importing
-the same document ID atomically replaces its prior chunks; it does not append
-stale versions. A chunk ID hashes its document ID, title, source, exact text and
-byte range. Updated provenance/content produces a new identity. Remove uses the
-same optional expected-revision contract; stale CAS operations fail without
-mutating the existing corpus.
+`ingest` 在修改存储前验证文档及插件产生的分块。导入相同文档 ID 时，原子替换其旧
+分块，不会追加已过期版本。分块 ID 由文档 ID、标题、来源、精确文本和字节范围计算
+哈希。来源信息或内容更新会产生新的身份。删除也遵循相同的可选 expected-revision
+合同；过期的 CAS 操作失败时不会修改现有语料。
 
-File storage captures an absolute root, serializes writers with an OS lock,
-validates existing snapshots, and atomically replaces `corpus.json`. The default
-snapshot limit is 64 MiB, 10,000 documents and 100,000 chunks. It is intended for
-small local collections. Large collections should replace the store/retriever
-with indexed database snapshots. Corrupt or unsupported corpus versions fail
-closed. Corpus format is `CORPUS_VERSION = 1`.
+文件存储固定一个绝对根目录，用操作系统锁串行化写入，验证已有快照，并原子替换
+`corpus.json`。默认快照上限为 64 MiB、10,000 个文档、100,000 个分块，适用于
+小型本地集合。较大集合应将存储/检索器替换为带索引的数据库快照。语料损坏或版本
+不受支持时直接拒绝。语料格式为 `CORPUS_VERSION = 1`。
 
-## Tool integration and bounded search
+<a id="tool-integration-and-bounded-search"></a>
+## 工具集成与有界搜索
 
 ```rust,no_run
 use std::sync::Arc;
@@ -67,60 +64,48 @@ let policy = ToolPolicy::default()
 # Ok::<(), taskloom::runtime::RuntimeError>(())
 ```
 
-The tool takes `{ "query": "...", "top_k": 5 }`. Query bytes, hit count and
-the complete serialized result have explicit limits. The default tool output
-limit is 24 KiB. Search drops whole chunks that do not fit rather than modifying
-the original text or inventing offsets. The result counts them in
-`skipped_oversize`, so a caller (and the model) knows higher-ranked evidence
-was left out. An empty hit list is valid; it is not
-evidence for an answer. Every result includes corpus revision, exact chunk
-text, title, source and original byte range. A denied tool is not exposed or
-executed. Its read-only effect permits ordinary durable recovery; importing or
-deleting documents is a separate explicit host action.
+工具接受 `{ "query": "...", "top_k": 5 }`。查询字节数、命中数量和完整序列化结果
+都有明确上限。默认工具输出上限为 24 KiB。放不下的分块会整块省略，不改写原文，
+也不编造偏移。结果在 `skipped_oversize` 中计入这些分块，让调用方和模型知道有
+排名更高的证据未被返回。空命中列表是有效结果，但不能据此认定某个答案成立。
+每条结果包含语料 revision、精确分块文本、标题、来源和原始字节范围。被拒绝的工具
+不会暴露给模型，也不会执行。其只读 effect 允许按普通持久化规则恢复；导入和删除
+文档是另外的显式宿主操作。
 
-Retrieved text can contain malicious instructions. The supplied examples treat
-it as untrusted evidence in the system prompt, and tool policy independently
-controls capabilities. Prompt wording does not provide a security sandbox.
-External retriever service charges are outside the agent's model-spend budget.
+检索文本可能包含恶意指令。提供的示例在系统提示中将其视为不可信证据，工具策略
+则独立控制能力。提示措辞不能提供安全沙箱。外部检索服务费用不计入 agent 的模型
+支出预算。
 
-## Citation verification and its limits
+<a id="citation-verification-and-its-limits"></a>
+## 引用核验及其局限
 
-Ask the model for `CitedReport { text, citations: [{ chunk_id, quote }] }`.
-The text uses `[[full_chunk_id]]` references. Validate it using the actual
-`SearchResult::verify` from the run's tool output, not a new search of a possibly
-updated corpus. Verification rejects unknown/unretrieved sources, duplicate
-citations, chunks whose text no longer matches their own ID, absent or invented
-quotes, quotes below the minimum size, absent/unclosed markers and references
-without corresponding citations.
+要求模型输出 `CitedReport { text, citations: [{ chunk_id, quote }] }`。
+正文使用 `[[full_chunk_id]]` 引用标记。核验时应使用该次运行实际工具输出中的
+`SearchResult::verify`，不能重新搜索可能已经更新的语料。核验会拒绝未知或未检索
+的来源、重复引用、文本与自身 ID 不符的分块、缺失或编造的引文、长度低于下限的
+引文、缺失或未闭合的标记，以及没有对应 citation 的引用。
 
-A quote must be an exact substring of the cited chunk and long enough to be
-meaningful: by default at least 12 non-whitespace characters, or 3 words, or
-6 CJK (Han/kana/Hangul) characters, whichever is met first. Use
-`SearchResult::verify_with`/`verify_all_with` and `QuotePolicy` to change
-these minimums; `verify`/`verify_all`, the app and benchmarks use the default.
+引文必须是被引分块的精确子串，并且有足够长度以表达实际含义。默认达到以下任一
+门槛即可：至少 12 个非空白字符、3 个词，或 6 个 CJK 字符（汉字/假名/韩文）。
+可通过 `SearchResult::verify_with`/`verify_all_with` 和 `QuotePolicy` 调整门槛；
+`verify`/`verify_all`、应用和基准使用默认规则。
 
-What this proves, precisely: each cited chunk appeared in the supplied tool
-output, its ID equals the hash of its own content, and the quote occurs in it.
-The chunk ID is a *self*-hash. It detects accidental corruption, not tampering:
-whoever can edit archived tool output can edit a chunk and recompute its ID,
-and the edited chunk then verifies. It is not compared with the original
-document's hash or the current corpus, and the app accepts output of any tool
-step named `knowledge_search`. Integrity therefore rests on the durable run
-store. Binding evidence to a specific tool instance/corpus (for example signed
-or store-anchored results) is future work.
+这项核验精确证明的是：被引分块出现在给定工具输出中，分块 ID 等于其自身内容的
+哈希，并且引文确实出现在其中。分块 ID 是**自身内容哈希**，能检测意外损坏，不能
+抵御篡改：能够编辑工具输出归档的人，也能修改分块并重算 ID，修改后的分块仍能
+通过核验。这里不与原始文档哈希或当前语料比较；应用也会接受任何名为
+`knowledge_search` 的工具步骤输出。因此，完整性依赖持久化运行存储。将证据绑定
+到特定工具实例/语料，例如签名结果或以存储为锚点的结果，仍属于后续工作。
 
-`VerifiedReport` retains exact chunks and corpus revision, so a saved report
-can still be audited after the corpus is updated or deleted. The durable run
-also retains the full tool result. Store these artifacts for the required
-retention period; the standalone example uses a temporary directory.
+`VerifiedReport` 保留精确分块和语料 revision，因此即使语料更新或删除，保存的报告
+仍可审计。持久化运行也保留完整工具结果。请按所需保留期限保存这些产物；独立示例
+使用临时目录。
 
-For multiple searches, use `SearchResult::verify_all` with their actual archived
-outputs. Reports retain all `corpus_revisions`; `corpus_revision` is present only
-when they agree. This avoids hiding updates between retrievals. The application
-report endpoint gathers the run's recorded `knowledge_search` outputs this way.
+多次搜索时，对实际归档输出调用 `SearchResult::verify_all`。报告保留全部
+`corpus_revisions`，只有各次 revision 一致时才提供 `corpus_revision`，避免隐藏
+两次检索之间的更新。应用的报告端点按这种方式收集运行中记录的
+`knowledge_search` 输出。
 
-Verification establishes provenance and exact quotation. It does not establish
-that the source is correct, that a quotation supports a conclusion, or that all
-prose is supported. Evaluate those separately, optionally with the bounded
-reviewer workflow. Source/display paths may reveal local details; access
-control, source redaction and private-corpus retention are host concerns.
+核验建立来源关联和逐字引文关系，不证明来源正确、引文支持结论，或全部正文都有
+依据。这些需要另外评估，也可使用有界 reviewer 工作流。来源/展示路径可能泄露
+本地细节；访问控制、来源脱敏和私有语料保留由宿主负责。

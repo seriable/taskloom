@@ -1,34 +1,26 @@
-# Explicit source loaders and bounded reranking
+**简体中文** | [English](retrieval-extensions.en.md)
 
-The `runtime` feature provides two opt-in extension points without adding a
-network service or default feature dependency. Existing text/Markdown, web/PDF,
-lexical, vector and hybrid behavior is unchanged.
+<a id="explicit-source-loaders-and-bounded-reranking"></a>
 
-## CSV, JSONL and simple EML sources
+# 显式来源加载器与有界重排
 
-`CsvLoader`, `JsonlLoader` and `EmlLoader` implement `DocumentLoader` and share
-`StructuredTextLimits` (`max_bytes`, `max_records`, `max_fields`). The host
-chooses the local path, stable document ID and title. Files are canonicalized,
-checked as regular files and read through an8MiB maximum; inputs over a host's
-smaller byte limit fail before parsing or corpus writes. Invalid UTF-8 fails.
-No URL, formula, email instruction, attachment, command or external reference
-is executed or fetched.
+`runtime` 功能提供两个可选扩展点，不增加网络服务或默认 feature 依赖。现有文本/Markdown、网页/PDF、词法、向量及混合检索行为保持不变。
 
-The loaders **retain the complete original UTF-8 text unchanged**. Parsed cells
-or email fields are not manufactured as new quoted prose. Document metadata
-records the format/profile and raw source SHA-256; CSV/JSONL additionally record
-validated record/field counts. The normal `WindowChunker`, CAS corpus ingestion,
-retrieval and quote validator preserve exact UTF-8 source offsets. A header may
-be retrieved/quoted because it really occurs in the raw source. Loader metadata
-is not implicitly searchable: only configured lexical metadata keys participate.
+<a id="csv-jsonl-and-simple-eml-sources"></a>
 
-Supported profiles:
+## CSV、JSONL 与简单 EML 来源
 
-| Loader | Validation and scope |
+`CsvLoader`、`JsonlLoader` 和 `EmlLoader` 实现 `DocumentLoader`，并共用 `StructuredTextLimits`（`max_bytes`、`max_records`、`max_fields`）。由宿主选择本地路径、稳定文档 ID 和标题。文件路径先规范化，再检查是否为普通文件，读取上限为 8 MiB；若输入超过宿主设置的更小字节限制，会在解析或写入语料前失败。无效 UTF-8 会被拒绝。加载器不会执行或获取 URL、公式、邮件指令、附件、命令或外部引用。
+
+加载器**完整保留原始 UTF-8 文本，不作改写**。解析出的单元格或邮件字段不会被编造成新的可引用语句。文档 metadata 记录格式/profile 和原始来源 SHA-256；CSV/JSONL 还记录经过验证的记录/字段数量。标准 `WindowChunker`、CAS 语料导入、检索和引文验证器保留精确的 UTF-8 来源偏移量。表头可以被检索和引用，因为它确实存在于原始来源中。loader metadata 不会自动参与检索；只有明确配置的词法 metadata key 会参与。
+
+支持的格式约束如下：
+
+| 加载器 | 验证规则与范围 |
 | --- | --- |
-| CSV | Comma-separated fields, doubled quotes, quoted multiline fields, consistent columns and LF/CRLF record endings. Quotes inside unquoted fields, trailing bytes after closing quotes, unclosed quotes, NUL or bare-CR record endings fail. Cells are never evaluated. Records include the first row; there is no inferred header schema. |
-| JSONL | Each nonempty physical line must be a JSON object. Scalars, arrays, blank records and incomplete JSON fail; field and record limits apply. Nested object contents remain raw JSON, not flattened semantic facts. |
-| EML | Simple unique-header, UTF-8 plaintext message with header/body separator and nonempty body. Folded headers are accepted after a valid field. Only `text/plain`, UTF-8/US-ASCII declarations and absent/7bit/8bit transfer encodings are supported. Multipart, HTML, encoded attachments, base64/quoted-printable bodies and other charsets require an explicit MIME loader and are rejected here. Headers remain raw; encoded words are not decoded. |
+| CSV | 支持逗号分隔字段、双引号转义、带引号的多行字段、一致的列数，以及 LF/CRLF 记录结尾。未加引号字段中的引号、闭合引号后的多余字节、未闭合引号、NUL 或单独 CR 记录结尾都会失败。绝不求值单元格。记录数包含第一行，不会推断表头 schema。 |
+| JSONL | 每个非空物理行必须是一个 JSON 对象。标量、数组、空白记录和不完整 JSON 都会失败，并受字段数与记录数限制。嵌套对象内容保留为原始 JSON，不会被展平为语义事实。 |
+| EML | 仅支持简单、header 不重复、带 header/body 分隔符及非空正文的 UTF-8 纯文本邮件。有效字段之后允许折行 header。仅支持 `text/plain`、UTF-8/US-ASCII 字符集声明，以及缺省/7bit/8bit 传输编码。multipart、HTML、编码附件、base64/quoted-printable 正文及其他字符集需要显式 MIME loader，在此处会被拒绝。header 保持原样，不解码 encoded words。 |
 
 ```rust,no_run
 use taskloom::runtime::rag::{CsvLoader, DocumentLoader, FileCorpusStore, WindowChunker, ingest};
@@ -41,42 +33,19 @@ let snapshot = ingest(&store, document, &WindowChunker::default(), Some(0)).awai
 # Ok(()) }
 ```
 
-The host remains responsible for allowed source paths and OS permissions. A
-loader failure returns before `ingest`, so an existing valid corpus is not
-replaced by malformed input. Large collections, SQL/object-store access, OCR and arbitrary MIME parsing are
-outside these bounded text loaders. An optional DOCX profile is described below.
+宿主仍负责允许访问的来源路径和操作系统权限。loader 失败会在 `ingest` 之前返回，因此格式错误的输入不会替换已有的有效语料。大型集合、SQL/对象存储访问、OCR 和任意 MIME 解析不属于这些有界文本加载器的范围。可选 DOCX 格式约束见下文。
 
-## Reranking composition
+<a id="reranking-composition"></a>
 
-`Reranker` is an explicitly injected host component. It receives the validated
-snapshot, query and eligible candidate ranking, and may reorder or omit those
-IDs. `RerankingRetriever::new(inner, reranker, candidates, max_candidate_bytes)`
-implements the existing `Retriever` trait, so it works with normal `search` and
-`RagTool` without changing citation or permission APIs.
+## 组合重排
 
-The wrapper validates the entire snapshot first, then asks the backend for at
-most20 results and validates **every** returned ID/score before selecting its
-first configured candidates. Duplicate/unknown IDs, negative/nonfinite scores,
-oversized backend rankings and corrupt chunks fail even when a bad item would
-fall below the final top-k. Candidate count is1..20 (matching the existing query
-limit) and must cover the requested top-k. Selected chunk/metadata serialization
-is bounded by `max_candidate_bytes` (128 bytes–16MiB) before reranker execution.
-An empty backend result makes no reranker call.
+`Reranker` 是宿主显式注入的组件。它接收经过验证的快照、查询和符合条件的候选排名，可以对这些 ID 重新排序或省略其中部分。`RerankingRetriever::new(inner, reranker, candidates, max_candidate_bytes)` 实现现有的 `Retriever` trait，因此可与标准 `search` 和 `RagTool` 一起使用，无需改变引用或权限 API。
 
-After reranking, results must be a unique subset of the actual candidate IDs,
-with finite nonnegative scores and bounded count. The wrapper sorts by descending
-score, breaking ties by source-bound chunk ID, then applies requested top-k.
-A reranker cannot resurrect a document excluded by an upstream exact-identifier,
-authority or other host filter. It cannot replace source bodies or citation
-identities. Place required host filters in the backend chain, and retain the
-normal `search` result byte limit.
+包装器先验证整个快照，再向后端请求最多 20 个结果，并在选取配置数量的前几个候选之前，验证返回的**每一个** ID/score。重复或未知 ID、负数或非有限 score、过大的后端排名列表，以及损坏的 chunk 都会失败，即使有问题的项不会进入最终 top-k。候选数量必须为 1..20（与现有查询上限相同），并覆盖所请求的 top-k。选中 chunk/metadata 的序列化大小会在重排器执行前受 `max_candidate_bytes` 限制（128 bytes–16 MiB）。后端结果为空时，不会调用重排器。
 
-`LexicalReranker` is a reproducible local baseline. It uses the existing
-`LexicalConfig`: query aliases expand once, stop words are removed, and enabled
-body/title/allowed metadata fields receive host-selected weights. Each field's
-score is the fraction of distinct query terms present, times that field weight.
-Zero-overlap candidates are omitted. This is lexical overlap, **not** a semantic
-cross-encoder, relevance proof or improvement claim over the existing profiles.
+重排后的结果必须是实际候选 ID 的不重复子集，score 必须为有限的非负数，且数量有界。包装器按 score 降序排列；同分时按绑定来源的 chunk ID 排序，再应用请求的 top-k。重排器不能恢复被上游精确标识符、权限或其他宿主过滤器排除的文档，也不能替换来源正文或引用身份。必需的宿主过滤器应放在后端链中，并继续保留标准 `search` 的结果字节限制。
+
+`LexicalReranker` 是可复现的本地基线。它使用现有 `LexicalConfig`：查询别名只扩展一次，去除停用词，并为启用的正文/标题/允许的 metadata 字段使用宿主选择的权重。每个字段的得分为其中出现的不同查询词所占比例，再乘以该字段权重。不含任何重叠词的候选会被省略。这是词法重叠，**不是**语义 cross-encoder、相关性证明，也不构成优于现有检索配置的改进声明。
 
 ```rust,no_run
 use std::sync::Arc;
@@ -89,75 +58,29 @@ let retrieval = RerankingRetriever::new(
 # Ok(()) }
 ```
 
-Backend identity, reranker identity and both limits bind the composed identity.
-Custom implementations that do not supply a stable nonsecret identity propagate
-`None`; the wrapper does not invent model/index/account identity. Hosts must
-bind custom service/model versions, tenant/account and policies explicitly.
+后端身份、重排器身份和两个限制共同绑定组合身份。自定义实现若不提供稳定且非秘密的身份，就会传递 `None`；包装器不会编造模型、索引或账户身份。宿主必须显式绑定自定义服务/模型版本、租户/账户和策略。
 
-No HTTP cross-encoder client, credential lookup or paid request is implicit.
-The separate opt-in [HTTP reranking adapter](reranking-provider.md) provides its
-own durable local spending ledger and exact input-only service profile; it does
-not borrow generation/embedding budgets. A custom reranker is trusted host code
-with the same responsibilities: durably reserve separately priced spending
-**before** dispatch, retain unknown outcomes, bound requests/deadlines and obey
-declared endpoint/model/authority policy. The candidate limit describes this
-wrapper's inputs; it is not a sandbox for arbitrary custom host code receiving
-the full trusted snapshot.
+不会隐式创建 HTTP cross-encoder 客户端、查询凭证或发起付费请求。单独可选的 [HTTP 重排适配器（英文）](reranking-provider.md)提供自己的本地持久化费用 ledger，以及只允许精确输入的服务约束；它不借用生成/embedding 预算。自定义重排器属于可信宿主代码，也承担同样的责任：在派发**之前**持久化预留单独定价的支出，保留未知结果，为请求/期限设置边界，并遵守声明的端点、模型和权限策略。候选上限描述的是此包装器的输入；它不是对可访问整个可信快照的任意宿主自定义代码的 sandbox。
 
-## Verification
+<a id="verification"></a>
 
-`cargo test --locked --features runtime --test agent_loaders --test agent_rerank`
-executes actual file-load→corpus-ingest→search→exact-citation flows, including
-multibyte source offsets; malformed formats/bounds refusing corpus replacement;
-reordering a weaker backend result; all-result corruption validation; reranker
-candidate injection; upstream identifier exclusion; query alias/stop-word/field
-configuration and composed identity changes. These tests establish behavior and
-source integrity, not cross-domain retrieval-quality superiority.
+## 验证
 
+`cargo test --locked --features runtime --test agent_loaders --test agent_rerank` 执行真实的文件加载→语料导入→搜索→精确引用流程，包括多字节来源偏移量；格式/边界错误时拒绝替换语料；将后端较弱的结果重新排序；对所有返回结果验证损坏；重排器注入候选；上游标识符排除；查询别名/停用词/字段配置；以及组合身份变化。这些测试验证行为和来源完整性，不证明跨领域检索质量更优。
 
-## Optional DOCX WordprocessingML extraction
+<a id="optional-docx-wordprocessingml-extraction"></a>
 
-Enable the separate `office` feature for `DocxLoader` and `DocxLimits`. It uses
-pinned ZIP/XML libraries in process; it never starts Microsoft Office, a shell,
-a macro engine or a network fetcher. Default/minimal library users gain no Office
-dependencies. This package supports **DOCX main-body text only**. It does not
-claim XLSX/PPTX, OCR, arbitrary MIME, tracked-change fidelity, page layout,
-headers/footers/footnotes, image interpretation or full Office document parity.
+## 可选 DOCX WordprocessingML 提取
 
-The host selects an explicit local file. `DocxLimits` bounds compressed source
-bytes (default8MiB), entry count(default256), per-entry uncompressed bytes
-(default8MiB), total declared/actual uncompressed bytes(default32MiB), and XML
-depth(default128). Every entry is read to EOF through a per-entry bound so CRC
-errors in an unused part also fail. Stored/Deflate are the supported compression
-methods. Unsafe/absolute/traversing/backslash/drive paths, duplicate case-folded
-names, symlinks/devices, encrypted entries, known VBA macro, ActiveX and embedded
-OLE parts are refused. The main content type must be the non-macro DOCX type.
-ZIP parts are never extracted as filesystem files or executed.
+启用独立的 `office` feature 后可使用 `DocxLoader` 和 `DocxLimits`。它在进程内使用固定版本的 ZIP/XML 库，绝不启动 Microsoft Office、shell、宏引擎或网络获取器。默认/最小库用户不会引入 Office 依赖。本包仅支持 **DOCX 主体文本**，不声称支持 XLSX/PPTX、OCR、任意 MIME、修订痕迹保真、页面布局、页眉/页脚/脚注、图像理解或完整 Office 文档能力对齐。
 
-All XML/relationship parts are validated as UTF-8 with matching bounded nesting.
-DTD/entity declarations, unknown entities, malformed XML, excessive attributes
-or element names and unsupported encodings fail. Built-in XML escapes and
-numeric character references decode into the extracted snapshot. External
-relationship targets, processing instructions and text URLs remain data: the
-loader never follows them. The initial WordprocessingML profile uses the
-standard `w:` prefix and its exact transitional namespace; strict/alternate-prefix
-variants are explicitly unsupported. Namespace rebinding inside main text fails.
+宿主选择明确的本地文件。`DocxLimits` 限制压缩来源大小（默认 8 MiB）、条目数量（默认 256）、单条目解压后大小（默认 8 MiB）、总声明/实际解压大小（默认 32 MiB）和 XML 深度（默认 128）。每个条目都会在自身大小限制内读取到 EOF，因此未使用部分的 CRC 错误也会失败。支持的压缩方法为 Stored/Deflate。不安全、绝对、路径穿越、反斜杠或盘符路径，大小写折叠后重复的名称，符号链接/设备、加密条目、已知 VBA 宏、ActiveX 和嵌入 OLE 部分都会被拒绝。主内容类型必须是非宏 DOCX 类型。ZIP 部件不会被提取为文件系统文件，也不会执行。
 
-`w:t` text is extracted from the main body. Paragraphs/breaks add newlines, tabs
-and table-cell boundaries add tabs, and table rows add newlines. XML tags,
-styles and instruction-text fields are not quoted as visible document prose.
-This is a deterministic extraction policy, not a faithful rendering of pages or
-a semantic truth check.
+所有 XML/relationship 部件都必须是 UTF-8，并通过匹配且有界的嵌套验证。DTD/entity 声明、未知 entity、格式错误的 XML、过多属性或元素名称，以及不支持的编码都会失败。内置 XML 转义和数字字符引用会被解码到提取快照中。外部 relationship 目标、processing instruction 和文本 URL 仍然只是数据，加载器绝不跟随它们。初始 WordprocessingML 格式约束使用标准 `w:` 前缀及其精确的 transitional namespace，明确不支持 strict/其他前缀变体。主文本内部的 namespace 重新绑定会失败。
 
-The resulting `Document.text` is an **extracted UTF-8 snapshot**. Its metadata
-records archive SHA-256, extracted-text SHA-256, format/policy and configured
-limits. `Document.source` includes an explicit extraction-version/archive/text
-fingerprint fragment. Changing non-text archive content changes source/chunk
-identity even if the extracted paragraph string is unchanged. Ordinary chunk
-byte offsets and exact citations refer to the extracted text snapshot, never
-to ZIP bytes or the original XML markup. Reproduce and inspect that snapshot
-when auditing a citation; do not claim an extracted quote is a byte range in
-the compressed Office file.
+从主体提取 `w:t` 文本。段落/换行符加入换行，制表符和表格单元格边界加入 tab，表格行加入换行。XML tag、样式和 instruction-text 字段不会被当作文档可见正文引用。这是一套确定性的提取策略，不是页面保真渲染，也不是语义真实性检查。
+
+得到的 `Document.text` 是**提取出的 UTF-8 快照**。其 metadata 记录压缩包 SHA-256、提取文本 SHA-256、格式/策略和已配置限制。`Document.source` 包含明确的提取版本/压缩包/文本指纹片段。即使提取出的段落字符串相同，修改非文本压缩包内容仍会改变来源/chunk 身份。标准 chunk 字节偏移和精确引用指向提取出的文本快照，而不是 ZIP 字节或原始 XML 标记。审计引用时，应复现并检查该快照；不要声称提取引文是压缩 Office 文件中的某段字节范围。
 
 ```rust,no_run
 # #[cfg(feature="office")]
@@ -170,11 +93,4 @@ let document = DocxLoader::default()
 # Ok(()) }
 ```
 
-`cargo test --locked --features office --test agent_docx` exercises actual ZIP
-fixtures: Unicode, entities, paragraphs, tables, exact extracted citations,
-changed archive provenance, path/symlink/macros, XML DTD/unknown entities/depth,
-unused-part corruption, decompression/count/CRC limits and unchanged corpus
-after rejected loading. These are real parser/file/corpus controls, not an Office
-application interoperability certification. Source paths and file permissions
-remain host policy. Parsing runs in the existing blocking worker and is bounded
-by input/structure sizes; it is not an adversarial process-isolation boundary.
+`cargo test --locked --features office --test agent_docx` 使用真实 ZIP fixture，覆盖 Unicode、entity、段落、表格、精确的提取文本引用、压缩包来源变化、路径/符号链接/宏、XML DTD/未知 entity/深度、未使用部分损坏，以及解压大小/数量/CRC 限制，并核对加载被拒绝后语料保持不变。这些是真实的解析器/文件/语料控制，不是 Office 应用互操作认证。来源路径和文件权限仍属于宿主策略。解析在现有 blocking worker 中运行，并受输入/结构大小约束；它不是面向恶意输入的进程隔离边界。

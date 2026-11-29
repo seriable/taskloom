@@ -1,8 +1,10 @@
-# Checkpoints, approval and recovery
+**中文 | [English](durable-runs.en.md)**
 
-Enable `runtime`. `DurableAgent` adds persistent execution to an `AgentLoop`
-without changing the single-task API. `FileRunStore` is a local filesystem
-backend; `RunStore`/`RunLease` are extension points for other stores.
+<a id="checkpoints-approval-and-recovery"></a>
+
+# 检查点、审批与恢复
+
+启用 `runtime` feature 后，`DurableAgent` 可以为 `AgentLoop` 增加持久化执行，同时不改变单任务 API。`FileRunStore` 是本地文件系统后端；`RunStore` 和 `RunLease` 是接入其他存储的扩展接口。
 
 ```rust,no_run
 use taskloom::runtime::{AgentLoop, DurableAgent, FileRunStore, Message};
@@ -16,156 +18,67 @@ println!("{:?}", state.status);
 # Ok(()) }
 ```
 
-`create` only saves a runnable job. `start` saves and executes it. `resume`
-continues paused/abandoned work; it returns an already finished, waiting for
-approval or waiting for reconciliation state without dispatching more work.
-`RunStatus` is authoritative for the current lifecycle; `RunReport` contains
-the last stop reason, cumulative usage/counters and the conversation/events.
+`create` 只保存一个可执行作业；`start` 会保存并执行作业。`resume` 继续已暂停或原控制器已退出的工作；如果状态已经结束、正在等待审批或正在等待核对，它会直接返回该状态，不再派发工作。当前生命周期以 `RunStatus` 为准；`RunReport` 则保存最近一次停止原因、累计用量与计数，以及对话和事件。
 
-## Checkpoint contract
+<a id="checkpoint-contract"></a>
 
-`RunState` contains a format version, monotonic revision, frozen configuration,
-execution cursor, model/tool counters, budget snapshot, full conversation,
-events, tool attempts, approvals and operator recovery records. Definitions,
-schemas, permissions, model settings and limits must match on resume. Bump a
-tool's advertised definition when its implementation contract changes; the
-library cannot detect a code change behind identical metadata.
-After such a bump, `resume`, approval and `RetrySafe` are rejected for older
-runs, because they lead to dispatch under the frozen contract. Operations that
-only terminate or record remain available: `cancel`, an approval rejection,
-and the `RecordResult`/`Abort` reconciliations. Use them to finish paused,
-approval-waiting or recovery runs (and their session turns) after an upgrade.
-Format 2 also binds the exact initial-message boundary and persists context
-projections. Development format-1 jobs require the earlier checkout; they are
-not silently migrated or reset. See [sessions and context](sessions-and-context.md).
-Provider credentials/endpoints, model profiles and prices belong to the host
-application. Keep their intended contract and currency unit consistent when
-reconstructing a run; they are not authenticated by `RunConfig`.
+## 检查点契约
 
-The file backend uses hashed run ids, a per-run OS lock, flushed temporary
-files, atomic replacement and monotonic revision checks; saving a checkpoint
-older than the stored revision fails with `Conflict` rather than reporting
-success. The lock is held
-throughout an invocation, including background file writes after an async
-future is dropped. Other workers receive `Conflict`; they cannot execute the
-same run concurrently. Persistent lock files are never unlinked. `inspect`
-does an atomic read of the last committed checkpoint without acquiring the
-execution lock, so status can be viewed while a worker is active.
-The final lease owner explicitly unlocks the file, including when another
-process briefly inherited a duplicate descriptor; active background writes
-keep ownership until they finish.
+`RunState` 包含格式版本、单调递增的 revision、冻结配置、执行游标、模型与工具计数、预算快照、完整对话、事件、工具尝试、审批和操作员恢复记录。恢复时，工具定义、Schema、权限、模型设置和上限必须一致。工具实现契约发生变化时，应更新工具对外声明的定义版本；如果元数据完全相同，库无法发现背后的代码已经改变。
 
-Checkpoints are saved before model calls, before tool dispatch and after each
-result. If persistence fails, no subsequent operation is dispatched. A result
-that exists only in memory is not treated as durably complete. Malformed,
-inconsistent or future-version checkpoints are rejected rather than reset.
-The default maximum file size is 64 MiB, configurable on `FileRunStore`.
-Before dispatch, a run reserves its declared maximum reply size plus duplicate
-tool state, context and terminal metadata. It stops with `StorageLimit` if that
-allowance cannot fit. The allowance always includes room for an operator's
-terminal record (about 21 KiB: actor and note stored twice, escaped), so a run
-that was admitted can still be cancelled, aborted or reconciled under the cap. Native model replies are capped by
-`RunLimits::max_model_result_bytes` (64 KiB by default); tool outputs use
-`max_tool_result_bytes`. A reply that violates its declared byte ceiling is
-not retained: the saved run is terminal, observed charges remain, and resume
-cannot replay the call. See [session storage admission](sessions-and-context.md#session-size-limit)
-for parent commit reservations and small-store configuration.
+定义更新后，旧运行的 `resume`、审批批准和 `RetrySafe` 会被拒绝，因为这些操作可能在冻结契约下继续派发。只终止或记录状态的操作仍然可用：`cancel`、拒绝审批，以及 `RecordResult` 和 `Abort` 核对。升级后，可以用它们结束已暂停、待审批或待恢复的运行，以及关联的会话轮次。格式2还绑定精确的初始消息边界，并持久化上下文投影。开发阶段格式1的作业需要使用较早的 checkout，不会被静默迁移或重置。详见[会话与上下文（英文）](sessions-and-context.md)。供应商凭据、端点、模型配置和价格由宿主应用管理。重新构造运行时，必须保持这些预期契约及币种单位一致；`RunConfig` 不会认证它们。
 
-This provides process-crash recovery on a local filesystem, not a distributed
-lease or an atomic transaction with an external service. Power-loss durability
-depends on filesystem/OS guarantees; Unix directory metadata is flushed after
-replacement. Store directories contain sensitive conversation/tool data and
-must be trusted and access controlled by the host application.
+文件后端使用运行 ID 的哈希、每个运行独立的 OS 锁、已刷盘的临时文件、原子替换和单调 revision 检查。如果保存的检查点比存储中的 revision 更旧，操作会返回 `Conflict`，不会谎报成功。一次控制器调用期间始终持有该锁，即使异步 future 已被丢弃，只要后台文件写入仍在进行，也不会提前放弃所有权。其他 worker 会收到 `Conflict`，不能并发执行同一个运行。持久锁文件绝不会被删除。`inspect` 不获取执行锁，而是原子读取最近一次已提交检查点，因此 worker 正在执行时也能查看状态。最后一个 lease owner 会显式解锁文件，即使另一个进程曾短暂继承重复的文件描述符，也会如此；尚未完成的后台写入会一直保有所有权，直到写入结束。
 
-## Graceful pause and cancellation
+检查点会在调用模型前、派发工具前，以及每次收到结果后保存。持久化失败后，不会再派发后续操作。只存在于内存中的结果不算持久完成。格式错误、内部不一致或未来版本的检查点都会被拒绝，不会被重置。默认文件大小上限为64 MiB，可在 `FileRunStore` 中配置。派发前，运行会为声明的最大答复大小、重复保存的工具状态、上下文和终止元数据预留空间；如果容纳不了这部分空间，会以 `StorageLimit` 停止。预留始终包含操作员终止记录所需的空间，约21 KiB：actor 与 note 会存储两次，并计算转义后的大小。因此，已经准入的运行仍可在上限内取消、终止或核对。原生模型答复受 `RunLimits::max_model_result_bytes` 限制，默认64 KiB；工具输出使用 `max_tool_result_bytes`。超过声明字节上限的答复不会被保留：保存的运行会进入终止状态，已观察到的费用仍保留，`resume` 不能重放该调用。父对象的提交预留及小容量存储配置，见[会话存储准入（英文）](sessions-and-context.md#session-size-limit)。
 
-`DurableAgent::with_pause(&CancelToken)` requests a pause at the next completed
-operation/checkpoint, before the following dispatch. It lets the active model
-or tool finish. Resume using a fresh controller/pause token.
+这些机制提供本地文件系统上的进程崩溃恢复，不是分布式 lease，也不是与外部服务共同参与的原子事务。断电持久性取决于文件系统与操作系统保证；Unix 上会在替换后刷盘目录元数据。存储目录包含敏感的对话与工具数据，宿主应用必须信任该目录，并对其实施访问控制。
 
-The agent's explicit or ambient cancellation token still interrupts active
-work. Cancellation and exhausted limits are terminal; `resume` does not
-silently reactivate them. In-flight tools remain marked uncertain for audit.
-Recording a known result afterward does not reactivate a cancelled run.
-`DurableAgent::cancel` records the operator's actor and note for an unowned
-run. To attribute a cancellation of a live worker the same way, give it a
-`CancelReason` with `with_cancel_reason`, call `record(actor, note)`, then
-fire the cancellation token; the terminal checkpoint's detail reads
-`cancelled by <actor>: <note>`. The application server does this for runs,
-session turns and workflow children.
+<a id="graceful-pause-and-cancellation"></a>
 
-Step/tool limits and model spending accumulate across invocations. The elapsed
-limit counts cumulative active execution, rounded up to milliseconds; known
-pause/approval downtime is excluded. When a process dies during an operation,
-the interval since its persisted wall-clock start is charged conservatively,
-including unknown downtime. A backwards wall clock at recovery is rejected.
+## 平滑暂停与取消
 
-## Approval of exact input
+`DurableAgent::with_pause(&CancelToken)` 请求在当前操作及检查点完成后、下一次派发前暂停。已经执行中的模型或工具可以完成。恢复时应使用新的控制器和暂停 token。
 
-Persistent runs require approval for idempotent/non-idempotent effects by
-default. `ApprovalPolicy` can additionally require reads/named tools, or let
-the host explicitly preauthorize a different policy at creation. The tool
-must still pass its ordinary allowlist, scope and schema checks.
+Agent 显式传入或环境中生效的取消 token，仍然会中断正在进行的工作。取消和额度耗尽都是终止状态，`resume` 不会静默重新激活它们。执行中的工具会保留不确定标记，供后续审计；之后记录已知结果也不会重新激活已取消的运行。对于没有其他 owner 持有的运行，`DurableAgent::cancel` 会记录操作员的 actor 和 note。如果希望对活跃 worker 的取消同样记录操作者，应通过 `with_cancel_reason` 给它提供 `CancelReason`，先调用 `record(actor, note)`，再触发取消 token。终止检查点的详情会显示 `cancelled by <actor>: <note>`。应用服务器对运行、会话轮次和工作流子运行都采用这种方式。
 
-`state.pending_approval()` exposes a request containing the run id, complete
-tool call, frozen definition, attempt number and a SHA-256 ticket over those
-values. `decide(run_id, ticket, ApprovalDecision)` saves an approval or rejection
-with actor/note/time. It does not execute anything. An approved job becomes
-paused and needs an explicit `resume`. A rejection is terminal. Another attempt
-requires a new ticket; earlier approvals stay in the audit history.
+步骤数、工具次数与模型费用会跨多次控制器调用累计。时间上限计算累计的活跃执行时间，并向上取整到毫秒；已知的暂停或等待审批时间不计入。如果进程在某次操作中死亡，恢复时会保守地计入从已持久化墙上时钟起始时间到现在的整个间隔，包括无法确定的停机时间。恢复时发现墙上时钟倒退会拒绝继续。
 
-The application must authenticate actors before accepting decisions. Ticket
-hashes bind the decision to input; they are not authentication signatures and
-do not protect against someone who can rewrite the entire trusted store.
+<a id="approval-of-exact-input"></a>
 
-## Interrupted tools and model attempts
+## 精确输入审批
 
-A tool that was in flight when a worker stopped becomes `Uncertain`; the run
-stops as `NeedsRecovery`. No tool is automatically retried, including reads.
-Failed/timed-out/unusable results from a tool with effects also require
-reconciliation. Use `reconcile` with a matching call id and an operator record:
+持久化运行默认要求审批幂等和非幂等效果。`ApprovalPolicy` 还可以要求审批读取操作或指定名称的工具，也可以由宿主在创建运行时显式预先授权另一种策略。无论审批策略如何，工具仍须通过普通的名称白名单、作用域和 Schema 检查。
 
-- `RecordResult`: after inspecting the external system, supply the known
-  result. It completes that exact call without invoking the tool again.
-- `RetrySafe`: only read-only/idempotent tools are eligible. The same run/call
-  ids are reused for tool-side deduplication. It requires fresh approval where
-  the policy demands it and consumes another tool attempt. If the run
-  finishes before the retry is dispatched (for example, the fresh approval
-  is rejected, a limit is reached or the run is cancelled), the call stays
-  pending and a session turn can still be closed: the earlier attempt was
-  already reconciled, and the host result records that its outcome is unknown.
-- `Abort`: terminate the run without continuing the uncertain operation. The
-  call is resolved with an explicit error result recording the actor, note
-  and an unknown external outcome, so the run can be closed and the abort
-  cannot be repeated.
+`state.pending_approval()` 返回待审批请求，其中包含运行 ID、完整工具调用、冻结定义、尝试序号，以及根据这些值计算的 SHA-256 ticket。`decide(run_id, ticket, ApprovalDecision)` 会保存批准或拒绝决定，以及 actor、note 和时间；它不会执行工具。获批作业会进入暂停状态，必须显式 `resume` 才能继续。拒绝决定会终止运行。另一次尝试需要新的 ticket，先前审批会保留在审计历史中。
 
-Non-idempotent operations cannot use `RetrySafe`. The library cannot determine
-whether an email was sent, a remote write committed or spawned work is still
-running. Verify the external effect before recording a result; dropping a
-future cannot roll it back. Tool implementations must uphold their declared
-effect/idempotency contract.
+应用必须先认证操作者，再接受审批决定。ticket 哈希只把决定绑定到精确输入，不是身份认证签名，也不能抵御能够重写整个可信存储的人。
 
-An abandoned model call can be retried as a new bounded model step. Its
-reservation is persisted **before** dispatch in a separate versioned journal
-bound to the run id. Recovery selects the newer journal/checkpoint generation
-and charges unobserved in-flight reservations conservatively. A crash cannot
-reset earlier cost or step counts. Missing reported usage remains unknown;
-the ledger does not invent tokens for interrupted attempts.
+<a id="interrupted-tools-and-model-attempts"></a>
 
-Custom `Model` implementations must await `budget.reserve_before_dispatch`
-for every paid attempt. Synchronous `reserve` is rejected with persistent
-journaling. The built-in `GatewayTransport` follows this contract for retries
-and fallback models. A journal failure prevents the provider request.
+## 中断的工具与模型尝试
 
-## Reproducible offline example
+worker 停止时仍在执行的工具会变成 `Uncertain`，运行以 `NeedsRecovery` 停止。任何工具都不会自动重试，包括只读工具。带效果的工具如果失败、超时或返回不可用结果，也必须核对。使用匹配调用 ID 的 `reconcile`，并提供操作员记录：
+
+- `RecordResult`：检查外部系统后，提供已知结果。它会完成确切的原调用，不再执行工具。
+- `RetrySafe`：只允许用于只读或幂等工具。重试复用原运行 ID 和调用 ID，供工具侧去重。如果策略要求审批，就必须重新审批，并消耗另一次工具尝试。如果重试尚未派发，运行就已结束，例如新审批被拒绝、触及上限或运行被取消，该调用会保持 pending，但会话轮次仍可以关闭：先前尝试已经完成核对，宿主结果会记录其外部结果仍然未知。
+- `Abort`：终止运行，不继续执行不确定操作。该调用会以显式错误结果完成，其中记录 actor、note 及外部结果未知这一事实，使运行能够关闭，也不能重复执行该次 abort。
+
+非幂等操作不能使用 `RetrySafe`。库无法判断邮件是否已经发送、远程写入是否已经提交，或派生工作是否仍在运行。记录结果前必须检查外部效果；丢弃 future 无法回滚它。工具实现必须遵守自身声明的效果和幂等性契约。
+
+原控制器退出时尚未完成的模型调用，可以作为新的、有界模型步骤重新尝试。其费用预留会在**派发之前**写入绑定运行 ID 的独立版本化 journal。恢复时会选用 journal 与检查点中较新的 generation，并对未观察到结果的执行中预留保守计费。崩溃不能清零先前费用或步骤计数。未报告的用量继续保持未知；账本不会为中断的尝试虚构 token 数。
+
+自定义 `Model` 的每一次付费尝试都必须等待 `budget.reserve_before_dispatch` 完成。启用持久 journal 时会拒绝同步 `reserve`。内置 `GatewayTransport` 会让重试与 fallback 模型遵守同样的契约。journal 写入失败会阻止供应商请求。
+
+<a id="reproducible-offline-example"></a>
+
+## 可复现的离线示例
 
 ```text
 cargo run --locked --features runtime --example agent_resume
 ```
 
-The default demo creates a temporary workspace, waits for exact write approval,
-reconstructs the controller, and creates a note once. It uses a deterministic
-offline model. For separate process invocations, choose a new workspace:
+默认演示会创建临时工作区，等待对精确写入的审批，重新构造控制器，并只创建一次笔记。模型是确定性的离线模型。如果希望通过多个独立进程调用，应选择新的工作区：
 
 ```text
 cargo run --locked --features runtime --example agent_resume -- start ./demo-state
@@ -174,11 +87,6 @@ cargo run --locked --features runtime --example agent_resume -- approve ./demo-s
 cargo run --locked --features runtime --example agent_resume -- resume ./demo-state
 ```
 
-Review the printed request before running `approve`. The `save_note` tool uses
-`create_new` and never overwrites a preexisting note. The example deliberately
-does not auto-reconcile an interrupted non-idempotent write.
+执行 `approve` 前，应审阅输出的请求。`save_note` 工具使用 `create_new`，绝不覆盖已经存在的笔记。示例有意不自动核对被中断的非幂等写入。
 
-`tests/agent_durable.rs` also terminates actual child processes after an
-external write/budget reservation, then verifies recovery, preserved costs,
-fresh approvals, no duplicated effects, failed writes, exclusion and atomic
-inspection. It uses no provider credentials.
+`tests/agent_durable.rs` 还会在外部写入或预算预留之后，终止真实子进程，然后验证恢复、费用保留、新审批、不重复效果、写入失败、互斥及原子状态读取。这些测试不使用供应商凭据。

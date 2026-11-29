@@ -1,27 +1,22 @@
-# Durable workflows and PEER collaboration
+**中文 | [English](workflows.en.md)**
 
-Requires the `runtime` feature from the `v0.2.0-alpha.1` preview and Rust 1.86+. Run the complete
-offline example with:
+<a id="durable-workflows-and-peer-collaboration"></a>
+
+# 持久化工作流与 PEER 协作
+
+需要 `v0.2.0-alpha.1` 预览版中的 `runtime` feature，以及 Rust 1.86 或更新版本。可运行完整离线示例：
 
 ```sh
 cargo run --locked --features runtime --example agent_peer
 ```
 
-It runs four native durable model roles, plans two tasks, waits for explicit
-approval of two real file writes, resumes, rejects the first draft and approves
-the rewrite. It asserts two file effects, one planner call, two writer calls,
-two reviewer calls, and no further dispatch on completed reentry. The model is
-deterministic and local; this verifies orchestration, not model quality.
+示例运行四个原生持久化模型角色，规划两个任务，等待对两次真实文件写入的显式审批，恢复执行，拒绝第一版草稿，再批准改写稿。它会断言：文件效果共两次、planner 调用一次、writer 调用两次、reviewer 调用两次，已完成工作流再次进入时不再派发。模型是确定性的本地模型；这验证的是编排控制，不是模型质量。
 
-## DAGs and exact handoffs
+<a id="dags-and-exact-handoffs"></a>
 
-`runtime::workflow` exposes `WorkflowDefinition`, `WorkflowNode`,
-`WorkflowTasks`, `WorkflowRunner` and `FileWorkflowStore`. A node names a
-registered `WorkflowTask`. Dependencies establish sequential ordering;
-independent ready nodes run concurrently up to `max_parallel`. `Condition`
-supports existence, equality, conjunction and negation over declared
-dependencies. Missing handlers, cycles, undeclared condition/selector inputs
-and duplicate identifiers fail before dispatch.
+## DAG 与精确交接
+
+`runtime::workflow` 提供 `WorkflowDefinition`、`WorkflowNode`、`WorkflowTasks`、`WorkflowRunner` 和 `FileWorkflowStore`。每个节点引用一个已注册的 `WorkflowTask`。依赖关系确定顺序；彼此独立、已经就绪的节点可以并发执行，但不超过 `max_parallel`。`Condition` 支持对已声明依赖进行存在性、相等、逻辑与和逻辑非判断。缺少处理器、存在环、条件或选择器使用未声明的输入，以及重复标识符，都会在派发前失败。
 
 ```rust,no_run
 use taskloom::runtime::workflow::*;
@@ -42,131 +37,57 @@ let graph = WorkflowDefinition::new([
 ]);
 ```
 
-`NodeContext` contains the workflow/node IDs, a stable child run ID, original
-workflow input, node parameters and dependency outputs. Selectors use JSON
-Pointers. Without selectors, all declared dependencies are passed by name;
-with selectors, only the selected aliases are passed. Skipped dependencies
-skip successors unless `allow_skipped()` is explicit. A present JSON `null`
-is a valid output and survives storage. Exact handoffs are checkpointed and
-validated on load, rather than reconstructed from partial model text.
+`NodeContext` 包含工作流 ID、节点 ID、稳定的子运行 ID、原始工作流输入、节点参数和依赖输出。选择器使用 JSON Pointer。未配置选择器时，会按名称传入全部已声明依赖；配置选择器后，只传入选中的别名。依赖被跳过时，其后继也会跳过，除非显式设置 `allow_skipped()`。实际存在的 JSON `null` 是有效输出，存储后仍会保留。精确交接内容会写入检查点，并在加载时校验，不会从不完整的模型文本中重新拼装。
 
-`AgentWorkflowTask` delegates to `DurableAgent::start_or_resume` with that
-stable child ID. Its output can be text or locally schema-validated JSON.
-Approval policy, role system prompt, model/run configuration and output
-schema are frozen. Changed registration/configuration/limits reject resume.
-Custom handlers must version their implementation contract explicitly;
-configuration fingerprints cannot detect changed Rust code.
+`AgentWorkflowTask` 使用稳定的子 ID，委托给 `DurableAgent::start_or_resume` 执行。输出可以是文本，也可以是经过本地 Schema 校验的 JSON。审批策略、角色 system prompt、模型与运行配置，以及输出 Schema 都会冻结。注册内容、配置或上限发生变化后，恢复会被拒绝。自定义处理器必须显式维护实现契约的版本；配置指纹无法发现 Rust 代码已经改变。
 
-## Recovery and effects
+<a id="recovery-and-effects"></a>
 
-The workflow saves an intent and spending allocation before polling a handler.
-Completed nodes are never invoked again. Each handler declares one contract:
+## 恢复与外部效果
 
-| Recovery | Implementer obligation | After process interruption |
-|---|---|---|
-| `Pure` | No effects, paid I/O or usage; zero cost ceiling | Safe recomputation |
-| `DurableChild` | Reenter the exact stable child ID/input; child owns effects and spending journal | Reenter child and observe its state |
-| `Manual` | Any other effectful implementation | Mark uncertain; operator must record observed output or abort |
+工作流会在开始轮询处理器之前，保存执行意图和费用分配。已经完成的节点绝不再次调用。每个处理器必须声明一种恢复契约：
 
-These are host implementation contracts, not a sandbox. Effects must occur
-inside the returned future. Cancellation and dropping a future do not undo
-external operations. Tools keep their original read-only/idempotent/
-non-idempotent metadata and exact-input approval rules.
+| 恢复类型 | 实现者义务 | 进程中断后的处理 |
+| --- | --- | --- |
+| `Pure` | 没有副作用、付费 I/O 或用量；费用上限为0 | 可以安全地重新计算 |
+| `DurableChild` | 以确切且稳定的子 ID 和输入重新进入；由子运行管理效果与费用 journal | 重新进入子运行，观察其已有状态 |
+| `Manual` | 其他任何带效果的实现 | 标记为不确定，由操作员记录观察到的输出或终止 |
 
-Use `WorkflowStore::inspect` for atomic read-only status. It does not take
-worker ownership or dispatch work. A file lease excludes concurrent workflow
-controllers across processes. Failed checkpoint writes stop execution. If a
-child completed but the parent's result checkpoint failed, reentry observes
-the completed child without repeating its tools. Real process-death tests
-also terminate after an external write and require child reconciliation.
+这些是宿主实现契约，不是沙箱。效果必须发生在返回的 future 内部。取消和丢弃 future 不会撤销外部操作。工具仍保留原来的只读、幂等或非幂等元数据，以及精确输入审批规则。
 
-For a native agent node waiting on approval, inspect `node.child.run_id`,
-read its `RunState::pending_approval()`, then call the original role's
-`DurableAgent::decide` with that ticket and actor/note. Resume the workflow
-after decisions; merely approving does not dispatch tools. An uncertain tool
-requires `DurableAgent::reconcile` on the child. Reentering the parent then
-continues the existing child. A busy child remains waiting with unobserved
-status; the workflow does not invent a successful outcome or release its
-budget allocation.
+使用 `WorkflowStore::inspect` 可以原子地只读查看状态，不会取得 worker 所有权，也不会派发工作。文件 lease 可在不同进程间排除并发工作流控制器。检查点写入失败会停止执行。如果子运行已经完成，但父工作流保存结果检查点失败，重新进入时会观察到子运行已完成，不会重复其工具。真实进程死亡测试还会在外部写入后终止进程，并要求对子运行进行核对。
 
-Manual uncertain nodes use `WorkflowRunner::reconcile` with `RecordOutput`
-(observed result/cost/usage) or `Abort`. `RetryPure` is restricted to pure
-nodes in nonterminal workflows. Reconciliation records actor, note and time.
-Every entry point that takes ownership (`resume` and `reconcile`) first
-recovers a workflow whose previous controller died while `Running`: it charges
-the downtime and turns the nodes that controller left running into `Pending`
-(pure/durable) or `Uncertain` (manual), so reconciling one node never hides
-another node's possible effect. A stored state with running nodes under any
-status other than `Running` is rejected as corrupt.
-Durable-child effects cannot be overridden through the parent's manual
-reconciliation API. A native agent node whose child run has finished without a
-usable final answer fails, naming the child run; a finished child cannot
-change, so it is not re-dispatched.
+如果原生 Agent 节点正在等待审批，应先查看 `node.child.run_id`，读取子运行的 `RunState::pending_approval()`，然后使用原角色的 `DurableAgent::decide`，传入该 ticket 以及 actor 和 note。作出决定后，再恢复工作流；仅批准不会派发工具。不确定工具需要在子运行上调用 `DurableAgent::reconcile`。之后重新进入父工作流，会继续使用已有子运行。如果子运行繁忙，工作流会保持等待，其状态记为未观察到；不会虚构成功结果，也不会释放其预算分配。
 
-## Limits, pause and cancellation
+需要人工处理的不确定节点，使用 `WorkflowRunner::reconcile`，选择 `RecordOutput`，记录已观察到的结果、费用和用量，或选择 `Abort`。`RetryPure` 仅适用于非终止工作流中的纯节点。核对会记录 actor、note 和时间。每个需要取得所有权的入口，包括 `resume` 和 `reconcile`，都会先恢复此前控制器在 `Running` 状态死亡的工作流：计入停机时间，并把它留下的运行中节点转为 `Pending`（pure 或 durable）或 `Uncertain`（manual）。这样，核对一个节点不会掩盖另一个节点可能已经产生的效果。如果存储状态含有运行中节点，但工作流状态不是 `Running`，会按数据损坏拒绝加载。
 
-`WorkflowLimits` bounds nodes, parallelism, total dispatches (including child
-resume probes), active duration, shutdown grace, output bytes and optional
-model spending. Waiting for an operator between invocations does not consume
-active duration. An abandoned running invocation conservatively charges wall
-time until recovery; a backward wall clock fails closed. Passive inspection
-does not spend dispatches. Repeated explicit resumes do, even if approval is
-still pending, so poll status with `inspect`.
+不能通过父工作流的人工核对 API 覆盖 durable child 的效果。如果原生 Agent 节点的子运行已经结束，却没有可用的最终答复，该节点会失败，并指出子运行 ID；已结束的子运行不能再改变，因此不会重新派发它。
 
-A global spending cap requires a per-task ceiling. The scheduler reserves
-each admitted node's full ceiling, waits for concurrent settlements when
-needed, and releases unused funds on completion. Native agent costs are
-cumulative across child resumes and counted once. Unknown costs remain
-charged at their ceiling and marked uncertain. Custom implementations must
-enforce their declared paid-attempt ceilings; the runner cannot preempt an
-arbitrary external client that ignores its contract. This cap covers model
-spending, not independent external service/tool charges.
+<a id="limits-pause-and-cancellation"></a>
 
-`with_pause` requests a graceful pause: finish admitted nodes, admit no new
-ones, then checkpoint. `with_cancel` or a deadline signals child tokens and
-drains up to `shutdown_grace`. Uncooperative manual tasks become uncertain;
-durable tasks keep a child reference and allocation for direct inspection.
-Cancellation, deadline, dispatch/budget exhaustion and failure are terminal;
-`resume` does not reset their limits. Outstanding effects in a terminal
-workflow must still be reconciled through their owning controller. A terminal
-label is not proof that an external operation was undone.
+## 上限、暂停与取消
 
-Workflow state format is `WORKFLOW_STATE_VERSION = 1`. Run checkpoints retain
-their separate format 2. Both reject unsupported versions and corrupt state.
-File roots are captured absolutely at construction. Persisted messages,
-outputs, exact inputs and events may contain private data; host access control
-and retention remain the application's responsibility.
+`WorkflowLimits` 限制节点数、并发度、总派发次数（包括探查子运行恢复状态的调用）、活跃运行时间、关闭宽限时间、输出字节数，以及可选的模型费用。多次控制器调用之间等待操作员的时间，不消耗活跃运行时长。原控制器退出后仍处于运行中的调用，会保守计入直到恢复时的墙上时钟间隔；时钟倒退时会拒绝继续。被动查看状态不消耗派发次数。重复显式 `resume` 则会消耗，即使审批仍未完成，所以轮询状态应使用 `inspect`。
 
-The event log is not capped: load-time validation checks every node's
-dispatch counter against its `NodeStarted` events, so dropping old events
-would weaken corruption detection. Its growth is bounded instead. A resume
-that records nothing and ends in the status it started from (for example a
-paused workflow resumed with the pause signal still set) leaves the log
-unchanged and emits nothing to the event sink. Every other invocation either
-dispatches (bounded by `max_dispatches`), changes status or resolves an
-uncertain node, so the log grows with dispatches and node count, plus one
-`Resumed` event per controller that died before recording anything else.
+全局费用上限要求为每项任务声明费用上限。调度器为每个获准执行的节点预留其完整上限，必要时等待并发任务结算，并在完成时释放未使用额度。原生 Agent 的费用跨子运行恢复累计，只计算一次。未知费用仍按上限计入，并标记为不确定。自定义实现必须遵守声明的付费尝试上限；如果任意外部客户端忽略该契约，runner 无法抢占它。这项上限只覆盖模型费用，不包含独立的外部服务或工具费用。
 
-## Bounded planner/executor/writer/reviewer flow
+`with_pause` 请求平滑暂停：完成已经准入的节点，不再准入新节点，然后保存检查点。`with_cancel` 或截止时间会触发子运行 token，并等待其退出，最长不超过 `shutdown_grace`。不配合退出的 manual 任务会变为不确定；durable 任务会保留子运行引用和分配额度，供直接检查。取消、到达截止时间、派发或预算耗尽，以及失败，都是终止状态；`resume` 不会重置这些上限。终止工作流中尚未确定的效果，仍须通过拥有该效果的控制器进行核对。终止标签不代表外部操作已经被撤销。
 
-Register four roles and call `PeerSpec::install(&mut tasks)` to construct a
-bounded static graph. `PeerPlan::schema(max_tasks)` and `PeerReview::schema()`
-provide JSON output contracts for model roles. The plan validator rejects
-empty/oversized plans, duplicate task IDs and empty instructions.
+工作流状态格式为 `WORKFLOW_STATE_VERSION = 1`，运行检查点则继续使用独立的格式2。两者都拒绝不受支持的版本和损坏状态。文件根目录在构造时就会保存为绝对路径。持久化消息、输出、精确输入和事件可能包含私有数据，访问控制和保留策略仍由宿主应用负责。
 
-1. Planner produces a bounded list of tasks.
-2. Executors consume distinct task selectors concurrently, exactly once per
-   completed child. Extra worker slots skip.
-3. Writer consumes the plan and executor outputs.
-4. Reviewer returns `{ "approved": bool, "feedback": string }`.
-5. A rejected draft is rewritten with previous draft/feedback, within
-   `max_revisions`; executor effects are retained. Approval skips later rounds.
-6. `result` selects the first approved draft. Exhausted revisions fail rather
-   than treating an unapproved draft as success.
+事件日志没有直接截断上限：加载时会用全部 `NodeStarted` 事件检查每个节点的派发计数，丢弃旧事件会削弱损坏检测，因此改为约束日志增长。如果一次恢复没有记录任何内容，并以调用开始时相同的状态结束，例如工作流暂停后，在暂停信号仍有效时再次恢复，日志将保持不变，也不会向事件接收器发送任何事件。其他每次调用都会派发工作（受 `max_dispatches` 限制）、改变状态或核对不确定节点。因此日志随派发次数和节点数增长；此外，每个尚未记录其他内容就死亡的控制器，还会留下一个 `Resumed` 事件。
 
-Planner/writer/reviewer must be pure transforms or native durable agent roles
-with only read-only tools. Put side effects in executors. This prevents a
-review rewrite from implicitly repeating a publishing/write role. Tool
-implementations still must tell the truth about effects. PEER provides basic
-bounded coordination; distributed workers, arbitrary cyclic graphs, dynamic
-team formation and semantic report quality evaluation are not implemented.
+<a id="bounded-plannerexecutorwriterreviewer-flow"></a>
+
+## 有界的规划、执行、写作与评审流程
+
+注册四个角色，然后调用 `PeerSpec::install(&mut tasks)` 构造有界静态图。`PeerPlan::schema(max_tasks)` 和 `PeerReview::schema()` 为模型角色提供 JSON 输出契约。计划校验器会拒绝空计划、过大的计划、重复任务 ID，以及空指令。
+
+1. Planner 生成数量有界的任务列表。
+2. Executors 通过不同任务选择器并发执行；每个已经完成的子运行只执行一次，多余 worker 槽位会跳过。
+3. Writer 接收计划和 executor 输出。
+4. Reviewer 返回 `{ "approved": bool, "feedback": string }`。
+5. 如果草稿被拒绝，就把上一版草稿与反馈用于改写，但不超过 `max_revisions`；executor 已产生的效果会保留。评审批准后会跳过后续轮次。
+6. `result` 选择第一个获批草稿。改写次数耗尽会失败，不会把未经批准的草稿算作成功。
+
+Planner、writer 和 reviewer 必须是纯转换，或仅使用只读工具的原生持久化 Agent 角色。副作用应放在 executor 中，避免评审要求改写时，隐式重复执行发布或写入角色。工具实现仍须如实声明其效果。PEER 提供基础的有界协作；这一机制尚未实现分布式 worker、任意循环图、动态组队或报告语义质量评估。

@@ -7,26 +7,28 @@ tool permissions, approvals, durable recovery and source citations.
 
 **[中文](README.md) | English**
 
-Start with the [runnable templates](docs/starter-projects.md) for ingestion, retrieval,
-cited reports, exact approval and a business write. Optional capabilities include
-[incremental source synchronization](docs/app-source-sync.md), [pgvector](docs/pgvector.md),
-[explicit cloud identities](docs/native-identity-exchanges.md) and
-[controlled boundary replay](docs/runtime-cassettes.md).
+Browse the [documentation index](docs/README.en.md) for English guides and clearly marked Chinese-only references.
 
-New optional packages include [native generation](docs/native-providers.md) and
-[embeddings](docs/native-embeddings.md), [MCP stdio/resources](docs/mcp-extensions.md),
-[loaders/reranking](docs/retrieval-extensions.md), [private sessions](docs/private-sessions.md),
-[explicit semantic-memory SDK](docs/semantic-memory.md), [signed skills](docs/skill-registry.md),
-[OIDC/PKCE](docs/login-service.md), [deployment sources](docs/production-deployment.md)
-and [Python/TypeScript clients](docs/client-sdks.md). Organization IdPs, production Kubernetes,
+Start with the [runnable templates (Chinese)](docs/starter-projects.md) for ingestion, retrieval,
+cited reports, exact approval and a business write. Optional capabilities include
+[incremental source synchronization (Chinese)](docs/app-source-sync.md), [pgvector (Chinese)](docs/pgvector.md),
+[explicit cloud identities (Chinese)](docs/native-identity-exchanges.md) and
+[controlled boundary replay (Chinese)](docs/runtime-cassettes.md).
+
+New optional packages include [native generation (Chinese)](docs/native-providers.md) and
+[embeddings](docs/native-embeddings.md), [MCP stdio/resources](docs/mcp-extensions.en.md),
+[loaders/reranking](docs/retrieval-extensions.en.md), [private sessions (Chinese)](docs/private-sessions.md),
+[explicit semantic-memory SDK (Chinese)](docs/semantic-memory.md), [signed skills](docs/skill-registry.md),
+[OIDC/PKCE (Chinese)](docs/login-service.md), [deployment sources (Chinese)](docs/production-deployment.md)
+and [Python/TypeScript clients (Chinese)](docs/client-sdks.md). Organization IdPs, production Kubernetes,
 multi-region recovery and held-out human evaluation remain separately unverified;
 two local multilingual retrieval campaigns did not pass every frozen quality gate.
 
-The opt-in [durable MCP SDK](docs/mcp-durable-recovery.md) retains SQL-owned
+The opt-in [durable MCP SDK (Chinese)](docs/mcp-durable-recovery.md) retains SQL-owned
 original-session results and cursors without replaying tools POSTs; callbacks
-are explicitly unsupported in this mode. [Same-schema rolling/revert](docs/same-schema-rolling.md),
-[actual local monitoring](docs/operational-metrics.md), [source compatibility](docs/source-compatibility-matrix.md)
-and [offline source-signing preparation](docs/source-release-preparation.md) each
+are explicitly unsupported in this mode. [Same-schema rolling/revert (Chinese)](docs/same-schema-rolling.md),
+[actual local monitoring (Chinese)](docs/operational-metrics.md), [source compatibility (Chinese)](docs/source-compatibility-matrix.md)
+and [offline source-signing preparation (Chinese)](docs/source-release-preparation.md) each
 state their precise local acceptance limits. They do not establish arbitrary
 cross-version upgrades, automatic cloud failover or production SLOs.
 
@@ -34,12 +36,12 @@ Typed, replayable LLM task execution for Rust pipelines, with **token budgets
 and call accounting**. Requires Rust 1.86 or newer.
 
 Create a runnable project with `taskloom new my-agent --template research --taskloom-path /absolute/path/to/taskloom`.
-The `research`, `knowledge`, and `approval` [starters](docs/starter-projects.md)
+The `research`, `knowledge`, and `approval` [starters (Chinese)](docs/starter-projects.md)
 include durable state, exact approvals, failure traces, and read-only history playback.
 Their default model is an offline integration fixture; live use requires explicit configuration.
-[Native streams and reasoning continuation](docs/native-providers.md), optional
-[AWS SigV4 / Vertex ADC](docs/native-credentials.md), and a pinned
-[Rust framework comparison](docs/rust-framework-comparison.md) document their supported boundaries.
+[Native streams and reasoning continuation (Chinese)](docs/native-providers.md), optional
+[AWS SigV4 / Vertex ADC (Chinese)](docs/native-credentials.md), and a pinned
+[Rust framework comparison (Chinese)](docs/rust-framework-comparison.md) document their supported boundaries.
 
 taskloom runs *typed model tasks*: a task says what is its own (a label,
 prompts, the models it may use, how its answer becomes a typed value) and
@@ -51,18 +53,18 @@ The default API executes one structured answer per task; your code controls
 the pipeline. The optional `runtime` feature adds a bounded native tool-calling
 agent loop with explicit permissions, execution events and run-wide limits.
 These optional layers are part of the `v0.2.0-alpha.1` preview; `v0.1.0` predates them.
-See [the runtime guide](docs/agent-runtime.md) and the offline
+See [the runtime guide](docs/agent-runtime.en.md) and the offline
 `agent_loop` example. Persistent checkpoints, approval and recovery are
-available through [DurableAgent](docs/durable-runs.md). [Sessions and context
+available through [DurableAgent](docs/durable-runs.en.md). [Sessions and context
 compression](docs/sessions-and-context.md) retain full history across bounded
-model turns. [Durable workflows](docs/workflows.md) add parallel/conditional
+model turns. [Durable workflows](docs/workflows.en.md) add parallel/conditional
 DAGs and bounded planner/executor/writer/reviewer collaboration (`agent_peer`).
-[Reviewed long-term memory](docs/long-term-memory.md) adds scoped facts and
+[Reviewed long-term memory](docs/long-term-memory.en.md) adds scoped facts and
 preferences, explicit native extraction, operator conflict review and erasure,
 with bounded recall into new sessions. [Final-output contracts](docs/final-output.md)
 validate JSON or exact citation provenance before success and bound repairs
 within the original model budget and narrowed permissions.
-[Data-only skill packages](docs/skill-packages.md) add exact dependency/content
+[Data-only skill packages](docs/skill-packages.en.md) add exact dependency/content
 pins, explicit host grants and reusable role/workflow templates. Source MCP
 examples exercise live repository metadata and approved, recoverable note writes.
 The development checkout also includes [journal diagnostics](docs/observability.md),
@@ -70,16 +72,16 @@ local trace/retrieval/evaluation views and explicit default-off OTLP export.
 Parent trace projections have actual Collector acceptance; persistent trace
 identity is bound for new managed children and retained across standalone
 inspection. Legacy journals keep their original unbound format.
-[Knowledge retrieval](docs/knowledge.md) supports pluggable ingestion, chunking,
+[Knowledge retrieval](docs/knowledge.en.md) supports pluggable ingestion, chunking,
 retrieval and exact source citations (`agent_research`). See the
 [roadmap](docs/agent-roadmap.md) for acceptance checks and external validation.
-The optional [`mcp` integration](docs/mcp.md) binds explicitly configured
+The optional [`mcp` integration](docs/mcp.en.md) binds explicitly configured
 Streamable HTTP tools to the same permission, approval and recovery controls.
-The optional [`app` host](docs/application.md) adds an installable CLI,
+The optional [`app` host](docs/application.en.md) adds an installable CLI,
 bearer-authenticated local API and operator UI. Install from this development
 checkout with `cargo install --path . --locked --features app`, then run
 `taskloom init taskloom.json`. These features are not in the `v0.1.0` tag.
-The opt-in [`database` stores](docs/sql-storage.md) persist SDK runtime,
+The opt-in [`database` stores](docs/sql-storage.en.md) persist SDK runtime,
 knowledge and reviewed-memory state in SQLite/PostgreSQL. The separate
 [project-scoped JSON service](docs/multi-user-service.md) uses SQL identities,
 roles and live token revocation; its project Applications still use file
@@ -94,8 +96,8 @@ increments. [Task benchmarks](docs/task-benchmarks.md) provide versioned outcome
 checks and campaign budgets with explicit offline/provider provenance.
 The [native local evaluation](docs/native-evaluation.md) retains actual Qwen API
 and LangGraph trials, including failures and the limits of those comparisons.
-See the [current readiness assessment](docs/readiness.md) and
-[consolidated evidence](docs/acceptance/p0-p2-final-20261128.json) for actual
+See the [current readiness assessment (Chinese)](docs/readiness.md) and
+[readable validation summary](docs/validation.en.md) for actual
 Windows/Linux checks, realistic-corpus retrieval, long-session recovery and
 source-relative answer evaluation. Exact quotations and model review do not
 guarantee factual accuracy; these results establish no overall framework ranking.
@@ -384,7 +386,7 @@ OPENAI_BASE_URL=... OPENAI_API_KEY=... OPENAI_MODEL=... \
 
 The published `0.1` and `0.2.0-alpha.1` tags are immutable preview snapshots;
 this development checkout includes later optional capabilities with
-[source-bound local acceptance](docs/acceptance/source-package-local-20261129-v7.json). The API may still change.
+[source-bound local acceptance](docs/validation.en.md). The API may still change.
 taskloom was extracted from a production video pipeline with some sixty model tasks.
 
 This release is distributed on GitHub; the installation example pins its Git
@@ -398,20 +400,20 @@ offline checks.
 Local Windows and Linux all-feature tests and Rust 1.86 tests pass. Hosted
 GitHub CI has not completed validation; its live status is shown by the badge.
 
-See [the readiness assessment](docs/readiness.md) for verified checks,
+See [the readiness assessment (Chinese)](docs/readiness.md) for verified checks,
 external validation and the boundaries of the task API and agent framework.
 
-Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.en.md).
 
-The [2026-11-29 four-area delivery](docs/four-area-delivery.md) and
-[source-bound acceptance receipt](docs/acceptance/four-area-local-20261129.json)
+The [2026-11-29 four-area delivery (Chinese)](docs/four-area-delivery.md) and
+[validation summary](docs/validation.en.md)
 record the newer local candidate: 583 Windows all-feature tests passed, zero
 failed, 39 ignored. Each of four native Rust frameworks passed 7/8 bounded live
 model cases; this does not establish a general ranking. Real cloud identities,
 independent human evaluation, production long-term SLOs and attribution of two
 historical short-lease failures remain unverified. No new public release was made.
 
-The subsequent [v6 follow-up](docs/four-area-followup.md) adds ordinary-run
+The subsequent [v6 follow-up (Chinese)](docs/four-area-followup.md) adds ordinary-run
 comparison, a zero-dispatch local doctor, explicit source-authorization migration
 and a sealed evaluation profile. Windows passed 601 tests; Linux revalidation
 passed 604, with 42 ignored on each platform. The original Linux 2-second
@@ -420,7 +422,7 @@ software passed 30 controls; a fresh local kind run passed 17 application and 6 
 controls through the public acceptance CLI. These single-host/development results
 do not certify organization IdPs, production TLS, NetworkPolicy or production SLOs.
 Independent human evaluation remains pending.
-The [follow-up receipt](docs/acceptance/four-area-followup-local-20261129.json)
+The [validation summary](docs/validation.en.md)
 also records Linux Rust 1.86 core-library tests (64 passed), the all-feature/all-target
 compiler check, and the source6 one-hour offline run: 720/720 jobs completed once,
 zero failures. The single-host workload does not establish production SLOs.

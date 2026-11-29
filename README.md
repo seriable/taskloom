@@ -76,16 +76,18 @@ taskloom new my-agent --template research --taskloom-path /absolute/path/to/task
 | 观测与产品 | 父子 Trace、默认关闭的 OTLP、诊断/评测视图、CLI/API/UI 工作流编辑和运行恢复。 |
 | 服务化 | SQLite/PostgreSQL、身份/角色、项目隔离、配额、事务队列、跨进程 worker、lease fencing。 |
 
-完整功能和配置入口见：
+## 中文文档
 
-- [运行时指南](docs/agent-runtime.md) · [持久化运行](docs/durable-runs.md) · [工作流](docs/workflows.md)
-- [检索与研究](docs/knowledge.md) · [长期记忆](docs/long-term-memory.md) · [技能包](docs/skill-packages.md)
-- [MCP 集成](docs/mcp.md) · [应用/API/UI](docs/application.md) · [SQL 存储](docs/sql-storage.md)
-- [框架对照](docs/reviews/framework-comparison-20261128.md)
-- 本轮扩展：[原生 Provider](docs/native-providers.md) · [检索与 Rerank](docs/retrieval-extensions.md) · [私有会话](docs/private-sessions.md) · [OIDC 登录](docs/login-service.md) · [部署](docs/production-deployment.md) · [Python/TypeScript SDK](docs/client-sdks.md)
-- Rust 生态对齐：[原生流式与推理续接](docs/native-providers.md#原生流式与推理续接) · [SigV4 / ADC 凭据](docs/native-credentials.md) · [四个完整模板](docs/starter-projects.md) · [Rust 框架可复现对照](docs/rust-framework-comparison.md)
-- 2026-11-29：[v5基线交付](docs/four-area-delivery.md) · [基线回执](docs/acceptance/four-area-local-20261129.json) · [v6后续验收](docs/four-area-followup.md)。新增普通run比较、零派发doctor、来源授权迁移和评分profile预检；Windows601通过、Linux复验604通过（各42忽略，首轮Linux超时保留）。有界真实模型四框架各7/8，不据此宣称总体领先。真实云身份、独立人工、长期SLO和历史短租约归因仍待验收。
-- v6补验：[汇总回执](docs/acceptance/four-area-followup-local-20261129.json)。两平台Rust1.86完整编译检查通过；最终源码pgvector真实TCP两项通过、Keycloak公开CLI30项、kind应用17项/Helm6项通过；单机离线一小时720/720完成一次、0失败。各组件开发配置与生产验收边界另列。
+完整目录见[中文文档导航](docs/README.md)。运行时、检索、技能、MCP、应用和 SQL 等指南提供页首中英文切换。
+
+| 使用场景 | 文档入口 |
+| --- | --- |
+| 编写 Agent 与多步编排 | [运行时](docs/agent-runtime.md) · [持久运行与审批](docs/durable-runs.md) · [工作流](docs/workflows.md) |
+| 检索资料和管理记忆 | [知识库与引用](docs/knowledge.md) · [来源加载与重排](docs/retrieval-extensions.md) · [长期记忆](docs/long-term-memory.md) |
+| 接入工具和应用服务 | [技能包](docs/skill-packages.md) · [MCP](docs/mcp.md) · [CLI/API/UI](docs/application.md) · [SQL 存储](docs/sql-storage.md) |
+| 选择模型与凭据 | [原生 Provider](docs/native-providers.md) · [SigV4 / ADC](docs/native-credentials.md) · [云身份](docs/native-identity-exchanges.md) |
+| 部署和客户端接入 | [部署](docs/production-deployment.md) · [OIDC 登录](docs/login-service.md) · [Python/TypeScript SDK](docs/client-sdks.md) |
+| 验证效果与兼容性 | [验证结果与复现](docs/validation.md) · [Rust 框架对照](docs/rust-framework-comparison.md) · [兼容矩阵](docs/source-compatibility-matrix.md) |
 
 ## 对照结论和边界
 
@@ -108,7 +110,7 @@ Taskloom 的重点是精确审批、宿主权限、预算预留、未知副作�
 
 ## 验证与贡献
 
-最新完整 Rust 回归为 Windows **601通过/0失败/42忽略**、Linux **604通过/0失败/42忽略**；忽略项目与显式外部控制分别记录。最新完整源码候选已在 Windows/Linux 上使用 Rust 1.86 实际重建，并通过 business 完整案例，见[源码包验收](docs/acceptance/source-package-local-20261129-v7.json)。各批次的源码身份、历史失败和适用范围保留在回执中。GitHub Actions 用于自动回归检查。
+完整 Rust 回归记录为 Windows **601通过/0失败/42忽略**、Linux **604通过/0失败/42忽略**。源码候选已在两平台使用 Rust 1.86 实际重建并通过 business 案例。可先阅读[中文验证结果与复现说明](docs/validation.md)，其中区分已通过、忽略、失败与待验收项目，并提供原始记录的下载入口。GitHub Actions 用于自动回归检查。
 
 运行测试：
 
@@ -119,7 +121,7 @@ cargo test --locked --all-features
 cargo doc --locked --no-deps --all-features
 ```
 
-请阅读[贡献指南](CONTRIBUTING.md)。不要提交 API 密钥、环境文件、录制数据、模型权重或本地缓存。英文完整说明见 [README.en.md](README.en.md)。
+请阅读[中文贡献指南](CONTRIBUTING.md)。不要提交 API 密钥、环境文件、录制数据、模型权重或本地缓存。英文完整说明见 [README.en.md（英文）](README.en.md)。
 
 ## 许可证
 
